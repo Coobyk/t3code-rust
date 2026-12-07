@@ -55,7 +55,7 @@ pub struct MediaFileInfo {
 
 impl MediaFileInfo {
     #[cfg(unix)]
-    fn from_metadata(metadata: &Metadata) -> Self {
+    pub(crate) fn from_metadata(metadata: &Metadata) -> Self {
         use std::os::unix::fs::MetadataExt;
         Self {
             device: metadata.dev(),
@@ -72,7 +72,7 @@ impl MediaFileInfo {
     /// Without stable file identifiers, creation time stands in for the inode: a replaced file
     /// has a new one.
     #[cfg(not(unix))]
-    fn from_metadata(metadata: &Metadata) -> Self {
+    pub(crate) fn from_metadata(metadata: &Metadata) -> Self {
         let nanos = |time: io::Result<std::time::SystemTime>| {
             time.ok()
                 .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())

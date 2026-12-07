@@ -37,6 +37,7 @@ pub mod source_control_media;
 pub mod theme_background;
 pub mod tool_output;
 pub mod upload;
+pub mod workspace_paths;
 
 pub mod prelude {
     pub use t3rs_contracts::*;
