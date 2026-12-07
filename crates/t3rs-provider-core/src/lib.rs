@@ -8,6 +8,7 @@ pub mod env;
 pub mod failure;
 pub mod host;
 pub mod ids;
+pub mod process;
 pub mod process_group;
 pub mod text_generation;
 pub mod protocol_logging;
