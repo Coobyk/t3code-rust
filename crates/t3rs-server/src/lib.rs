@@ -1,5 +1,14 @@
 //! HTTP/WebSocket server, RPC transport, service composition, and CLI host.
 
+pub mod bootstrap;
+pub mod host;
+pub mod http;
+pub mod lifecycle;
+pub mod rpc;
+pub mod runtime_state;
+pub mod startup;
+pub mod ws_route;
+
 pub mod prelude {
     pub use t3rs_contracts::*;
 }
