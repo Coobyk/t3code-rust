@@ -53,6 +53,28 @@ impl Clock for ManualClock {
     }
 }
 
+/// A clock that follows the tokio timer, so paused-time tests move the clock and sleeps together.
+#[derive(Debug, Clone)]
+pub struct TokioClock {
+    base: EpochMillis,
+    start: tokio::time::Instant,
+}
+
+impl TokioClock {
+    pub fn starting_at(base: EpochMillis) -> Self {
+        Self {
+            base,
+            start: tokio::time::Instant::now(),
+        }
+    }
+}
+
+impl Clock for TokioClock {
+    fn now_millis(&self) -> EpochMillis {
+        self.base + self.start.elapsed().as_millis() as i64
+    }
+}
+
 pub type SharedClock = Arc<dyn Clock>;
 
 pub fn system_clock() -> SharedClock {
