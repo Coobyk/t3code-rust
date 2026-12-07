@@ -1,0 +1,1 @@
+//! Synchronized domain state.
