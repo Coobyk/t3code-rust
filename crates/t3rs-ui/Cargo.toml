@@ -5,6 +5,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "t3rs_ui"
+path = "src/lib.rs"
+
 [[bin]]
 name = "t3rs-ui"
 path = "src/main.rs"
