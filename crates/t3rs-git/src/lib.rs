@@ -2,6 +2,7 @@
 
 pub mod checkpoint;
 pub mod commit;
+pub mod diffs;
 pub mod error;
 pub mod git;
 pub mod process;

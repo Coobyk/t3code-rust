@@ -996,7 +996,7 @@ impl Git {
 
     // A checkpoint taken after a branch switch has a second parent: the checkpoint before it
     // with the switch applied, which is where that turn started.
-    async fn resolve_turn_start(&self, cwd: &str, from: &str, to: &str) -> GitResult<String> {
+    pub(crate) async fn resolve_turn_start(&self, cwd: &str, from: &str, to: &str) -> GitResult<String> {
         let from_spec = format!("{from}^{{commit}}");
         let start_spec = format!("{to}^2");
         let result = self
