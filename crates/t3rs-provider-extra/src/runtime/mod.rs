@@ -14,4 +14,5 @@ pub mod jsonl;
 pub mod model;
 pub mod process;
 pub mod redact;
+pub mod transport;
 pub mod wire;
