@@ -7,6 +7,7 @@ pub mod pairing;
 pub mod policy;
 pub mod replay;
 pub mod request;
+pub mod rpc_authorization;
 pub mod scopes;
 pub mod secret_store;
 pub mod session;
