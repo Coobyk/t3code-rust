@@ -267,7 +267,6 @@ async fn serve_socket<C: Send + Sync + 'static>(
                         vec![frame]
                     };
                     for part in parts {
-                        last_write = Instant::now();
                         if sink.send(Message::Text(part.into())).await.is_err() {
                             return;
                         }

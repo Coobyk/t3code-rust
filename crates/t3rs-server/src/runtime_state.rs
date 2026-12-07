@@ -115,7 +115,7 @@ impl ServerRuntimeStateError {
         }
     }
 
-    fn warn(&self) {
+    pub(crate) fn warn(&self) {
         tracing::warn!(
             operation = self.operation.as_str(),
             state_path = %self.state_path.display(),
