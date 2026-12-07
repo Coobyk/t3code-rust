@@ -8,3 +8,7 @@ This repository is an unofficial Rust/Rune rewrite of `pingdotgg/t3code`.
 - Backend ownership boundaries mirror upstream: contracts at the wire boundary, pure orchestration in core, side effects in services, SQLite projections/event store in persistence.
 - Prefer small modules over god files. Keep tests close to behavior.
 - Do not commit secrets, machine-local paths, implementation plans, or agent scratch notes.
+
+## Linux Rune builds
+
+If linking fails for `xkbcommon` or `dbus-1`, run `scripts/linux-linker-shims.sh` and retry. The workspace `.cargo/config.toml` already adds `/tmp/xkbdev` to the linker search path.

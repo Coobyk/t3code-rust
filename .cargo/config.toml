@@ -1,0 +1,4 @@
+# Some Linux dev machines have the runtime xkbcommon/dbus libraries but not their
+# development symlinks. scripts/linux-linker-shims.sh creates /tmp/xkbdev.
+[build]
+rustflags = ["-L", "/tmp/xkbdev"]
