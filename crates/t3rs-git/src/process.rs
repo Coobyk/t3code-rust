@@ -284,27 +284,6 @@ fn is_index_locked(stderr: &str) -> bool {
     .is_match(stderr)
 }
 
-pub(crate) fn exit_error(
-    operation: &str,
-    command: &str,
-    cwd: &str,
-    exit_code: i32,
-    detail: impl Into<String>,
-) -> VcsError {
-    VcsError::VcsProcessExitError(VcsProcessExitError {
-        tag: Default::default(),
-        operation: operation.to_string(),
-        command: command.to_string(),
-        cwd: cwd.to_string(),
-        argument_count: None,
-        exit_code: exit_code as f64,
-        detail: detail.into(),
-        failure_kind: None,
-        retryable: None,
-        stderr_length: None,
-        stderr_truncated: None,
-    })
-}
 
 /// Human-readable message for a [`VcsError`], matching the upstream error classes.
 pub fn vcs_error_message(error: &VcsError) -> String {
