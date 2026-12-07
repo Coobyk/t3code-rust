@@ -11,7 +11,8 @@ pub const DEFAULT_MANAGED_TUNNEL_LIMIT: i64 = 3;
 pub const RELAY_ACCESS_TOKEN_TYPE: &str = r#"urn:ietf:params:oauth:token-type:access_token"#;
 
 /// Upstream `RelayDpopTokenExchangeGrantType`.
-pub const RELAY_DPOP_TOKEN_EXCHANGE_GRANT_TYPE: &str = r#"urn:ietf:params:oauth:grant-type:token-exchange"#;
+pub const RELAY_DPOP_TOKEN_EXCHANGE_GRANT_TYPE: &str =
+    r#"urn:ietf:params:oauth:grant-type:token-exchange"#;
 
 /// Upstream `RelayEnvironmentConnectScope`.
 pub const RELAY_ENVIRONMENT_CONNECT_SCOPE: &str = r#"environment:connect"#;
@@ -208,7 +209,11 @@ pub struct RelayAuthInvalidError {
     pub tag: RelayAuthInvalidErrorLiteral,
     pub code: AuthInvalidLiteral,
     pub reason: RelayAuthInvalidReason,
-    #[serde(rename = "dpopFailureReason", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "dpopFailureReason",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dpop_failure_reason: Option<DpopFailureReason>,
     #[serde(rename = "traceId")]
     pub trace_id: String,
@@ -263,7 +268,12 @@ pub struct RelayClientDeviceRecord {
     pub platform: RelayAgentAwarenessPlatform,
     #[serde(rename = "iosMajorVersion", default)]
     pub ios_major_version: Option<u64>,
-    #[serde(rename = "androidApiLevel", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "androidApiLevel",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_api_level: Option<Option<i64>>,
     #[serde(rename = "appVersion", default)]
     pub app_version: Option<String>,
@@ -388,19 +398,39 @@ pub struct RelayDeviceRegistrationRequest {
     pub device_id: String,
     pub label: String,
     pub platform: RelayAgentAwarenessPlatform,
-    #[serde(rename = "iosMajorVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "iosMajorVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ios_major_version: Option<u64>,
-    #[serde(rename = "androidApiLevel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "androidApiLevel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_api_level: Option<u64>,
-    #[serde(rename = "appVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_version: Option<String>,
     #[serde(rename = "bundleId", default, skip_serializing_if = "Option::is_none")]
     pub bundle_id: Option<String>,
-    #[serde(rename = "apsEnvironment", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "apsEnvironment",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub aps_environment: Option<RelayDeviceRegistrationRequestApsEnvironment>,
     #[serde(rename = "pushToken", default, skip_serializing_if = "Option::is_none")]
     pub push_token: Option<String>,
-    #[serde(rename = "pushToStartToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pushToStartToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub push_to_start_token: Option<String>,
     pub preferences: RelayAgentAwarenessPreferences,
 }
@@ -458,7 +488,11 @@ pub struct RelayManagedEndpointRuntimeConfig {
     pub connector_token: String,
     #[serde(rename = "tunnelId", default, skip_serializing_if = "Option::is_none")]
     pub tunnel_id: Option<String>,
-    #[serde(rename = "tunnelName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "tunnelName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tunnel_name: Option<String>,
 }
 
@@ -466,7 +500,11 @@ pub struct RelayManagedEndpointRuntimeConfig {
 pub struct RelayEnvironmentConfigRequest {
     #[serde(rename = "relayUrl")]
     pub relay_url: String,
-    #[serde(rename = "relayIssuer", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "relayIssuer",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub relay_issuer: Option<String>,
     #[serde(rename = "cloudUserId")]
     pub cloud_user_id: String,
@@ -520,9 +558,17 @@ string_enum!(
 pub struct RelayEnvironmentConnectRequest {
     #[serde(rename = "deviceId", default, skip_serializing_if = "Option::is_none")]
     pub device_id: Option<String>,
-    #[serde(rename = "clientKeyThumbprint", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientKeyThumbprint",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_key_thumbprint: Option<String>,
-    #[serde(rename = "clientProofKeyThumbprint", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientProofKeyThumbprint",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_proof_key_thumbprint: Option<String>,
 }
 
@@ -571,9 +617,17 @@ pub struct RelayEnvironmentEndpointUnavailableError {
     pub tag: RelayEnvironmentEndpointUnavailableErrorLiteral,
     pub code: EnvironmentEndpointUnavailableLiteral,
     pub reason: RelayEnvironmentEndpointUnavailableReason,
-    #[serde(rename = "endpointFailure", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "endpointFailure",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub endpoint_failure: Option<RelayEnvironmentEndpointFailure>,
-    #[serde(rename = "endpointStatus", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "endpointStatus",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub endpoint_status: Option<f64>,
     #[serde(rename = "traceId")]
     pub trace_id: String,
@@ -775,7 +829,11 @@ pub struct RelayEnvironmentLinkUnavailableError {
     pub tag: RelayEnvironmentLinkUnavailableErrorLiteral,
     pub code: EnvironmentLinkUnavailableLiteral,
     pub reason: RelayEnvironmentLinkUnavailableReason,
-    #[serde(rename = "provisioningStage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "provisioningStage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provisioning_stage: Option<String>,
     #[serde(rename = "traceId")]
     pub trace_id: String,
@@ -838,11 +896,23 @@ pub struct RelayEnvironmentStatusResponse {
     pub descriptor: Option<ExecutionEnvironmentDescriptor>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
-    #[serde(rename = "endpointFailure", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "endpointFailure",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub endpoint_failure: Option<RelayEnvironmentStatusResponseEndpointFailure>,
-    #[serde(rename = "endpointStatus", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "endpointStatus",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub endpoint_status: Option<f64>,
-    #[serde(rename = "offlineReason", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "offlineReason",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub offline_reason: Option<TunnelReleasedLiteral>,
     #[serde(rename = "traceId", default, skip_serializing_if = "Option::is_none")]
     pub trace_id: Option<String>,
@@ -1091,7 +1161,12 @@ pub struct RelayListDevicesResponseV1DevicesItem {
     pub platform: IosLiteral,
     #[serde(rename = "iosMajorVersion")]
     pub ios_major_version: u64,
-    #[serde(rename = "androidApiLevel", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "androidApiLevel",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_api_level: Option<Option<i64>>,
     #[serde(rename = "appVersion", default)]
     pub app_version: Option<String>,
@@ -1276,7 +1351,11 @@ pub struct RelayT3ChatLinkResponse {
     pub available: bool,
     #[serde(default)]
     pub link: Option<RelayT3ChatLink>,
-    #[serde(rename = "maxTunnelsOverride", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxTunnelsOverride",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_tunnels_override: Option<f64>,
 }
 

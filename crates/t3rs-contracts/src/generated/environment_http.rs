@@ -33,7 +33,11 @@ pub struct EnvironmentAuthInvalidError {
     pub tag: EnvironmentAuthInvalidErrorLiteral,
     pub code: AuthInvalidLiteral,
     pub reason: EnvironmentAuthInvalidReason,
-    #[serde(rename = "dpopFailureReason", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "dpopFailureReason",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dpop_failure_reason: Option<DpopFailureReason>,
     #[serde(rename = "traceId")]
     pub trace_id: String,
@@ -101,19 +105,39 @@ pub struct EnvironmentCloudLinkStateResult {
     pub relay_url: Option<String>,
     #[serde(rename = "relayIssuer", default)]
     pub relay_issuer: Option<String>,
-    #[serde(rename = "managedTunnelActive", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "managedTunnelActive",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub managed_tunnel_active: Option<bool>,
     #[serde(rename = "publishAgentActivity")]
     pub publish_agent_activity: bool,
-    #[serde(rename = "holdWebhooksWhileOffline", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "holdWebhooksWhileOffline",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hold_webhooks_while_offline: Option<bool>,
-    #[serde(rename = "linkRevoked", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkRevoked",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub link_revoked: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reachability: Option<EnvironmentCloudLinkStateResultReachability>,
-    #[serde(rename = "tunnelHostname", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "tunnelHostname",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tunnel_hostname: Option<String>,
-    #[serde(rename = "linkableHere", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkableHere",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linkable_here: Option<bool>,
 }
 
@@ -121,7 +145,11 @@ pub struct EnvironmentCloudLinkStateResult {
 pub struct EnvironmentCloudPreferencesRequest {
     #[serde(rename = "publishAgentActivity")]
     pub publish_agent_activity: bool,
-    #[serde(rename = "holdWebhooksWhileOffline", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "holdWebhooksWhileOffline",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hold_webhooks_while_offline: Option<bool>,
 }
 
@@ -185,7 +213,11 @@ pub struct EnvironmentScopeRequiredError {
     pub code: InsufficientScopeLiteral,
     #[serde(rename = "requiredScope")]
     pub required_scope: AuthEnvironmentScope,
-    #[serde(rename = "requiredPermission", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "requiredPermission",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub required_permission: Option<String>,
     #[serde(rename = "traceId")]
     pub trace_id: String,
@@ -301,15 +333,35 @@ pub struct EnvironmentHttpUnauthorizedError {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct EnvironmentOrchestrationShellSnapshotQuery {
-    #[serde(rename = "omitIdleSubagents", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitIdleSubagents",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_idle_subagents: Option<String>,
-    #[serde(rename = "omitOlderSettled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitOlderSettled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_older_settled: Option<String>,
-    #[serde(rename = "resumeFrom", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resumeFrom",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resume_from: Option<String>,
-    #[serde(rename = "compactShell", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactShell",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_shell: Option<String>,
-    #[serde(rename = "compactIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_ids: Option<String>,
 }
 
@@ -317,17 +369,41 @@ pub struct EnvironmentOrchestrationShellSnapshotQuery {
 pub struct EnvironmentOrchestrationThreadBoundedSnapshotQuery {
     #[serde(rename = "deferWork", default, skip_serializing_if = "Option::is_none")]
     pub defer_work: Option<String>,
-    #[serde(rename = "deferTurns", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deferTurns",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub defer_turns: Option<String>,
-    #[serde(rename = "compactTurnItems", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactTurnItems",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_turn_items: Option<String>,
-    #[serde(rename = "dedupeBodies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "dedupeBodies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dedupe_bodies: Option<String>,
-    #[serde(rename = "compactIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_ids: Option<String>,
-    #[serde(rename = "compactItemBodies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactItemBodies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_item_bodies: Option<String>,
-    #[serde(rename = "pruneOffWindowMessages", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pruneOffWindowMessages",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub prune_off_window_messages: Option<String>,
 }
 
@@ -342,20 +418,40 @@ string_enum!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EnvironmentOrchestrationThreadHistoryQuery {
     pub cursor: String,
-    #[serde(rename = "throughEntryId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "throughEntryId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub through_entry_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub view: Option<EnvironmentOrchestrationThreadHistoryQueryView>,
     #[serde(rename = "deferWork", default, skip_serializing_if = "Option::is_none")]
     pub defer_work: Option<String>,
-    #[serde(rename = "deferTurns", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deferTurns",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub defer_turns: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detach: Option<String>,
-    #[serde(rename = "dedupeBodies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "dedupeBodies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dedupe_bodies: Option<String>,
-    #[serde(rename = "compactIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_ids: Option<String>,
-    #[serde(rename = "compactItemBodies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactItemBodies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compact_item_bodies: Option<String>,
 }

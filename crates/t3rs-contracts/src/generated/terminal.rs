@@ -28,17 +28,38 @@ pub struct TerminalAttachInput {
     pub thread_id: String,
     #[serde(rename = "terminalId")]
     pub terminal_id: String,
-    #[serde(rename = "supportsSnapshotSequenceState", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsSnapshotSequenceState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_snapshot_sequence_state: Option<bool>,
-    #[serde(rename = "maxHistoryBytes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxHistoryBytes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_history_bytes: Option<u64>,
-    #[serde(rename = "afterSequence", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "afterSequence",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub after_sequence: Option<u64>,
-    #[serde(rename = "sessionGeneration", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sessionGeneration",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub session_generation: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    #[serde(rename = "worktreePath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreePath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_path: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cols: Option<u64>,
@@ -46,11 +67,23 @@ pub struct TerminalAttachInput {
     pub rows: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub env: Option<BTreeMap<String, String>>,
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
-    #[serde(rename = "stopOnSettle", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stopOnSettle",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stop_on_settle: Option<bool>,
-    #[serde(rename = "restartIfNotRunning", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "restartIfNotRunning",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub restart_if_not_running: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume: Option<bool>,
@@ -77,10 +110,18 @@ pub struct TerminalSessionSnapshot {
     pub status: TerminalSessionStatus,
     #[serde(default)]
     pub pid: Option<u64>,
-    #[serde(rename = "supportsConditionalWrites", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsConditionalWrites",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_conditional_writes: Option<bool>,
     pub history: String,
-    #[serde(rename = "historySequenceState", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "historySequenceState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub history_sequence_state: Option<u64>,
     #[serde(rename = "exitCode", default)]
     pub exit_code: Option<i64>,
@@ -91,7 +132,11 @@ pub struct TerminalSessionSnapshot {
     pub updated_at: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<u64>,
-    #[serde(rename = "sessionGeneration", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sessionGeneration",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub session_generation: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub incremental: Option<bool>,
@@ -168,7 +213,11 @@ pub struct TerminalAttachStreamEventCleared {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sequence: Option<u64>,
     pub r#type: ClearedLiteral,
-    #[serde(rename = "pendingControlSequence", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingControlSequence",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_control_sequence: Option<String>,
 }
 
@@ -227,9 +276,17 @@ pub struct TerminalClearInput {
 pub struct TerminalCloseInput {
     #[serde(rename = "threadId")]
     pub thread_id: String,
-    #[serde(rename = "terminalId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "terminalId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub terminal_id: Option<String>,
-    #[serde(rename = "deleteHistory", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deleteHistory",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub delete_history: Option<bool>,
 }
 
@@ -456,13 +513,29 @@ pub struct TerminalObserveInput {
     pub thread_id: String,
     #[serde(rename = "terminalId")]
     pub terminal_id: String,
-    #[serde(rename = "supportsSnapshotSequenceState", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsSnapshotSequenceState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_snapshot_sequence_state: Option<bool>,
-    #[serde(rename = "maxHistoryBytes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxHistoryBytes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_history_bytes: Option<u64>,
-    #[serde(rename = "afterSequence", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "afterSequence",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub after_sequence: Option<u64>,
-    #[serde(rename = "sessionGeneration", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sessionGeneration",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub session_generation: Option<String>,
 }
 
@@ -473,7 +546,12 @@ pub struct TerminalOpenInput {
     #[serde(rename = "terminalId")]
     pub terminal_id: String,
     pub cwd: String,
-    #[serde(rename = "worktreePath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreePath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_path: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cols: Option<u64>,
@@ -481,9 +559,17 @@ pub struct TerminalOpenInput {
     pub rows: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub env: Option<BTreeMap<String, String>>,
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
-    #[serde(rename = "stopOnSettle", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stopOnSettle",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stop_on_settle: Option<bool>,
 }
 
@@ -528,14 +614,26 @@ pub struct TerminalWriteInput {
     #[serde(rename = "terminalId")]
     pub terminal_id: String,
     pub data: String,
-    #[serde(rename = "bracketedPaste", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bracketedPaste",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bracketed_paste: Option<TerminalWriteInputBracketedPaste>,
-    #[serde(rename = "plainWrite", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "plainWrite",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub plain_write: Option<TerminalWriteInputPlainWrite>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub binary: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reply: Option<bool>,
-    #[serde(rename = "expectedPid", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedPid",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_pid: Option<u64>,
 }

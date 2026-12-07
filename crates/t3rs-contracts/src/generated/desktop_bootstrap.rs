@@ -30,32 +30,80 @@ pub struct DesktopBackendBootstrap {
     pub host: String,
     #[serde(rename = "desktopBootstrapToken")]
     pub desktop_bootstrap_token: String,
-    #[serde(rename = "desktopBootstrapSecret", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopBootstrapSecret",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_bootstrap_secret: Option<String>,
-    #[serde(rename = "desktopReadinessSecret", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopReadinessSecret",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_readiness_secret: Option<String>,
-    #[serde(rename = "shellEnvironmentPrepared", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shellEnvironmentPrepared",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shell_environment_prepared: Option<bool>,
     #[serde(rename = "tailscaleServeEnabled")]
     pub tailscale_serve_enabled: bool,
     #[serde(rename = "tailscaleServePort")]
     pub tailscale_serve_port: u64,
-    #[serde(rename = "otlpTracesUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otlpTracesUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub otlp_traces_url: Option<String>,
-    #[serde(rename = "otlpMetricsUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otlpMetricsUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub otlp_metrics_url: Option<String>,
-    #[serde(rename = "otlpLogsUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otlpLogsUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub otlp_logs_url: Option<String>,
-    #[serde(rename = "desktopTelemetryFd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopTelemetryFd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_telemetry_fd: Option<u64>,
-    #[serde(rename = "desktopTelemetryControlFd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopTelemetryControlFd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_telemetry_control_fd: Option<u64>,
-    #[serde(rename = "desktopAppUpdate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopAppUpdate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_app_update: Option<bool>,
-    #[serde(rename = "desktopBrowserFd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopBrowserFd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_browser_fd: Option<u64>,
-    #[serde(rename = "desktopBrowserControlFd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopBrowserControlFd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_browser_control_fd: Option<u64>,
-    #[serde(rename = "resourceMonitorPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resourceMonitorPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resource_monitor_path: Option<String>,
 }

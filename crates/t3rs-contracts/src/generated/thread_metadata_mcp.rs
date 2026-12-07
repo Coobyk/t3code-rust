@@ -18,7 +18,11 @@ pub struct ThreadMetadataMcpUpdateInput {
     pub action: ThreadMetadataMcpAction,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 

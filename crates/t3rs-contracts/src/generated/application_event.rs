@@ -17,23 +17,47 @@ string_enum!(
 pub struct OrchestrationClientOrigin {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<OrchestrationClientOriginSurface>,
-    #[serde(rename = "appVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_version: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ApplicationEventMetadata {
-    #[serde(rename = "deferredTurn", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deferredTurn",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub deferred_turn: Option<bool>,
-    #[serde(rename = "providerTurnId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerTurnId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_turn_id: Option<String>,
-    #[serde(rename = "providerItemId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerItemId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_item_id: Option<ProviderItemId>,
-    #[serde(rename = "adapterKey", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "adapterKey",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub adapter_key: Option<String>,
     #[serde(rename = "requestId", default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<ApprovalRequestId>,
-    #[serde(rename = "ingestedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ingestedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ingested_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<OrchestrationClientOrigin>,
@@ -61,18 +85,43 @@ pub struct ApplicationProjectCreatedPayload {
     pub title: String,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "repositoryIdentity", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "repositoryIdentity",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub repository_identity: Option<Option<RepositoryIdentity>>,
     #[serde(rename = "defaultModelSelection", default)]
     pub default_model_selection: Option<ProviderSendTurnInputModelSelection>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
-    pub default_thread_env_mode: Option<Option<ApplicationProjectCreatedPayloadDefaultThreadEnvMode>>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub default_thread_env_mode:
+        Option<Option<ApplicationProjectCreatedPayloadDefaultThreadEnvMode>>,
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<ApplicationProjectCreatedPayloadProjectIcon>>,
     pub scripts: Vec<ProjectScript>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectTrackedFolder>>,
     #[serde(rename = "createdAt")]
     pub created_at: String,
@@ -145,27 +194,71 @@ pub struct ApplicationProjectMetaUpdatedPayload {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(rename = "workspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_root: Option<String>,
-    #[serde(rename = "repositoryIdentity", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "repositoryIdentity",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub repository_identity: Option<Option<RepositoryIdentity>>,
-    #[serde(rename = "defaultModelSelection", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultModelSelection",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_model_selection: Option<Option<ProviderSendTurnInputModelSelection>>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
-    pub default_thread_env_mode: Option<Option<ApplicationProjectMetaUpdatedPayloadDefaultThreadEnvMode>>,
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub default_thread_env_mode:
+        Option<Option<ApplicationProjectMetaUpdatedPayloadDefaultThreadEnvMode>>,
     #[serde(rename = "autoPull", default, skip_serializing_if = "Option::is_none")]
     pub auto_pull: Option<bool>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<ApplicationProjectCreatedPayloadProjectIcon>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scripts: Option<Vec<ProjectScript>>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectTrackedFolder>>,
-    #[serde(rename = "pinnedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pinnedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pinned_at: Option<Option<String>>,
-    #[serde(rename = "archivedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "archivedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub archived_at: Option<Option<String>>,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,

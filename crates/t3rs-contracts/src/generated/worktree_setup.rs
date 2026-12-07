@@ -12,7 +12,8 @@ pub const WORKTREE_SETUP_ERROR_MAX_LENGTH: i64 = 1000;
 
 /// Upstream `WORKTREE_SETUP_STAGE_ORDER`.
 /// JSON encoding of the upstream constant.
-pub const WORKTREE_SETUP_STAGE_ORDER_JSON: &str = r#"["fetch","checkout","submodules","setup-script","agent"]"#;
+pub const WORKTREE_SETUP_STAGE_ORDER_JSON: &str =
+    r#"["fetch","checkout","submodules","setup-script","agent"]"#;
 
 /// Upstream `WORKTREE_SETUP_TAIL_LINE_MAX_LENGTH`.
 pub const WORKTREE_SETUP_TAIL_LINE_MAX_LENGTH: i64 = 400;

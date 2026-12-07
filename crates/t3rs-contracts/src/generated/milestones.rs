@@ -45,7 +45,11 @@ pub struct MilestoneEventThreadRunSettled {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: ThreadRunSettledLiteral,
     #[serde(rename = "runId")]
@@ -74,7 +78,11 @@ pub struct MilestoneEventThreadNeedsInput {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: ThreadNeedsInputLiteral,
     #[serde(rename = "requestId")]
@@ -104,7 +112,11 @@ pub struct MilestoneEventThreadInputResolved {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: ThreadInputResolvedLiteral,
     #[serde(rename = "requestId")]
@@ -127,7 +139,11 @@ pub struct MilestoneEventThreadGuestRequest {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: ThreadGuestRequestLiteral,
     #[serde(rename = "shareId")]
@@ -158,7 +174,11 @@ pub struct MilestoneEventThreadGuestRequestResolved {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: ThreadGuestRequestResolvedLiteral,
     #[serde(rename = "shareId")]
@@ -192,7 +212,11 @@ pub struct MilestoneEventPrWatchWake {
     pub actor: MilestoneActor,
     #[serde(rename = "isSubagentChild")]
     pub is_subagent_child: bool,
-    #[serde(rename = "workflowRunId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_id: Option<String>,
     pub r#type: PrWatchWakeLiteral,
     #[serde(rename = "pullRequests")]
@@ -411,14 +435,26 @@ string_enum!(
 pub struct MilestoneFilter {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub types: Option<Vec<MilestoneEventType>>,
-    #[serde(rename = "projectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_ids: Option<Vec<ProjectId>>,
     #[serde(rename = "threadIds", default, skip_serializing_if = "Option::is_none")]
     pub thread_ids: Option<Vec<ThreadId>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workflows: Option<Vec<String>>,
-    #[serde(rename = "workflowRunIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowRunIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_run_ids: Option<Vec<String>>,
-    #[serde(rename = "includeSubagentChildren", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeSubagentChildren",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_subagent_children: Option<bool>,
 }

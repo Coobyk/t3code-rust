@@ -33,7 +33,8 @@ pub const MUSE_DEFAULT_MODEL: &str = r#"default"#;
 
 /// Upstream `PREFERRED_DEFAULT_CODEX_MODELS`.
 /// JSON encoding of the upstream constant.
-pub const PREFERRED_DEFAULT_CODEX_MODELS_JSON: &str = r#"["gpt-6-astra","gpt-5.6-sol","gpt-5.6-terra"]"#;
+pub const PREFERRED_DEFAULT_CODEX_MODELS_JSON: &str =
+    r#"["gpt-6-astra","gpt-5.6-sol","gpt-5.6-terra"]"#;
 
 /// Upstream `PROVIDER_DISPLAY_NAMES`.
 /// JSON encoding of the upstream constant.
@@ -41,9 +42,17 @@ pub const PROVIDER_DISPLAY_NAMES_JSON: &str = r#"{"antigravity":"Antigravity","c
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ModelCapabilities {
-    #[serde(rename = "optionDescriptors", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "optionDescriptors",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub option_descriptors: Option<Vec<ProviderOptionDescriptor>>,
-    #[serde(rename = "optionProfileId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "optionProfileId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub option_profile_id: Option<String>,
 }
 

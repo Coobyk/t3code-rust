@@ -39,7 +39,11 @@ pub struct OrchestrationProjectShellProjectIconLucide {
     pub kind: LucideLiteral,
     pub name: String,
     pub color: ProjectIconColor,
-    #[serde(rename = "monogramText", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "monogramText",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub monogram_text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub monogram: Option<String>,
@@ -78,28 +82,66 @@ pub struct ProjectTrackedFolder {
 pub struct OrchestrationProjectShell {
     pub id: ProjectId,
     pub title: String,
-    #[serde(rename = "hasCustomTitle", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hasCustomTitle",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub has_custom_title: Option<bool>,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "repositoryIdentity", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "repositoryIdentity",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub repository_identity: Option<Option<RepositoryIdentity>>,
     #[serde(rename = "defaultModelSelection", default)]
     pub default_model_selection: Option<ProviderSendTurnInputModelSelection>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_thread_env_mode: Option<Option<OrchestrationProjectShellDefaultThreadEnvMode>>,
     #[serde(rename = "autoPull", default, skip_serializing_if = "Option::is_none")]
     pub auto_pull: Option<bool>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<OrchestrationProjectShellProjectIcon>>,
     pub scripts: Vec<ProjectScript>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectTrackedFolder>>,
-    #[serde(rename = "pinnedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pinnedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pinned_at: Option<Option<String>>,
-    #[serde(rename = "archivedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "archivedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub archived_at: Option<Option<String>>,
     #[serde(rename = "createdAt")]
     pub created_at: String,

@@ -143,13 +143,25 @@ pub struct SnapShotSource {
     pub app_name: String,
     #[serde(rename = "windowTitle")]
     pub window_title: String,
-    #[serde(rename = "accessibleText", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accessibleText",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accessible_text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accessibility: Option<SnapShotSourceAccessibility>,
-    #[serde(rename = "appIdentifier", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appIdentifier",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_identifier: Option<String>,
-    #[serde(rename = "appIconDataUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appIconDataUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_icon_data_url: Option<String>,
 }
 
@@ -292,15 +304,35 @@ pub struct PreviewAnnotationContextRecord {
     pub style_changes: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub elements: Option<Vec<ElementContextDetails>>,
-    #[serde(rename = "elementIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "elementIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub element_ids: Option<Vec<String>>,
-    #[serde(rename = "regionCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "regionCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub region_count: Option<u64>,
-    #[serde(rename = "strokeCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "strokeCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stroke_count: Option<u64>,
-    #[serde(rename = "styleChangeDetails", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "styleChangeDetails",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub style_change_details: Option<Vec<PreviewAnnotationContextRecordStyleChangeDetailsItem>>,
-    #[serde(rename = "screenshotContextId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "screenshotContextId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub screenshot_context_id: Option<ComposerContextId>,
 }
 
@@ -347,9 +379,17 @@ pub struct ReviewCommentContextRecord {
     pub range_label: String,
     pub text: String,
     pub diff: String,
-    #[serde(rename = "fenceLanguage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fenceLanguage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fence_language: Option<String>,
-    #[serde(rename = "pullRequest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request: Option<PullRequestContextMetadata>,
 }
 
@@ -403,7 +443,11 @@ pub struct ResponseContextRecordSubagentsItem {
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
     pub title: String,
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
 }
 

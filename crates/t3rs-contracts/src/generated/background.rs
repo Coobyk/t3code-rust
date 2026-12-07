@@ -78,7 +78,11 @@ pub struct BackgroundScopeServerConfig {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BackgroundScopeProviderStatus {
     pub r#type: ProviderStatusLiteral,
-    #[serde(rename = "instanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "instanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub instance_id: Option<ProviderInstanceId>,
 }
 
@@ -133,7 +137,11 @@ pub struct ClientActivityLease {
     pub recently_interacted: bool,
     #[serde(rename = "appState", default, skip_serializing_if = "Option::is_none")]
     pub app_state: Option<ClientActivityLeaseAppState>,
-    #[serde(rename = "lowPowerMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lowPowerMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub low_power_mode: Option<BackgroundBooleanState>,
     pub scopes: Vec<BackgroundScope>,
     #[serde(rename = "updatedAt")]
@@ -168,7 +176,11 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ClientActivityReportInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "clientId")]
     pub client_id: String,
@@ -180,7 +192,11 @@ pub struct ClientActivityReportInput {
     pub recently_interacted: bool,
     #[serde(rename = "appState", default, skip_serializing_if = "Option::is_none")]
     pub app_state: Option<ClientActivityReportInputAppState>,
-    #[serde(rename = "lowPowerMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lowPowerMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub low_power_mode: Option<BackgroundBooleanState>,
     pub scopes: Vec<BackgroundScope>,
     #[serde(rename = "ttlMs", default, skip_serializing_if = "Option::is_none")]

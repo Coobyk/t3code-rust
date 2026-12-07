@@ -28,7 +28,11 @@ pub struct HttpQuotaAccountWindowsItem {
 pub struct HttpQuotaAccount {
     pub id: String,
     pub label: String,
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
     pub windows: Vec<HttpQuotaAccountWindowsItem>,
 }
@@ -88,13 +92,21 @@ pub struct ServerProviderUsageWindow {
     pub label: String,
     #[serde(rename = "modelIds", default, skip_serializing_if = "Option::is_none")]
     pub model_ids: Option<Vec<String>>,
-    #[serde(rename = "providerIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_ids: Option<Vec<String>>,
     #[serde(rename = "usedPercent")]
     pub used_percent: f64,
     #[serde(rename = "resetsAt", default, skip_serializing_if = "Option::is_none")]
     pub resets_at: Option<String>,
-    #[serde(rename = "windowDurationMins", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "windowDurationMins",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub window_duration_mins: Option<u64>,
 }
 
@@ -119,11 +131,23 @@ pub struct ServerProviderResetCreditOption {
 pub struct ServerProviderResetCredits {
     #[serde(rename = "availableCount")]
     pub available_count: u64,
-    #[serde(rename = "nextExpiresAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nextExpiresAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub next_expires_at: Option<String>,
-    #[serde(rename = "nextCreditId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nextCreditId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub next_credit_id: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub options: Option<Vec<ServerProviderResetCreditOption>>,
 }
 
@@ -153,15 +177,35 @@ pub struct ServerProviderUsageLimits {
     pub checked_at: String,
     #[serde(deserialize_with = "lenient_vec")]
     pub windows: Vec<ServerProviderUsageWindow>,
-    #[serde(rename = "zeroSpendCap", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "zeroSpendCap",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub zero_spend_cap: Option<bool>,
-    #[serde(rename = "credentialFingerprint", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "credentialFingerprint",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub credential_fingerprint: Option<String>,
-    #[serde(rename = "resetCredits", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resetCredits",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reset_credits: Option<ServerProviderResetCredits>,
-    #[serde(rename = "externalUsage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "externalUsage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub external_usage: Option<ServerProviderUsageLimitsExternalUsage>,
-    #[serde(rename = "needsUsageAccess", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "needsUsageAccess",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub needs_usage_access: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unavailable: Option<ServerProviderUsageLimitsUnavailable>,
@@ -175,7 +219,11 @@ pub struct UsageLimitSourceAccount {
     pub email: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<String>,
-    #[serde(rename = "workspaceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub models: Option<Vec<String>>,
@@ -210,9 +258,18 @@ pub struct UsageLimitSourceSnapshot {
     pub checked_at: String,
     #[serde(deserialize_with = "lenient_vec")]
     pub accounts: Vec<UsageLimitSourceAccount>,
-    #[serde(rename = "quotaAccounts", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        rename = "quotaAccounts",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub quota_accounts: Option<Vec<HttpQuotaAccount>>,
-    #[serde(rename = "unreadProviders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "unreadProviders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub unread_providers: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -235,15 +292,35 @@ pub struct UsageLimitsReportAccountsItem {
     pub plan: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
-    #[serde(rename = "sourceLabel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceLabel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_label: Option<String>,
-    #[serde(rename = "instanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "instanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub instance_id: Option<ProviderInstanceId>,
-    #[serde(rename = "resetCreditInput", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resetCreditInput",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reset_credit_input: Option<UsageLimitsReportAccountsItemResetCreditInput>,
-    #[serde(rename = "displayName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "displayName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub display_name: Option<String>,
-    #[serde(rename = "accentColor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accentColor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accent_color: Option<String>,
     pub limits: ServerProviderUsageLimits,
 }

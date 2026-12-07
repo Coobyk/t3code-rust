@@ -21,15 +21,27 @@ pub struct ManagedProviderInstance {
     pub locked: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<Vec<ManagedProviderInstanceEnvironmentItem>>,
-    #[serde(rename = "binaryPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "binaryPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub binary_path: Option<String>,
-    #[serde(rename = "launchArgs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "launchArgs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub launch_args: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ManagedProviderLimits {
-    #[serde(rename = "allowedDrivers", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowedDrivers",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allowed_drivers: Option<Vec<ProviderDriverKind>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instances: Option<BTreeMap<ProviderDriverKind, ManagedProviderInstance>>,
@@ -40,27 +52,51 @@ pub struct ManagedUpdatesPolicy {
     pub mode: ManagedUpdatesMode,
     #[serde(rename = "feedUrl", default, skip_serializing_if = "Option::is_none")]
     pub feed_url: Option<String>,
-    #[serde(rename = "allowNightly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowNightly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_nightly: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ManagedPolicyLimits {
-    #[serde(rename = "maxRuntimeMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxRuntimeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_runtime_mode: Option<RuntimeMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clients: Option<Vec<ManagedPolicyClient>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connect: Option<bool>,
-    #[serde(rename = "webhookTasks", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "webhookTasks",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub webhook_tasks: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub telemetry: Option<bool>,
-    #[serde(rename = "browserCookieImport", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "browserCookieImport",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub browser_cookie_import: Option<bool>,
-    #[serde(rename = "previewTunnel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "previewTunnel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub preview_tunnel: Option<bool>,
-    #[serde(rename = "worktreeLayoutCommands", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreeLayoutCommands",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_layout_commands: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub providers: Option<ManagedProviderLimits>,
@@ -73,7 +109,11 @@ pub struct ManagedPolicyDocument {
     #[serde(rename = "schemaVersion")]
     pub schema_version: i64,
     pub organization: String,
-    #[serde(rename = "supportUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub support_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub settings: Option<BTreeMap<String, ManagedPolicySetting>>,

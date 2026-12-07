@@ -17,7 +17,11 @@ pub struct ProviderInstanceConfigEnvironmentItem {
     pub value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sensitive: Option<bool>,
-    #[serde(rename = "valueRedacted", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "valueRedacted",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub value_redacted: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secret: Option<SecretReference>,
@@ -33,15 +37,27 @@ string_enum!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProviderInstanceConfig {
     pub driver: ProviderDriverKind,
-    #[serde(rename = "displayName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "displayName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub display_name: Option<String>,
-    #[serde(rename = "accentColor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accentColor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accent_color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<Vec<ProviderInstanceConfigEnvironmentItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
-    #[serde(rename = "usageAccess", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageAccess",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_access: Option<ProviderUsageAccess>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub config: Option<Json>,

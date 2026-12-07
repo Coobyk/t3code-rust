@@ -134,9 +134,17 @@ pub struct GitRunStackedActionResultPush {
     pub status: GitRunStackedActionResultPushStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch: Option<String>,
-    #[serde(rename = "upstreamBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "upstreamBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub upstream_branch: Option<String>,
-    #[serde(rename = "setUpstream", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "setUpstream",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub set_upstream: Option<bool>,
 }
 
@@ -155,9 +163,17 @@ pub struct GitRunStackedActionResultPr {
     pub url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub number: Option<u64>,
-    #[serde(rename = "baseBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "baseBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub base_branch: Option<String>,
-    #[serde(rename = "headBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "headBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub head_branch: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -242,7 +258,11 @@ pub struct GitActionProgressEventActionFailed {
     #[serde(default)]
     pub phase: Option<GitActionProgressEventActionFailedPhase>,
     pub message: String,
-    #[serde(rename = "createdBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "createdBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub created_branch: Option<String>,
 }
 
@@ -295,17 +315,37 @@ pub struct GitCommandError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<f64>,
     #[serde(rename = "exitCode", default, skip_serializing_if = "Option::is_none")]
     pub exit_code: Option<f64>,
-    #[serde(rename = "stdoutLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stdoutLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stdout_length: Option<f64>,
-    #[serde(rename = "stderrLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stderrLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stderr_length: Option<f64>,
-    #[serde(rename = "outputLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "outputLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub output_length: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option"
+    )]
     pub reason: Option<GitCommandErrorReason>,
     pub detail: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -452,7 +492,11 @@ pub struct GitPreparePullRequestThreadResult {
     pub branch: String,
     #[serde(rename = "worktreePath", default)]
     pub worktree_path: Option<String>,
-    #[serde(rename = "isOnPullRequestHead", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "isOnPullRequestHead",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub is_on_pull_request_head: Option<bool>,
 }
 
@@ -474,11 +518,23 @@ pub struct GitRunStackedActionInput {
     pub action_id: String,
     pub cwd: String,
     pub action: GitStackedAction,
-    #[serde(rename = "commitMessage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commitMessage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub commit_message: Option<String>,
-    #[serde(rename = "featureBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "featureBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub feature_branch: Option<bool>,
-    #[serde(rename = "expectedBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_branch: Option<String>,
     #[serde(rename = "filePaths", default, skip_serializing_if = "Option::is_none")]
     pub file_paths: Option<Vec<String>>,
@@ -516,9 +572,17 @@ pub struct VcsCreateWorktreeInput {
     pub cwd: String,
     #[serde(rename = "refName")]
     pub ref_name: String,
-    #[serde(rename = "newRefName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "newRefName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub new_ref_name: Option<String>,
-    #[serde(rename = "baseRefName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "baseRefName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub base_ref_name: Option<String>,
     #[serde(default)]
     pub path: Option<String>,
@@ -566,7 +630,11 @@ pub struct VcsListRefsInput {
     pub query: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<u64>,
-    #[serde(rename = "includeMatchingRemoteRefs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeMatchingRemoteRefs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_matching_remote_refs: Option<bool>,
     #[serde(rename = "refKind", default, skip_serializing_if = "Option::is_none")]
     pub ref_kind: Option<VcsListRefsInputRefKind>,
@@ -581,9 +649,17 @@ pub struct VcsRef {
     pub name: String,
     #[serde(rename = "isRemote", default, skip_serializing_if = "Option::is_none")]
     pub is_remote: Option<bool>,
-    #[serde(rename = "remoteName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_name: Option<String>,
-    #[serde(rename = "upstreamRef", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "upstreamRef",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub upstream_ref: Option<String>,
     pub current: bool,
     #[serde(rename = "isDefault")]
@@ -594,7 +670,11 @@ pub struct VcsRef {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VcsListRefsResult {
-    #[serde(rename = "isAtRepositoryRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "isAtRepositoryRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub is_at_repository_root: Option<bool>,
     pub refs: Vec<VcsRef>,
     #[serde(rename = "isRepo")]
@@ -648,11 +728,19 @@ pub struct VcsRefreshStatusResultWorkingTree {
     #[serde(rename = "rootPath", default, skip_serializing_if = "Option::is_none")]
     pub root_path: Option<String>,
     pub files: Vec<VcsRefreshStatusResultWorkingTreeFilesItem>,
-    #[serde(rename = "filesOmitted", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "filesOmitted",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub files_omitted: Option<bool>,
     #[serde(rename = "fileCount", default, skip_serializing_if = "Option::is_none")]
     pub file_count: Option<u64>,
-    #[serde(rename = "filesDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "filesDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub files_digest: Option<String>,
     pub insertions: u64,
     pub deletions: u64,
@@ -686,7 +774,12 @@ pub struct VcsRefreshStatusResultPr {
     pub state: VcsRefreshStatusResultPrState,
     #[serde(rename = "isDraft", default, skip_serializing_if = "Option::is_none")]
     pub is_draft: Option<bool>,
-    #[serde(rename = "updatedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "updatedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub updated_at: Option<Option<String>>,
 }
 
@@ -694,7 +787,11 @@ pub struct VcsRefreshStatusResultPr {
 pub struct VcsRefreshStatusResult {
     #[serde(rename = "isRepo")]
     pub is_repo: bool,
-    #[serde(rename = "sourceControlProvider", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceControlProvider",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_control_provider: Option<SourceControlProviderInfo>,
     #[serde(rename = "hasPrimaryRemote")]
     pub has_primary_remote: bool,
@@ -706,7 +803,11 @@ pub struct VcsRefreshStatusResult {
     pub has_working_tree_changes: bool,
     #[serde(rename = "workingTree")]
     pub working_tree: VcsRefreshStatusResultWorkingTree,
-    #[serde(rename = "branchChanges", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "branchChanges",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub branch_changes: Option<VcsRefreshStatusResultBranchChanges>,
     #[serde(rename = "hasUpstream")]
     pub has_upstream: bool,
@@ -714,20 +815,36 @@ pub struct VcsRefreshStatusResult {
     pub ahead_count: u64,
     #[serde(rename = "behindCount")]
     pub behind_count: u64,
-    #[serde(rename = "aheadOfDefaultCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "aheadOfDefaultCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ahead_of_default_count: Option<u64>,
     #[serde(default)]
     pub pr: Option<VcsRefreshStatusResultPr>,
-    #[serde(rename = "refsRevision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refsRevision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refs_revision: Option<u64>,
-    #[serde(rename = "refsDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refsDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refs_digest: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VcsRefreshStatusResponseVariant2 {
     pub omitted: bool,
-    #[serde(rename = "refsDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refsDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refs_digest: Option<String>,
 }
 
@@ -756,7 +873,11 @@ pub struct VcsStatusInput {
 pub struct VcsStatusLocalResult {
     #[serde(rename = "isRepo")]
     pub is_repo: bool,
-    #[serde(rename = "sourceControlProvider", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceControlProvider",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_control_provider: Option<SourceControlProviderInfo>,
     #[serde(rename = "hasPrimaryRemote")]
     pub has_primary_remote: bool,
@@ -768,7 +889,11 @@ pub struct VcsStatusLocalResult {
     pub has_working_tree_changes: bool,
     #[serde(rename = "workingTree")]
     pub working_tree: VcsRefreshStatusResultWorkingTree,
-    #[serde(rename = "branchChanges", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "branchChanges",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub branch_changes: Option<VcsRefreshStatusResultBranchChanges>,
 }
 
@@ -780,11 +905,19 @@ pub struct VcsStatusRemoteResult {
     pub ahead_count: u64,
     #[serde(rename = "behindCount")]
     pub behind_count: u64,
-    #[serde(rename = "aheadOfDefaultCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "aheadOfDefaultCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ahead_of_default_count: Option<u64>,
     #[serde(default)]
     pub pr: Option<VcsRefreshStatusResultPr>,
-    #[serde(rename = "refsRevision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refsRevision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refs_revision: Option<u64>,
 }
 
@@ -792,7 +925,11 @@ pub struct VcsStatusRemoteResult {
 pub struct VcsStatusResult {
     #[serde(rename = "isRepo")]
     pub is_repo: bool,
-    #[serde(rename = "sourceControlProvider", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceControlProvider",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_control_provider: Option<SourceControlProviderInfo>,
     #[serde(rename = "hasPrimaryRemote")]
     pub has_primary_remote: bool,
@@ -804,7 +941,11 @@ pub struct VcsStatusResult {
     pub has_working_tree_changes: bool,
     #[serde(rename = "workingTree")]
     pub working_tree: VcsRefreshStatusResultWorkingTree,
-    #[serde(rename = "branchChanges", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "branchChanges",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub branch_changes: Option<VcsRefreshStatusResultBranchChanges>,
     #[serde(rename = "hasUpstream")]
     pub has_upstream: bool,
@@ -812,11 +953,19 @@ pub struct VcsStatusResult {
     pub ahead_count: u64,
     #[serde(rename = "behindCount")]
     pub behind_count: u64,
-    #[serde(rename = "aheadOfDefaultCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "aheadOfDefaultCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ahead_of_default_count: Option<u64>,
     #[serde(default)]
     pub pr: Option<VcsRefreshStatusResultPr>,
-    #[serde(rename = "refsRevision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refsRevision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refs_revision: Option<u64>,
 }
 
@@ -855,9 +1004,17 @@ tagged_union!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VcsStatusSubscriptionInput {
     pub cwd: String,
-    #[serde(rename = "includeRemote", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeRemote",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_remote: Option<bool>,
-    #[serde(rename = "omitWorkingTreeFiles", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitWorkingTreeFiles",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_working_tree_files: Option<bool>,
 }
 

@@ -176,7 +176,9 @@ const brandType = (ast) => {
   const name = uniqueName(pascal(brand));
   brandTypes.set(brand, name);
   if (ast._tag === "String") {
-    brandCode.push(`string_id!(\n    /// Upstream brand \`${brand}\`.\n    ${name}\n);`);
+    // A brand over a bare string carries no trimming or non-blank rule.
+    const loose = !(ast.checks?.length || ast.encoding?.length);
+    brandCode.push(`${loose ? "opaque_string_id" : "string_id"}!(\n    /// Upstream brand \`${brand}\`.\n    ${name}\n);`);
   } else {
     brandCode.push(`scalar_id!(\n    /// Upstream brand \`${brand}\`.\n    ${name}, ${numberType(ast)}\n);`);
   }
@@ -499,6 +501,8 @@ const resolve = (ast, hint) => {
       if (id === "effect/schema/DateTimeUtc") return "DateTimeUtc";
       if (id === "effect/schema/Json") return "Json";
       if (id === "effect/schema/Redacted") return resolve(ast.typeParameters[0], hint);
+      // `OptionFromNullOr` and friends carry their own wire encoding; a bare `Option` uses the tagged codec form.
+      if (id === "effect/schema/Option" && enc && enc._tag !== "Unknown") return resolveNullable(enc, hint);
       if (id === "effect/schema/Option") return `EffectOption<${resolve(ast.typeParameters[0], hint)}>`;
       if (id === "effect/schema/Duration" && enc?._tag === "Number") return "DurationMillis";
       if (id === "effect/schema/Uint8Array") return "Json";
@@ -625,6 +629,7 @@ for (const entry of exportedSchemas) {
     warn(`failed to generate ${exportName}: ${error.stack}`);
     continue;
   }
+  entry.resolved = rs;
   const wanted = pascal(exportName);
   if (rs !== wanted && !usedNames.has(wanted)) {
     usedNames.add(wanted);
@@ -785,7 +790,7 @@ writeModule("literals", literalCode);
 written.sort();
 fs.writeFileSync(
   path.join(outDir, "mod.rs"),
-  `${HEADER}//! Wire model generated from the upstream contracts package, one module per upstream file.\n\n#[allow(unused_imports)]\nuse crate::support::*;\n#[allow(unused_imports)]\nuse crate::{scalar_id, string_enum, string_id, string_literal, tagged_union};\n#[allow(unused_imports)]\nuse serde::{Deserialize, Serialize};\n#[allow(unused_imports)]\nuse std::collections::BTreeMap;\n\n${written
+  `${HEADER}//! Wire model generated from the upstream contracts package, one module per upstream file.\n\n#[allow(unused_imports)]\nuse crate::support::*;\n#[allow(unused_imports)]\nuse crate::{opaque_string_id, scalar_id, string_enum, string_id, string_literal, tagged_union};\n#[allow(unused_imports)]\nuse serde::{Deserialize, Serialize};\n#[allow(unused_imports)]\nuse std::collections::BTreeMap;\n\n${written
     .map((m) => `pub mod ${m};`)
     .join("\n")}\n\n${written
     .filter((m) => m !== "rpc")
@@ -793,5 +798,12 @@ fs.writeFileSync(
     .join("\n")}\npub use rpc::*;\n`,
 );
 
+// Optional verification aid: export name -> Rust type, for round-trip fixtures generated outside the repository.
+if (process.env.T3RS_TYPE_MAP) {
+  fs.writeFileSync(
+    process.env.T3RS_TYPE_MAP,
+    JSON.stringify(Object.fromEntries(exportedSchemas.filter((e) => e.resolved).map((e) => [e.exportName, e.resolved]))),
+  );
+}
 for (const w of [...new Set(warnings)]) console.error(`warning: ${w}`);
 console.error(`modules: ${written.length}, exported schemas: ${exportedSchemas.length}, rpcs: ${rpcRows.length}, literals: ${literalTypes.size}, brands: ${brandTypes.size}`);

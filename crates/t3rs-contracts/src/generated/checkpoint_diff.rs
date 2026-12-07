@@ -24,7 +24,11 @@ pub struct OrchestrationGetFullThreadDiffInput {
     pub thread_id: ThreadId,
     #[serde(rename = "toTurnCount")]
     pub to_turn_count: u64,
-    #[serde(rename = "ignoreWhitespace", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoreWhitespace",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignore_whitespace: Option<bool>,
 }
 
@@ -68,7 +72,11 @@ pub struct OrchestrationGetTurnDiffInput {
     pub to_turn_count: u64,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
-    #[serde(rename = "ignoreWhitespace", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoreWhitespace",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignore_whitespace: Option<bool>,
 }
 

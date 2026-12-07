@@ -23,24 +23,58 @@ pub struct Project {
     pub title: String,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "repositoryIdentity", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "repositoryIdentity",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub repository_identity: Option<Option<RepositoryIdentity>>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<OrchestrationProjectShellProjectIcon>>,
     #[serde(rename = "defaultModelSelection", default)]
     pub default_model_selection: Option<ProviderSendTurnInputModelSelection>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_thread_env_mode: Option<Option<ProjectDefaultThreadEnvMode>>,
     #[serde(rename = "autoPull", default, skip_serializing_if = "Option::is_none")]
     pub auto_pull: Option<bool>,
     pub scripts: Vec<ProjectScript>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectTrackedFolder>>,
-    #[serde(rename = "pinnedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pinnedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pinned_at: Option<Option<String>>,
-    #[serde(rename = "archivedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "archivedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub archived_at: Option<Option<String>>,
     #[serde(rename = "createdAt")]
     pub created_at: String,
@@ -96,7 +130,11 @@ pub struct ProjectCreateNewResult {
     pub project_id: ProjectId,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "commitError", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commitError",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub commit_error: Option<String>,
 }
 
@@ -105,13 +143,26 @@ pub struct ProjectCreatePayload {
     pub title: String,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "createWorkspaceRootIfMissing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "createWorkspaceRootIfMissing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub create_workspace_root_if_missing: Option<bool>,
-    #[serde(rename = "defaultModelSelection", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultModelSelection",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_model_selection: Option<Option<ProviderSendTurnInputModelSelection>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scripts: Option<Vec<ProjectScript>>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectAddedFoldersItem>>,
 }
 
@@ -215,7 +266,11 @@ pub struct ProjectListEntriesError {
     pub cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<ProjectListEntriesErrorFailure>,
-    #[serde(rename = "normalizedCwd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "normalizedCwd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub normalized_cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<String>,
@@ -229,7 +284,11 @@ pub struct ProjectListEntriesError {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProjectListEntriesInput {
     pub cwd: String,
-    #[serde(rename = "directoryPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "directoryPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub directory_path: Option<String>,
 }
 
@@ -262,13 +321,26 @@ pub struct ProjectMutationProjectCreate {
     pub title: String,
     #[serde(rename = "workspaceRoot")]
     pub workspace_root: String,
-    #[serde(rename = "createWorkspaceRootIfMissing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "createWorkspaceRootIfMissing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub create_workspace_root_if_missing: Option<bool>,
-    #[serde(rename = "defaultModelSelection", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultModelSelection",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_model_selection: Option<Option<ProviderSendTurnInputModelSelection>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scripts: Option<Vec<ProjectScript>>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectAddedFoldersItem>>,
 }
 
@@ -296,29 +368,65 @@ pub struct ProjectMutationProjectUpdate {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(rename = "workspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_root: Option<String>,
-    #[serde(rename = "defaultModelSelection", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultModelSelection",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_model_selection: Option<Option<ProviderSendTurnInputModelSelection>>,
     #[serde(rename = "autoPull", default, skip_serializing_if = "Option::is_none")]
     pub auto_pull: Option<bool>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<ProjectMutationProjectUpdateProjectIcon>>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_thread_env_mode: Option<Option<ProjectMutationProjectUpdateDefaultThreadEnvMode>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scripts: Option<Vec<ProjectScript>>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectAddedFoldersItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub archived: Option<bool>,
-    #[serde(rename = "trackFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub track_folders: Option<Vec<ProjectAddedFoldersItem>>,
-    #[serde(rename = "untrackFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "untrackFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub untrack_folders: Option<Vec<String>>,
 }
 
@@ -381,17 +489,33 @@ pub struct ProjectReadFileError {
     pub tag: ProjectReadFileErrorLiteral,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    #[serde(rename = "relativePath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "relativePath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub relative_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<ProjectReadFileErrorFailure>,
-    #[serde(rename = "resolvedPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resolvedPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resolved_path: Option<String>,
-    #[serde(rename = "resolvedWorkspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resolvedWorkspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resolved_workspace_root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<ProjectReadFileErrorOperation>,
-    #[serde(rename = "operationPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "operationPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub operation_path: Option<String>,
     pub message: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -403,7 +527,11 @@ pub struct ProjectReadFileInput {
     pub cwd: String,
     #[serde(rename = "relativePath")]
     pub relative_path: String,
-    #[serde(rename = "allowMissing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowMissing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_missing: Option<bool>,
 }
 
@@ -427,13 +555,21 @@ pub struct ProjectSearchContentsError {
     pub tag: ProjectSearchContentsErrorLiteral,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    #[serde(rename = "queryLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "queryLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub query_length: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<ProjectListEntriesErrorFailure>,
-    #[serde(rename = "normalizedCwd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "normalizedCwd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub normalized_cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<String>,
@@ -461,7 +597,11 @@ pub struct ProjectSearchContentsInput {
 pub struct ProjectSearchContentsResult {
     pub matches: Vec<ProjectContentMatch>,
     pub truncated: bool,
-    #[serde(rename = "regexFallbackError", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "regexFallbackError",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub regex_fallback_error: Option<String>,
 }
 
@@ -471,13 +611,21 @@ pub struct ProjectSearchEntriesError {
     pub tag: ProjectSearchEntriesErrorLiteral,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    #[serde(rename = "queryLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "queryLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub query_length: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<ProjectListEntriesErrorFailure>,
-    #[serde(rename = "normalizedCwd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "normalizedCwd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub normalized_cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<String>,
@@ -523,21 +671,49 @@ pub struct ProjectSnapshot {
 pub struct ProjectUpdatePayload {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(rename = "workspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_root: Option<String>,
-    #[serde(rename = "defaultModelSelection", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultModelSelection",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_model_selection: Option<Option<ProviderSendTurnInputModelSelection>>,
     #[serde(rename = "autoPull", default, skip_serializing_if = "Option::is_none")]
     pub auto_pull: Option<bool>,
-    #[serde(rename = "projectIcon", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIcon",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_icon: Option<Option<ProjectMutationProjectUpdateProjectIcon>>,
-    #[serde(rename = "faviconPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_path: Option<Option<String>>,
-    #[serde(rename = "defaultThreadEnvMode", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_thread_env_mode: Option<Option<ProjectMutationProjectUpdateDefaultThreadEnvMode>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scripts: Option<Vec<ProjectScript>>,
-    #[serde(rename = "trackedFolders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedFolders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_folders: Option<Vec<ProjectAddedFoldersItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned: Option<bool>,
@@ -551,17 +727,33 @@ pub struct ProjectWriteFileError {
     pub tag: ProjectWriteFileErrorLiteral,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
-    #[serde(rename = "relativePath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "relativePath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub relative_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<ProjectReadFileErrorFailure>,
-    #[serde(rename = "resolvedPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resolvedPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resolved_path: Option<String>,
-    #[serde(rename = "resolvedWorkspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resolvedWorkspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub resolved_workspace_root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<ProjectReadFileErrorOperation>,
-    #[serde(rename = "operationPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "operationPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub operation_path: Option<String>,
     pub message: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]

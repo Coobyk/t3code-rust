@@ -17,7 +17,11 @@ pub struct McpAppCallToolInput {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct McpAppCallToolResult {
     pub content: Vec<Json>,
-    #[serde(rename = "structuredContent", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "structuredContent",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub structured_content: Option<Json>,
     #[serde(rename = "isError", default, skip_serializing_if = "Option::is_none")]
     pub is_error: Option<bool>,
@@ -91,6 +95,10 @@ pub struct McpAppUpdateModelContextInput {
     pub conversation_thread_id: ThreadId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<Vec<Json>>,
-    #[serde(rename = "structuredContent", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "structuredContent",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub structured_content: Option<BTreeMap<String, Json>>,
 }

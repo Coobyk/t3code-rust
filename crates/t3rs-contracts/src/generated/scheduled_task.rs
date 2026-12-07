@@ -41,7 +41,11 @@ pub struct ScheduledTask {
     pub project_id: ProjectId,
     #[serde(rename = "threadId", default)]
     pub thread_id: Option<ThreadId>,
-    #[serde(rename = "threadMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_mode: Option<ScheduledTaskThreadMode2>,
     #[serde(rename = "workspaceStrategy")]
     pub workspace_strategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
@@ -71,7 +75,11 @@ pub struct ScheduledTask {
     pub run_count: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<ScheduledTaskWebhookEndpoint>,
-    #[serde(rename = "blockedByPolicy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "blockedByPolicy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub blocked_by_policy: Option<String>,
 }
 
@@ -101,7 +109,11 @@ pub struct ScheduledTaskGetWebhookDeliveryInput {
     pub id: ScheduledTaskId,
     #[serde(rename = "deliveryId")]
     pub delivery_id: ScheduledTaskWebhookDeliveryId,
-    #[serde(rename = "acceptAnyOutcome", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "acceptAnyOutcome",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accept_any_outcome: Option<bool>,
 }
 
@@ -120,7 +132,11 @@ pub struct ScheduledTaskWebhookDelivery {
     pub outcome: String,
     #[serde(rename = "signatureVerified")]
     pub signature_verified: bool,
-    #[serde(rename = "pendingWindow", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingWindow",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_window: Option<bool>,
     #[serde(rename = "missingFields")]
     pub missing_fields: Vec<String>,
@@ -154,7 +170,11 @@ pub struct ScheduledTaskListResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScheduledTaskListWebhookDeliveriesInput {
     pub id: ScheduledTaskId,
-    #[serde(rename = "acceptAnyOutcome", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "acceptAnyOutcome",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accept_any_outcome: Option<bool>,
 }
 
@@ -173,7 +193,11 @@ pub struct ScheduledTaskWebhookDeliverySummary {
     pub outcome: String,
     #[serde(rename = "signatureVerified")]
     pub signature_verified: bool,
-    #[serde(rename = "pendingWindow", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingWindow",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_window: Option<bool>,
     #[serde(rename = "missingFields")]
     pub missing_fields: Vec<String>,
@@ -242,7 +266,11 @@ pub struct ScheduledTaskUpsertInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<ScheduledTaskId>,
     /// Reject the save if the task no longer exists, for edits based on an earlier read.
-    #[serde(rename = "requireExisting", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "requireExisting",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub require_existing: Option<bool>,
     #[serde(rename = "commandId", default, skip_serializing_if = "Option::is_none")]
     pub command_id: Option<CommandId>,
@@ -252,11 +280,24 @@ pub struct ScheduledTaskUpsertInput {
     pub schedule: ScheduledTaskUpsertSchedule,
     #[serde(rename = "projectId")]
     pub project_id: ProjectId,
-    #[serde(rename = "threadId", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadId",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_id: Option<Option<ThreadId>>,
-    #[serde(rename = "unbindThread", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "unbindThread",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub unbind_thread: Option<bool>,
-    #[serde(rename = "threadMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_mode: Option<ScheduledTaskThreadMode2>,
     #[serde(rename = "workspaceStrategy")]
     pub workspace_strategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
@@ -268,7 +309,11 @@ pub struct ScheduledTaskUpsertInput {
     pub interaction_mode: ProviderInteractionMode,
     #[serde(rename = "createdBy", default, skip_serializing_if = "Option::is_none")]
     pub created_by: Option<ScheduledTaskUpsertInputCreatedBy>,
-    #[serde(rename = "creationSource", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "creationSource",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub creation_source: Option<OrchestrationV2ThreadLaunchInputCreationSource>,
 }
 

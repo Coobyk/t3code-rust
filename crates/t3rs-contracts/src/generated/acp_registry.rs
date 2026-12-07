@@ -93,9 +93,18 @@ pub struct AcpRegistryImportSessionInput {
     pub project_id: ProjectId,
     #[serde(rename = "sessionId")]
     pub session_id: String,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub title: Option<Option<String>>,
-    #[serde(rename = "updatedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "updatedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub updated_at: Option<Option<String>>,
 }
 
@@ -149,7 +158,11 @@ pub struct AcpRegistrySession {
     pub updated_at: Option<String>,
     #[serde(rename = "importedThreadId", default)]
     pub imported_thread_id: Option<ThreadId>,
-    #[serde(rename = "nativeHistoryPending", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nativeHistoryPending",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub native_history_pending: Option<bool>,
 }
 
@@ -158,7 +171,11 @@ pub struct AcpRegistryListSessionsResult {
     pub sessions: Vec<AcpRegistrySession>,
     #[serde(rename = "nextCursor", default)]
     pub next_cursor: Option<String>,
-    #[serde(rename = "longNextCursor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "longNextCursor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub long_next_cursor: Option<String>,
     #[serde(rename = "canLoad")]
     pub can_load: bool,
@@ -239,7 +256,11 @@ pub struct AcpRegistryProbeAuthMethod {
     pub r#type: AcpRegistryProbeAuthMethodType,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
-    #[serde(rename = "envVarNames", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "envVarNames",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub env_var_names: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<String>,
@@ -263,9 +284,17 @@ pub struct AcpRegistryOperationError {
     pub tag: AcpRegistryOperationErrorLiteral,
     pub reason: AcpRegistryOperationErrorReason,
     pub message: String,
-    #[serde(rename = "authMethods", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "authMethods",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auth_methods: Option<Vec<AcpRegistryProbeAuthMethod>>,
-    #[serde(rename = "authAction", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "authAction",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auth_action: Option<AcpRegistryUrlAuthAction>,
     #[serde(rename = "threadId", default, skip_serializing_if = "Option::is_none")]
     pub thread_id: Option<ThreadId>,
@@ -313,9 +342,17 @@ pub struct SelectProviderOptionDescriptor {
     pub description: Option<String>,
     pub r#type: SelectLiteral,
     pub options: Vec<ProviderOptionChoice>,
-    #[serde(rename = "currentValue", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "currentValue",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub current_value: Option<String>,
-    #[serde(rename = "promptInjectedValues", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "promptInjectedValues",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub prompt_injected_values: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<SelectProviderOptionDescriptorRole>,
@@ -328,7 +365,11 @@ pub struct BooleanProviderOptionDescriptor {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub r#type: BooleanLiteral,
-    #[serde(rename = "currentValue", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "currentValue",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub current_value: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<ModeLiteral>,
@@ -347,7 +388,12 @@ pub struct AcpRegistryProbeModel {
     pub name: String,
     #[serde(default)]
     pub description: Option<String>,
-    #[serde(rename = "reasoningEffort", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reasoningEffort",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reasoning_effort: Option<Option<AcpRegistryProbeModelReasoningEffort>>,
 }
 
@@ -381,7 +427,11 @@ pub struct AcpRegistryProbeResult {
     pub ready: bool,
     #[serde(default)]
     pub icon: Option<String>,
-    #[serde(rename = "agentVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_version: Option<String>,
     #[serde(rename = "authMethods")]
     pub auth_methods: Vec<AcpRegistryProbeAuthMethod>,
@@ -390,9 +440,17 @@ pub struct AcpRegistryProbeResult {
     pub current_model_id: Option<String>,
     #[serde(rename = "configOptions")]
     pub config_options: Vec<ProviderOptionDescriptor>,
-    #[serde(rename = "modelOptionIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelOptionIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_option_ids: Option<Vec<String>>,
-    #[serde(rename = "sessionManagement", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sessionManagement",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub session_management: Option<Option<AcpRegistryProbeResultSessionManagement>>,
 }
 

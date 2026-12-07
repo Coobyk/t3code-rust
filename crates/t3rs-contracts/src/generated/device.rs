@@ -322,9 +322,17 @@ pub struct DeviceCloseInput {
 pub struct DeviceConfigureInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
-    #[serde(rename = "agentAccessEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentAccessEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_access_enabled: Option<bool>,
-    #[serde(rename = "onboardingCompleted", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "onboardingCompleted",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub onboarding_completed: Option<bool>,
 }
 
@@ -373,23 +381,55 @@ pub struct DeviceSettings {
     pub appearance: Option<DeviceSettingsAppearance>,
     #[serde(rename = "textSize", default, skip_serializing_if = "Option::is_none")]
     pub text_size: Option<DeviceSettingsTextSize>,
-    #[serde(rename = "reduceMotion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reduceMotion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reduce_motion: Option<bool>,
-    #[serde(rename = "increaseContrast", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "increaseContrast",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub increase_contrast: Option<bool>,
-    #[serde(rename = "reduceTransparency", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reduceTransparency",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reduce_transparency: Option<bool>,
-    #[serde(rename = "showBorders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "showBorders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub show_borders: Option<bool>,
     #[serde(rename = "voiceOver", default, skip_serializing_if = "Option::is_none")]
     pub voice_over: Option<bool>,
-    #[serde(rename = "liquidGlass", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "liquidGlass",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub liquid_glass: Option<DeviceSettingsLiquidGlass>,
-    #[serde(rename = "colorFilter", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "colorFilter",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub color_filter: Option<DeviceSettingsColorFilter>,
-    #[serde(rename = "networkEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "networkEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub network_enabled: Option<bool>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub location: Option<Option<DeviceSettingsLocation>>,
 }
 
@@ -466,7 +506,11 @@ pub enum DeviceEasAccountInputAccessToken {
 pub struct DeviceEasAccountInput {
     #[serde(rename = "hostId", default, skip_serializing_if = "Option::is_none")]
     pub host_id: Option<String>,
-    #[serde(rename = "accessToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accessToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub access_token: Option<DeviceEasAccountInputAccessToken>,
 }
 
@@ -552,9 +596,17 @@ pub struct DeviceHostStatusesValue {
     pub status: DeviceHostStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
-    #[serde(rename = "androidDiscoveryIncomplete", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "androidDiscoveryIncomplete",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_discovery_incomplete: Option<bool>,
-    #[serde(rename = "incompletePlatforms", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "incompletePlatforms",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub incomplete_platforms: Option<Vec<DevicePlatform>>,
 }
 
@@ -596,7 +648,11 @@ pub struct DeviceHostSummaryLocal {
     pub platforms: Vec<DevicePlatformAvailability>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<DeviceToolVersions>,
-    #[serde(rename = "toolInspectionError", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "toolInspectionError",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tool_inspection_error: Option<String>,
     #[serde(rename = "hubInstalled")]
     pub hub_installed: bool,
@@ -612,7 +668,11 @@ pub struct DeviceHostSummaryEas {
     pub platforms: Vec<DevicePlatformAvailability>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<DeviceToolVersions>,
-    #[serde(rename = "toolInspectionError", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "toolInspectionError",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tool_inspection_error: Option<String>,
     #[serde(rename = "hubInstalled")]
     pub hub_installed: bool,
@@ -628,7 +688,11 @@ pub struct DeviceHostSummarySimlock {
     pub platforms: Vec<DevicePlatformAvailability>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<DeviceToolVersions>,
-    #[serde(rename = "toolInspectionError", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "toolInspectionError",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tool_inspection_error: Option<String>,
     #[serde(rename = "hubInstalled")]
     pub hub_installed: bool,
@@ -654,11 +718,23 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct DeviceListInput {
-    #[serde(rename = "updateTool", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "updateTool",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub update_tool: Option<DeviceListInputUpdateTool>,
-    #[serde(rename = "inspectOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "inspectOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub inspect_only: Option<bool>,
-    #[serde(rename = "retryHostId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "retryHostId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub retry_host_id: Option<String>,
 }
 
@@ -716,25 +792,53 @@ pub struct DeviceServiceState2BootingDevicesItem {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DeviceServiceState2 {
-    #[serde(rename = "supportsHostRetry", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsHostRetry",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_host_retry: Option<bool>,
-    #[serde(rename = "supportsToolUpdate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsToolUpdate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_tool_update: Option<bool>,
-    #[serde(rename = "supportsToolInspection", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsToolInspection",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_tool_inspection: Option<bool>,
-    #[serde(rename = "supportsEasHosts", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsEasHosts",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_eas_hosts: Option<bool>,
-    #[serde(rename = "supportsSimlockHosts", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsSimlockHosts",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_simlock_hosts: Option<bool>,
     #[serde(rename = "hostStatus")]
     pub host_status: DeviceHostStatus,
-    #[serde(rename = "hostStatusDetail", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hostStatusDetail",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub host_status_detail: Option<String>,
     #[serde(rename = "hostStatuses")]
     pub host_statuses: BTreeMap<String, DeviceHostStatusesValue>,
     pub devices: Vec<DeviceSummary>,
     pub sessions: Vec<DeviceSession>,
-    #[serde(rename = "bootingDevices", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bootingDevices",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub booting_devices: Option<Vec<DeviceServiceState2BootingDevicesItem>>,
     #[serde(rename = "onboardingCompleted")]
     pub onboarding_completed: bool,
@@ -746,7 +850,11 @@ pub struct DeviceServiceState2 {
     pub hosts: Vec<DeviceHostSummaryLocal>,
     #[serde(rename = "easHosts", default, skip_serializing_if = "Option::is_none")]
     pub eas_hosts: Option<Vec<DeviceHostSummaryEas>>,
-    #[serde(rename = "simlockHosts", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "simlockHosts",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub simlock_hosts: Option<Vec<DeviceHostSummarySimlock>>,
 }
 
@@ -786,11 +894,19 @@ pub struct DeviceSimlockIdentityError {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct DeviceSimlockIdentityInput {
-    #[serde(rename = "gatewayUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gatewayUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub gateway_url: Option<String>,
     #[serde(rename = "hostId", default, skip_serializing_if = "Option::is_none")]
     pub host_id: Option<String>,
-    #[serde(rename = "agentToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_token: Option<DeviceEasAccountInputAccessToken>,
 }
 

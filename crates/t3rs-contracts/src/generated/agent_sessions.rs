@@ -8,7 +8,11 @@ use super::*;
 pub struct AgentSessionImportInput {
     #[serde(rename = "projectId")]
     pub project_id: ProjectId,
-    #[serde(rename = "expectedWorkspaceRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedWorkspaceRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_workspace_root: Option<String>,
 }
 
@@ -92,7 +96,11 @@ pub struct AgentSessionProjectCandidate {
     pub last_active_at: Option<String>,
     #[serde(rename = "alreadyImported")]
     pub already_imported: bool,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub git: Option<Option<AgentSessionProjectGit>>,
 }
 

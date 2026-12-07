@@ -65,7 +65,11 @@ tagged_union!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ServerProbeRpcSuccess {
-    #[serde(rename = "serverTime", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverTime",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_time: Option<String>,
 }
 
@@ -79,29 +83,69 @@ tagged_union!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ServerRefreshProvidersRpcPayload {
-    #[serde(rename = "instanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "instanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub instance_id: Option<ProviderInstanceId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fresh: Option<bool>,
-    #[serde(rename = "refreshModels", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "refreshModels",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub refresh_models: Option<bool>,
-    #[serde(rename = "modelCatalogOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelCatalogOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_catalog_only: Option<bool>,
-    #[serde(rename = "limitsOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "limitsOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub limits_only: Option<bool>,
-    #[serde(rename = "reloadSecrets", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reloadSecrets",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reload_secrets: Option<bool>,
-    #[serde(rename = "workspaceSnapshotsOnDemand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceSnapshotsOnDemand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_snapshots_on_demand: Option<bool>,
-    #[serde(rename = "usageLimitsCommand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageLimitsCommand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_limits_command: Option<bool>,
-    #[serde(rename = "providerCatalogsOnDemand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerCatalogsOnDemand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_catalogs_on_demand: Option<bool>,
-    #[serde(rename = "omitProviders", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitProviders",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_providers: Option<bool>,
-    #[serde(rename = "machineCatalog", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "machineCatalog",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub machine_catalog: Option<bool>,
 }
 
@@ -208,11 +252,23 @@ tagged_union!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ServerUpdateSettingsRpcPayload {
     pub patch: ClientServerSettingsPatch,
-    #[serde(rename = "providerInstanceMutation", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceMutation",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_mutation: Option<ProviderInstanceMutation>,
-    #[serde(rename = "sparseResult", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sparseResult",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sparse_result: Option<bool>,
-    #[serde(rename = "settingsDefaultsDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "settingsDefaultsDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub settings_defaults_digest: Option<String>,
 }
 
@@ -270,9 +326,17 @@ pub struct ThreadHandoffOptionsRpcSuccessOptionsItem {
     pub project_id: Option<ProjectId>,
     #[serde(default)]
     pub reason: Option<String>,
-    #[serde(rename = "projectSelectionRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectSelectionRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_selection_required: Option<bool>,
-    #[serde(rename = "projectChoices", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectChoices",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_choices: Option<Vec<ThreadHandoffOptionsRpcSuccessOptionsItemProjectChoicesItem>>,
 }
 
@@ -296,7 +360,11 @@ pub struct ThreadHandoffStartRpcPayload {
     pub environment_id: EnvironmentId,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "turnItemId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "turnItemId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub turn_item_id: Option<TurnItemId>,
 }
 
@@ -311,7 +379,11 @@ tagged_union!(
 pub struct ThreadHandoffCancelRpcPayload {
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
-    #[serde(rename = "turnItemId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "turnItemId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub turn_item_id: Option<TurnItemId>,
 }
 
@@ -996,7 +1068,11 @@ pub struct VcsRefreshStatusRpcPayload {
     pub cwd: String,
     #[serde(rename = "localOnly", default, skip_serializing_if = "Option::is_none")]
     pub local_only: Option<bool>,
-    #[serde(rename = "omitResult", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitResult",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_result: Option<bool>,
 }
 
@@ -1056,9 +1132,17 @@ pub struct VcsCreateWorktreeRpcPayload {
     pub cwd: String,
     #[serde(rename = "refName")]
     pub ref_name: String,
-    #[serde(rename = "newRefName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "newRefName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub new_ref_name: Option<String>,
-    #[serde(rename = "baseRefName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "baseRefName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub base_ref_name: Option<String>,
     pub path: Void,
 }
@@ -1345,7 +1429,11 @@ tagged_union!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct SubscribeDiscoveredLocalServersRpcPayload {
-    #[serde(rename = "configuredUrls", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "configuredUrls",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub configured_urls: Option<Vec<String>>,
 }
 
@@ -1461,37 +1549,101 @@ tagged_union!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct SubscribeServerConfigRpcPayload {
-    #[serde(rename = "omitKeybindings", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omitKeybindings",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omit_keybindings: Option<bool>,
-    #[serde(rename = "keybindingsOverridesOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "keybindingsOverridesOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub keybindings_overrides_only: Option<bool>,
-    #[serde(rename = "keybindingsDefaultsDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "keybindingsDefaultsDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub keybindings_defaults_digest: Option<String>,
-    #[serde(rename = "sparseSettings", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sparseSettings",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sparse_settings: Option<bool>,
-    #[serde(rename = "settingsDefaultsDigest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "settingsDefaultsDigest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub settings_defaults_digest: Option<String>,
-    #[serde(rename = "environmentThemes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentThemes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_themes: Option<bool>,
-    #[serde(rename = "usageLimitSources", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageLimitSources",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_limit_sources: Option<bool>,
-    #[serde(rename = "hostPressure", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hostPressure",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub host_pressure: Option<bool>,
-    #[serde(rename = "usageLimitsCommand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageLimitsCommand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_limits_command: Option<bool>,
-    #[serde(rename = "workspaceSnapshotsOnDemand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workspaceSnapshotsOnDemand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workspace_snapshots_on_demand: Option<bool>,
-    #[serde(rename = "providerCatalogsOnDemand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerCatalogsOnDemand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_catalogs_on_demand: Option<bool>,
-    #[serde(rename = "providerCatalogDigests", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerCatalogDigests",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_catalog_digests: Option<bool>,
-    #[serde(rename = "providerStatusDeltas", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerStatusDeltas",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_status_deltas: Option<bool>,
-    #[serde(rename = "modelCapabilityProfiles", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelCapabilityProfiles",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_capability_profiles: Option<bool>,
-    #[serde(rename = "discoveryDeltas", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "discoveryDeltas",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub discovery_deltas: Option<bool>,
-    #[serde(rename = "checkStampDeltas", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "checkStampDeltas",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub check_stamp_deltas: Option<bool>,
 }
 
@@ -2076,7 +2228,8 @@ pub mod ws_methods {
     pub const SERVER_CHECK_SECRET_SOURCE: &str = "server.checkSecretSource";
     pub const SERVER_SEARCH_ACP_REGISTRY: &str = "server.searchAcpRegistry";
     pub const SERVER_PREPARE_ACP_REGISTRY_AGENT: &str = "server.prepareAcpRegistryAgent";
-    pub const SERVER_UNINSTALL_ACP_REGISTRY_MANAGED_BINARY: &str = "server.uninstallAcpRegistryManagedBinary";
+    pub const SERVER_UNINSTALL_ACP_REGISTRY_MANAGED_BINARY: &str =
+        "server.uninstallAcpRegistryManagedBinary";
     pub const SERVER_ACCEPT_ACP_REGISTRY_URL_AUTH: &str = "server.acceptAcpRegistryUrlAuth";
     pub const SERVER_LIST_ACP_REGISTRY_SESSIONS: &str = "server.listAcpRegistrySessions";
     pub const SERVER_IMPORT_ACP_REGISTRY_SESSION: &str = "server.importAcpRegistrySession";
@@ -2117,7 +2270,8 @@ pub mod ws_methods {
     pub const SECRETS_ANSWER_REQUEST: &str = "secrets.answerRequest";
     pub const AGENT_FEEDBACK_ANSWER_REQUEST: &str = "agentFeedback.answerRequest";
     pub const GUEST_SHARE_CREATE: &str = "guestShare.create";
-    pub const SCHEDULED_TASKS_LIST_WEBHOOK_DELIVERIES: &str = "scheduledTasks.listWebhookDeliveries";
+    pub const SCHEDULED_TASKS_LIST_WEBHOOK_DELIVERIES: &str =
+        "scheduledTasks.listWebhookDeliveries";
     pub const SCHEDULED_TASKS_GET_WEBHOOK_DELIVERY: &str = "scheduledTasks.getWebhookDelivery";
     pub const CLOUD_GET_RELAY_CLIENT_STATUS: &str = "cloud.getRelayClientStatus";
     pub const CLOUD_INSTALL_RELAY_CLIENT: &str = "cloud.installRelayClient";
@@ -2151,7 +2305,8 @@ pub mod ws_methods {
     pub const PULL_REQUESTS_INVALIDATE: &str = "pullRequests.invalidate";
     pub const PULL_REQUESTS_REPORT_STATE: &str = "pullRequests.reportState";
     pub const PULL_REQUESTS_SUBSCRIBE_REFRESHES: &str = "pullRequests.subscribeRefreshes";
-    pub const PULL_REQUESTS_SUBSCRIBE_LINKED_THREAD_REFRESHES: &str = "pullRequests.subscribeLinkedThreadRefreshes";
+    pub const PULL_REQUESTS_SUBSCRIBE_LINKED_THREAD_REFRESHES: &str =
+        "pullRequests.subscribeLinkedThreadRefreshes";
     pub const PULL_REQUESTS_REVIEWER_CANDIDATES: &str = "pullRequests.reviewerCandidates";
     pub const PULL_REQUESTS_REQUEST_REVIEWERS: &str = "pullRequests.requestReviewers";
     pub const PULL_REQUESTS_LABEL_CANDIDATES: &str = "pullRequests.labelCandidates";
@@ -2223,280 +2378,1924 @@ pub struct RpcDescriptor {
 
 /// Every websocket RPC in upstream declaration order.
 pub const WS_RPCS: &[RpcDescriptor] = &[
-    RpcDescriptor { method: "issues.list", stream: false, payload: "IssueListInput", success: "IssueListResult", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.detail", stream: false, payload: "IssueDetailInput", success: "IssueDetail", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.comments", stream: false, payload: "IssueCommentsPageInput", success: "IssueCommentsPage", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.templates", stream: false, payload: "IssueScopeRef", success: "IssueTemplateList", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.candidates", stream: false, payload: "IssueCandidatesInput", success: "IssueCandidates", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.linkedThreads", stream: false, payload: "ThreadIssueKey", success: "IssueLinkedThreadsResult", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.create", stream: false, payload: "IssueCreateInput", success: "IssueCreateResult", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.comment", stream: false, payload: "IssueCommentInput", success: "Void", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.update", stream: false, payload: "IssueUpdateInput", success: "Void", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.setState", stream: false, payload: "IssueSetStateInput", success: "Void", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issues.react", stream: false, payload: "IssueReactionInput", success: "Void", error: "IssuesListRpcError" },
-    RpcDescriptor { method: "issueTrackers.list", stream: false, payload: "BTreeMap<String, Json>", success: "IssueTrackerConnectionList", error: "IssueTrackersListRpcError" },
-    RpcDescriptor { method: "issueTrackers.connect", stream: false, payload: "IssueTrackerConnectInput", success: "IssueTrackerConnection", error: "IssueTrackersListRpcError" },
-    RpcDescriptor { method: "issueTrackers.bindProject", stream: false, payload: "IssueTrackerBindProjectInput", success: "Void", error: "IssueTrackersListRpcError" },
-    RpcDescriptor { method: "guestShare.create", stream: false, payload: "GuestShareCreateInput", success: "GuestShareCreateResult", error: "GuestShareCreateRpcError" },
-    RpcDescriptor { method: "server.probe", stream: false, payload: "BTreeMap<String, Json>", success: "ServerProbeRpcSuccess", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getConfig", stream: false, payload: "BTreeMap<String, Json>", success: "ServerConfig", error: "ServerGetConfigRpcError" },
-    RpcDescriptor { method: "server.refreshProviders", stream: false, payload: "ServerRefreshProvidersRpcPayload", success: "ServerProviderUpdatedPayload", error: "ServerRefreshProvidersRpcError" },
-    RpcDescriptor { method: "tools.list", stream: false, payload: "AgentToolsListInput", success: "AgentToolsList", error: "ToolsListRpcError" },
-    RpcDescriptor { method: "tools.agentMcpServers", stream: false, payload: "BTreeMap<String, Json>", success: "AgentMcpServers", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.updateProvider", stream: false, payload: "ServerProviderUpdateInput", success: "ServerProviderUpdatedPayload", error: "ServerUpdateProviderRpcError" },
-    RpcDescriptor { method: "provider.consumeResetCredit", stream: false, payload: "ProviderConsumeResetCreditInput", success: "ProviderConsumeResetCreditResult", error: "ProviderConsumeResetCreditRpcError" },
-    RpcDescriptor { method: "provider.auth.start", stream: false, payload: "ProviderAuthStartInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.complete", stream: false, payload: "ProviderAuthCompleteInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.chatgpt.reconnect-profile", stream: false, payload: "ChatGptReconnectProfileInput", success: "Option<ChatGptReconnectProfile>", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.chatgpt.import-profile", stream: false, payload: "ChatGptImportProfileInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.chatgpt.handoff.subscribe", stream: true, payload: "ChatGptHandoffInput", success: "ChatGptHandoffState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.respond", stream: false, payload: "ProviderAuthRespondInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.cancel", stream: false, payload: "ProviderAuthCancelInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.removeMethod", stream: false, payload: "ProviderAuthRemoveMethodInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.logout", stream: false, payload: "ProviderSetupInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.auth.subscribe", stream: true, payload: "ProviderSetupInput", success: "ProviderAuthState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.install.start", stream: false, payload: "ProviderSetupInput", success: "ProviderInstallState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.install.cancel", stream: false, payload: "ProviderInstallCancelInput", success: "ProviderInstallState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.install.subscribe", stream: true, payload: "ProviderSetupInput", success: "ProviderInstallState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "provider.install.remove", stream: false, payload: "ProviderSetupInput", success: "ProviderInstallState", error: "ProviderAuthStartRpcError" },
-    RpcDescriptor { method: "server.updateServer", stream: false, payload: "ServerSelfUpdateInput", success: "ServerSelfUpdateResult", error: "ServerUpdateServerRpcError" },
-    RpcDescriptor { method: "server.getNpmRelease", stream: false, payload: "ServerNpmReleaseInput", success: "Option<ServerNpmRelease>", error: "ServerGetNpmReleaseRpcError" },
-    RpcDescriptor { method: "server.updateServerWithProgress", stream: true, payload: "ServerSelfUpdateInput", success: "ServerSelfUpdateProgressEvent", error: "ServerUpdateServerWithProgressRpcError" },
-    RpcDescriptor { method: "server.commitDesktopUpdate", stream: false, payload: "DesktopUpdateCommitInput", success: "ServerSelfUpdateResult", error: "ServerCommitDesktopUpdateRpcError" },
-    RpcDescriptor { method: "server.upsertKeybinding", stream: false, payload: "ServerUpsertKeybindingInput", success: "ServerRemoveKeybindingResult", error: "ServerUpsertKeybindingRpcError" },
-    RpcDescriptor { method: "server.removeKeybinding", stream: false, payload: "ServerRemoveKeybindingInput", success: "ServerRemoveKeybindingResult", error: "ServerRemoveKeybindingRpcError" },
-    RpcDescriptor { method: "server.runStorageCleanup", stream: false, payload: "BTreeMap<String, Json>", success: "StorageCleanupReport", error: "ServerRunStorageCleanupRpcError" },
-    RpcDescriptor { method: "server.getStorageCleanupReport", stream: true, payload: "BTreeMap<String, Json>", success: "Option<StorageCleanupReport>", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getDatabaseStorage", stream: true, payload: "BTreeMap<String, Json>", success: "Option<DatabaseStorageStatus>", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getSettings", stream: false, payload: "BTreeMap<String, Json>", success: "ServerSettings", error: "ServerGetSettingsRpcError" },
-    RpcDescriptor { method: "server.reclaimDatabaseSpace", stream: false, payload: "BTreeMap<String, Json>", success: "Void", error: "ServerReclaimDatabaseSpaceRpcError" },
-    RpcDescriptor { method: "server.updateSettings", stream: false, payload: "ServerUpdateSettingsRpcPayload", success: "ServerSettingsUpdateResult", error: "ServerUpdateSettingsRpcError" },
-    RpcDescriptor { method: "peerLinks.list", stream: false, payload: "BTreeMap<String, Json>", success: "PeerLinksListRpcSuccess", error: "PeerLinksListRpcError" },
-    RpcDescriptor { method: "peerLinks.names", stream: false, payload: "BTreeMap<String, Json>", success: "PeerLinksNamesRpcSuccess", error: "PeerLinksNamesRpcError" },
-    RpcDescriptor { method: "threadHandoff.options", stream: false, payload: "ThreadHandoffOptionsRpcPayload", success: "ThreadHandoffOptionsRpcSuccess", error: "ThreadHandoffOptionsRpcError" },
-    RpcDescriptor { method: "threadHandoff.start", stream: false, payload: "ThreadHandoffStartRpcPayload", success: "OrchestrationV2ThreadHandoff", error: "ThreadHandoffStartRpcError" },
-    RpcDescriptor { method: "threadHandoff.cancel", stream: false, payload: "ThreadHandoffCancelRpcPayload", success: "BTreeMap<String, Json>", error: "ThreadHandoffCancelRpcError" },
-    RpcDescriptor { method: "threadHandoff.adopt", stream: false, payload: "ThreadHandoffAdoptRpcPayload", success: "BTreeMap<String, Json>", error: "ThreadHandoffAdoptRpcError" },
-    RpcDescriptor { method: "peerLinks.link", stream: false, payload: "PeerLinkCreateInput", success: "PeerLink", error: "PeerLinksLinkRpcError" },
-    RpcDescriptor { method: "peerLinks.unlink", stream: false, payload: "PeerLinkRemoveInput", success: "PeerLinkRemoveResult", error: "PeerLinksUnlinkRpcError" },
-    RpcDescriptor { method: "peerLinks.answerRequest", stream: false, payload: "PeerLinkRequestAnswerInput", success: "Void", error: "PeerLinksAnswerRequestRpcError" },
-    RpcDescriptor { method: "peerLinks.subscribeThread", stream: true, payload: "PeerLinkSubscribeThreadInput", success: "OrchestrationV2ThreadStreamItem", error: "PeerLinksSubscribeThreadRpcError" },
-    RpcDescriptor { method: "peerLinks.threadHistoryPage", stream: false, payload: "PeerLinkThreadHistoryInput", success: "OrchestrationV2ThreadHistoryPage", error: "PeerLinksThreadHistoryPageRpcError" },
-    RpcDescriptor { method: "peerLinks.threadItem", stream: false, payload: "PeerLinkThreadItemInput", success: "OrchestrationV2GetTurnItemResult", error: "PeerLinksThreadItemRpcError" },
-    RpcDescriptor { method: "peerLinks.pairClient", stream: false, payload: "PeerLinkClientPairingInput", success: "PeerLinkClientPairingResult", error: "PeerLinksPairClientRpcError" },
-    RpcDescriptor { method: "peerLinks.pairLink", stream: false, payload: "PeerLinkLinkPairingInput", success: "PeerLinkClientPairingResult", error: "PeerLinksPairLinkRpcError" },
-    RpcDescriptor { method: "server.discoverSourceControl", stream: false, payload: "BTreeMap<String, Json>", success: "SourceControlDiscoveryResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.checkSecretSource", stream: false, payload: "ServerCheckSecretSourceRpcPayload", success: "SecretSourceCheckResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.searchAcpRegistry", stream: false, payload: "AcpRegistrySearchInput", success: "AcpRegistrySearchResult", error: "ServerSearchAcpRegistryRpcError" },
-    RpcDescriptor { method: "server.prepareAcpRegistryAgent", stream: false, payload: "AcpRegistryPrepareInput", success: "AcpRegistryPrepareResult", error: "ServerPrepareAcpRegistryAgentRpcError" },
-    RpcDescriptor { method: "server.uninstallAcpRegistryManagedBinary", stream: false, payload: "AcpRegistryManagedBinaryUninstallInput", success: "AcpRegistryManagedBinaryUninstallResult", error: "ServerUninstallAcpRegistryManagedBinaryRpcError" },
-    RpcDescriptor { method: "server.acceptAcpRegistryUrlAuth", stream: false, payload: "AcpRegistryAcceptUrlAuthInput", success: "AcpRegistryAcceptUrlAuthResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.listAcpRegistrySessions", stream: false, payload: "AcpRegistryListSessionsInput", success: "AcpRegistryListSessionsResult", error: "ServerListAcpRegistrySessionsRpcError" },
-    RpcDescriptor { method: "server.importAcpRegistrySession", stream: false, payload: "AcpRegistryImportSessionInput", success: "AcpRegistryImportSessionResult", error: "ServerImportAcpRegistrySessionRpcError" },
-    RpcDescriptor { method: "server.deleteAcpRegistrySession", stream: false, payload: "AcpRegistryDeleteSessionInput", success: "AcpRegistryDeleteSessionResult", error: "ServerDeleteAcpRegistrySessionRpcError" },
-    RpcDescriptor { method: "server.listAcpRegistryProviders", stream: false, payload: "AcpRegistryListProvidersInput", success: "AcpRegistryListProvidersResult", error: "ServerListAcpRegistryProvidersRpcError" },
-    RpcDescriptor { method: "server.getProviderRuntimeModeLimits", stream: false, payload: "ProviderRuntimeModeLimitsInput", success: "ProviderRuntimeModeLimitsResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.setAcpRegistryProvider", stream: false, payload: "AcpRegistrySetProviderInput", success: "AcpRegistrySetProviderResult", error: "ServerSetAcpRegistryProviderRpcError" },
-    RpcDescriptor { method: "server.disableAcpRegistryProvider", stream: false, payload: "AcpRegistryDisableProviderInput", success: "AcpRegistryDisableProviderResult", error: "ServerDisableAcpRegistryProviderRpcError" },
-    RpcDescriptor { method: "server.logoutAcpRegistry", stream: false, payload: "AcpRegistryLogoutInput", success: "AcpRegistryLogoutResult", error: "ServerLogoutAcpRegistryRpcError" },
-    RpcDescriptor { method: "server.getTraceDiagnostics", stream: false, payload: "BTreeMap<String, Json>", success: "ServerTraceDiagnosticsResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getProcessDiagnostics", stream: false, payload: "BTreeMap<String, Json>", success: "ServerProcessDiagnosticsResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getHostResources", stream: false, payload: "BTreeMap<String, Json>", success: "HostResourcesSnapshot", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getProcessResourceHistory", stream: false, payload: "ServerProcessResourceHistoryInput", success: "ServerProcessResourceHistoryResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.getResourceTelemetryHistory", stream: false, payload: "ResourceTelemetryHistoryInput", success: "ResourceTelemetryHistory", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.retryResourceTelemetry", stream: false, payload: "BTreeMap<String, Json>", success: "ResourceTelemetryRetryResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.checkOtlpEndpoint", stream: false, payload: "OtlpEndpointCheckInput", success: "OtlpEndpointCheckResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.listTextGeneratorModels", stream: false, payload: "ListTextGeneratorModelsInput", success: "ListTextGeneratorModelsResult", error: "ServerListTextGeneratorModelsRpcError" },
-    RpcDescriptor { method: "server.prepareTriage", stream: false, payload: "ServerPrepareTriageInput", success: "ServerPrepareTriageResult", error: "ServerPrepareTriageRpcError" },
-    RpcDescriptor { method: "server.getUsageSummary", stream: false, payload: "UsageSummaryInput", success: "UsageSummary", error: "ServerGetUsageSummaryRpcError" },
-    RpcDescriptor { method: "server.refreshUsageRates", stream: false, payload: "BTreeMap<String, Json>", success: "UsagePricing", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "server.signalProcess", stream: false, payload: "ServerSignalProcessInput", success: "ServerSignalProcessResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "workflows.subscribe", stream: true, payload: "WorkflowRunsSubscribeInput", success: "WorkflowRunsUpdate", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "workflows.counts", stream: true, payload: "WorkflowRunsSubscribeInput", success: "WorkflowCounts", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "workflows.get", stream: false, payload: "WorkflowRunGetInput", success: "WorkflowRunDetail", error: "WorkflowsGetRpcError" },
-    RpcDescriptor { method: "workflows.about", stream: false, payload: "WorkflowRunsAboutInput", success: "WorkflowRunsAbout", error: "WorkflowsAboutRpcError" },
-    RpcDescriptor { method: "workflows.answer", stream: false, payload: "WorkflowAnswerInput", success: "Void", error: "WorkflowsAnswerRpcError" },
-    RpcDescriptor { method: "workflows.resume", stream: false, payload: "WorkflowRunResumeInput", success: "Void", error: "WorkflowsResumeRpcError" },
-    RpcDescriptor { method: "workflows.cancel", stream: false, payload: "WorkflowRunCancelInput", success: "Void", error: "WorkflowsCancelRpcError" },
-    RpcDescriptor { method: "workflows.getDefinition", stream: false, payload: "WorkflowDefinitionGetInput", success: "WorkflowDefinitionFiles", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "workflows.saveDefinition", stream: false, payload: "WorkflowDefinitionSaveInput", success: "WorkflowDefinitionChangeResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "workflows.deleteDefinition", stream: false, payload: "WorkflowDefinitionDeleteInput", success: "WorkflowDefinitionChangeResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "scheduledTasks.subscribe", stream: true, payload: "ScheduledTaskListInput", success: "ScheduledTaskListResult", error: "ScheduledTasksSubscribeRpcError" },
-    RpcDescriptor { method: "scheduledTasks.upsert", stream: false, payload: "ScheduledTaskUpsertInput", success: "ScheduledTaskMutationResult", error: "ScheduledTasksUpsertRpcError" },
-    RpcDescriptor { method: "scheduledTasks.setEnabled", stream: false, payload: "ScheduledTaskSetEnabledInput", success: "ScheduledTaskMutationResult", error: "ScheduledTasksSetEnabledRpcError" },
-    RpcDescriptor { method: "scheduledTasks.delete", stream: false, payload: "ScheduledTaskDeleteInput", success: "ScheduledTaskDeleteResult", error: "ScheduledTasksDeleteRpcError" },
-    RpcDescriptor { method: "scheduledTasks.runNow", stream: false, payload: "ScheduledTaskRunNowInput", success: "ScheduledTaskRunNowResult", error: "ScheduledTasksRunNowRpcError" },
-    RpcDescriptor { method: "scheduledTasks.rotateWebhookToken", stream: false, payload: "ScheduledTaskRotateWebhookTokenInput", success: "ScheduledTaskMutationResult", error: "ScheduledTasksRotateWebhookTokenRpcError" },
-    RpcDescriptor { method: "secrets.answerRequest", stream: false, payload: "SecretRequestAnswerInput", success: "Void", error: "SecretsAnswerRequestRpcError" },
-    RpcDescriptor { method: "agentFeedback.answerRequest", stream: false, payload: "AgentFeedbackAnswerInput", success: "Void", error: "AgentFeedbackAnswerRequestRpcError" },
-    RpcDescriptor { method: "scheduledTasks.listWebhookDeliveries", stream: false, payload: "ScheduledTaskListWebhookDeliveriesInput", success: "ScheduledTaskListWebhookDeliveriesResult", error: "ScheduledTasksListWebhookDeliveriesRpcError" },
-    RpcDescriptor { method: "scheduledTasks.getWebhookDelivery", stream: false, payload: "ScheduledTaskGetWebhookDeliveryInput", success: "ScheduledTaskGetWebhookDeliveryResult", error: "ScheduledTasksGetWebhookDeliveryRpcError" },
-    RpcDescriptor { method: "server.reportClientActivity", stream: false, payload: "ClientActivityReportInput", success: "Void", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "cloud.getRelayClientStatus", stream: false, payload: "BTreeMap<String, Json>", success: "RelayClientStatusSchema", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "cloud.installRelayClient", stream: true, payload: "BTreeMap<String, Json>", success: "RelayClientInstallProgressEventSchema", error: "CloudInstallRelayClientRpcError" },
-    RpcDescriptor { method: "pullRequests.list", stream: false, payload: "PullRequestListInput", success: "PullRequestListResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.listStats", stream: false, payload: "PullRequestListStatsInput", success: "PullRequestListStatsResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.filterOptions", stream: false, payload: "PullRequestFilterOptionsInput", success: "PullRequestFilterOptions", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.summary", stream: false, payload: "PullRequestRef", success: "PullRequestSummary", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.routing", stream: false, payload: "PullRequestRef", success: "PullRequestRoutingResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.routingIdentity", stream: false, payload: "PullRequestRoutingIdentityInput", success: "PullRequestRoutingIdentityResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.stack", stream: false, payload: "PullRequestRef", success: "Option<PullRequestStack>", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.linkedThreads", stream: false, payload: "PullRequestRef", success: "PullRequestLinkedThreadsResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.detail", stream: false, payload: "PullRequestRef", success: "PullRequestDetail", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.preview", stream: false, payload: "PullRequestRef", success: "PullRequestPreview", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.checks", stream: false, payload: "PullRequestRef", success: "Option<PullRequestChecks>", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.activity", stream: false, payload: "PullRequestRef", success: "PullRequestActivity", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.reviewGuide", stream: false, payload: "PullRequestRef", success: "PullRequestReviewGuideResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.generateReviewGuide", stream: false, payload: "PullRequestRef", success: "PullRequestReviewGuideResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.threadComments", stream: false, payload: "PullRequestThreadCommentsInput", success: "PullRequestThreadCommentsResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.diffFileContents", stream: false, payload: "PullRequestDiffFileContentsInput", success: "PullRequestDiffFileContentsResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.filesViewed", stream: false, payload: "PullRequestRef", success: "PullRequestFilesViewedResult", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.changeBreakdown", stream: false, payload: "PullRequestRef", success: "Option<PullRequestChangeBreakdown2>", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.setFilesViewed", stream: false, payload: "PullRequestSetFilesViewedInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.runAction", stream: false, payload: "PullRequestActionInput", success: "Option<PullRequestSummary>", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.update", stream: false, payload: "PullRequestUpdateInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.comment", stream: false, payload: "PullRequestCommentInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.updateComment", stream: false, payload: "PullRequestCommentUpdateInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.submitReview", stream: false, payload: "PullRequestSubmitReviewInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.replyToThread", stream: false, payload: "PullRequestThreadReplyInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.setThreadResolution", stream: false, payload: "PullRequestThreadResolutionInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.setReaction", stream: false, payload: "PullRequestReactionInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.invalidate", stream: false, payload: "PullRequestInvalidateInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.reportState", stream: false, payload: "PullRequestReportStateInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.subscribeRefreshes", stream: true, payload: "PullRequestSubscribeRefreshesInput", success: "PullRequestRefreshSignal", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "pullRequests.subscribeLinkedThreadRefreshes", stream: true, payload: "BTreeMap<String, Json>", success: "u64", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "pullRequests.reviewerCandidates", stream: false, payload: "PullRequestReviewerCandidatesInput", success: "PullRequestReviewerCandidateList", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.requestReviewers", stream: false, payload: "PullRequestReviewerRequestInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.labelCandidates", stream: false, payload: "PullRequestRef", success: "PullRequestLabelCandidateList", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "pullRequests.setLabels", stream: false, payload: "PullRequestLabelChangeInput", success: "Void", error: "PullRequestsListRpcError" },
-    RpcDescriptor { method: "sourceControl.lookupRepository", stream: false, payload: "SourceControlRepositoryLookupInput", success: "SourceControlRepositoryInfo", error: "SourceControlLookupRepositoryRpcError" },
-    RpcDescriptor { method: "sourceControl.cloneRepository", stream: false, payload: "SourceControlCloneRepositoryInput", success: "SourceControlCloneRepositoryResult", error: "SourceControlCloneRepositoryRpcError" },
-    RpcDescriptor { method: "sourceControl.publishRepository", stream: false, payload: "SourceControlPublishRepositoryInput", success: "SourceControlPublishRepositoryResult", error: "SourceControlPublishRepositoryRpcError" },
-    RpcDescriptor { method: "sourceControl.signInStart", stream: false, payload: "SourceControlSignInInput", success: "SourceControlSignInPrompt", error: "SourceControlSignInStartRpcError" },
-    RpcDescriptor { method: "sourceControl.signInWait", stream: false, payload: "SourceControlSignInInput", success: "SourceControlSignInResult", error: "SourceControlSignInWaitRpcError" },
-    RpcDescriptor { method: "sourceControl.signInCancel", stream: false, payload: "SourceControlSignInInput", success: "Void", error: "SourceControlSignInCancelRpcError" },
-    RpcDescriptor { method: "sourceControl.appAccess", stream: false, payload: "SourceControlAppAccessInput", success: "SourceControlAppAccess", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "sourceControl.starred", stream: false, payload: "SourceControlStarredInput", success: "bool", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "sourceControl.star", stream: false, payload: "SourceControlStarredInput", success: "bool", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "projectClone.start", stream: false, payload: "ProjectCloneStartInput", success: "ProjectCloneStartResult", error: "ProjectCloneStartRpcError" },
-    RpcDescriptor { method: "projectClone.cancel", stream: false, payload: "ProjectCloneActionInput", success: "ProjectCloneActionResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "projectClone.retry", stream: false, payload: "ProjectCloneActionInput", success: "ProjectCloneActionResult", error: "ProjectCloneRetryRpcError" },
-    RpcDescriptor { method: "subscribeProjectClones", stream: true, payload: "ProjectCloneSubscribeInput", success: "Vec<ProjectCloneSnapshot>", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "projects.listEntries", stream: false, payload: "ProjectListEntriesInput", success: "ProjectListEntriesResult", error: "ProjectsListEntriesRpcError" },
-    RpcDescriptor { method: "projects.listIgnoredFiles", stream: false, payload: "ProjectListIgnoredFilesInput", success: "ProjectListIgnoredFilesResult", error: "ProjectsListIgnoredFilesRpcError" },
-    RpcDescriptor { method: "projects.readFile", stream: false, payload: "ProjectReadFileInput", success: "ProjectReadFileResult", error: "ProjectsReadFileRpcError" },
-    RpcDescriptor { method: "projects.searchContents", stream: false, payload: "ProjectSearchContentsInput", success: "ProjectSearchContentsResult", error: "ProjectsSearchContentsRpcError" },
-    RpcDescriptor { method: "projects.searchEntries", stream: false, payload: "ProjectSearchEntriesInput", success: "ProjectSearchEntriesResult", error: "ProjectsSearchEntriesRpcError" },
-    RpcDescriptor { method: "projects.ensureScratch", stream: false, payload: "BTreeMap<String, Json>", success: "ProjectEnsureScratchResult", error: "ProjectsEnsureScratchRpcError" },
-    RpcDescriptor { method: "projects.createNew", stream: false, payload: "ProjectCreateNewInput", success: "ProjectCreateNewResult", error: "ProjectsCreateNewRpcError" },
-    RpcDescriptor { method: "projects.createFromThread", stream: false, payload: "ProjectCreateFromThreadInput", success: "ProjectCreateFromThreadResult", error: "ProjectsCreateFromThreadRpcError" },
-    RpcDescriptor { method: "threads.moveWorkspace", stream: false, payload: "ThreadsMoveWorkspaceRpcPayload", success: "ThreadsMoveWorkspaceRpcSuccess", error: "ThreadsMoveWorkspaceRpcError" },
-    RpcDescriptor { method: "projects.writeFile", stream: false, payload: "ProjectWriteFileInput", success: "ProjectWriteFileResult", error: "ProjectsWriteFileRpcError" },
-    RpcDescriptor { method: "projects.mutate", stream: false, payload: "ProjectMutation", success: "Project", error: "ProjectsMutateRpcError" },
-    RpcDescriptor { method: "shell.openInEditor", stream: false, payload: "LaunchEditorInput", success: "Void", error: "ShellOpenInEditorRpcError" },
-    RpcDescriptor { method: "filesystem.browse", stream: false, payload: "FilesystemBrowseInput", success: "FilesystemBrowseResult", error: "FilesystemBrowseRpcError" },
-    RpcDescriptor { method: "workspace.listFolders", stream: false, payload: "WorkspaceListFoldersInput", success: "WorkspaceListFoldersResult", error: "WorkspaceListFoldersRpcError" },
-    RpcDescriptor { method: "workspace.scanFolders", stream: false, payload: "WorkspaceScanFoldersInput", success: "WorkspaceScanFoldersResult", error: "WorkspaceScanFoldersRpcError" },
-    RpcDescriptor { method: "workspace.taskFolder", stream: false, payload: "WorkspaceTaskFolderInput", success: "WorkspaceTaskFolderResult", error: "WorkspaceTaskFolderRpcError" },
-    RpcDescriptor { method: "workspace.addTaskFolderRepository", stream: false, payload: "WorkspaceAddTaskFolderRepositoryInput", success: "TaskFolder", error: "WorkspaceAddTaskFolderRepositoryRpcError" },
-    RpcDescriptor { method: "workspace.layoutCommands", stream: false, payload: "WorkspaceLayoutCommandsInput", success: "WorkspaceLayoutCommandsResult", error: "WorkspaceLayoutCommandsRpcError" },
-    RpcDescriptor { method: "workspace.approveLayoutCommands", stream: false, payload: "WorkspaceApproveLayoutCommandsInput", success: "WorkspaceLayoutCommandsResult", error: "WorkspaceApproveLayoutCommandsRpcError" },
-    RpcDescriptor { method: "filesystem.getMetadata", stream: false, payload: "FilesystemGetMetadataInput", success: "FilesystemGetMetadataResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "agentSessions.scan", stream: false, payload: "AgentSessionScanInput", success: "AgentSessionScanResult", error: "AgentSessionsScanRpcError" },
-    RpcDescriptor { method: "agentSessions.import", stream: false, payload: "AgentSessionImportInput", success: "AgentSessionImportResult", error: "AgentSessionsImportRpcError" },
-    RpcDescriptor { method: "assets.createUrl", stream: false, payload: "AssetCreateUrlInput", success: "AssetCreateUrlResult", error: "AssetsCreateUrlRpcError" },
-    RpcDescriptor { method: "assets.persistChatAttachments", stream: false, payload: "PersistChatAttachmentsInput", success: "PersistChatAttachmentsResult", error: "AssetsPersistChatAttachmentsRpcError" },
-    RpcDescriptor { method: "attachments.createUploadUrl", stream: false, payload: "AttachmentCreateUploadUrlInput", success: "AttachmentCreateUploadUrlResult", error: "AttachmentsCreateUploadUrlRpcError" },
-    RpcDescriptor { method: "attachments.delete", stream: false, payload: "AttachmentDeleteInput", success: "Void", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "mcpApps.callTool", stream: false, payload: "McpAppCallToolInput", success: "McpAppCallToolResult", error: "McpAppsCallToolRpcError" },
-    RpcDescriptor { method: "mcpApps.toolInfo", stream: false, payload: "McpAppToolInfoInput", success: "McpAppToolInfo", error: "McpAppsToolInfoRpcError" },
-    RpcDescriptor { method: "mcpApps.readResource", stream: false, payload: "McpAppReadResourceInput", success: "McpAppReadResourceResult", error: "McpAppsReadResourceRpcError" },
-    RpcDescriptor { method: "mcpApps.updateModelContext", stream: false, payload: "McpAppUpdateModelContextInput", success: "Void", error: "McpAppsUpdateModelContextRpcError" },
-    RpcDescriptor { method: "provider.uploadFeedback", stream: false, payload: "ProviderUploadFeedbackInput", success: "ProviderUploadFeedbackResult", error: "ProviderUploadFeedbackRpcError" },
-    RpcDescriptor { method: "provider.mcpSignIn.start", stream: false, payload: "ProviderMcpSignInStartInput", success: "ProviderMcpSignInStartResult", error: "ProviderMcpSignInStartRpcError" },
-    RpcDescriptor { method: "provider.mcpSignIn.complete", stream: false, payload: "ProviderMcpSignInCompleteInput", success: "ProviderMcpSignInCompleteResult", error: "ProviderMcpSignInCompleteRpcError" },
-    RpcDescriptor { method: "mcpGateway.servers", stream: false, payload: "BTreeMap<String, Json>", success: "McpGatewayServers", error: "McpGatewayServersRpcError" },
-    RpcDescriptor { method: "mcpGateway.serverIcons", stream: false, payload: "BTreeMap<String, Json>", success: "McpServerIcons", error: "McpGatewayServerIconsRpcError" },
-    RpcDescriptor { method: "mcpGateway.signIn.start", stream: false, payload: "McpGatewayServerInput", success: "McpGatewaySignInStartResult", error: "McpGatewaySignInStartRpcError" },
-    RpcDescriptor { method: "mcpGateway.signIn.complete", stream: false, payload: "McpGatewaySignInCompleteInput", success: "ProviderMcpSignInCompleteResult", error: "McpGatewaySignInCompleteRpcError" },
-    RpcDescriptor { method: "mcpGateway.signOut", stream: false, payload: "McpGatewayServerInput", success: "Void", error: "McpGatewaySignOutRpcError" },
-    RpcDescriptor { method: "subscribeVcsStatus", stream: true, payload: "VcsStatusSubscriptionInput", success: "VcsStatusStreamEvent", error: "SubscribeVcsStatusRpcError" },
-    RpcDescriptor { method: "subscribeVcsBranch", stream: true, payload: "VcsStatusInput", success: "VcsBranchStatus", error: "SubscribeVcsBranchRpcError" },
-    RpcDescriptor { method: "vcs.refreshBranch", stream: false, payload: "VcsStatusInput", success: "Void", error: "VcsRefreshBranchRpcError" },
-    RpcDescriptor { method: "subscribeWorktreeSetup", stream: true, payload: "WorktreeSetupSubscribeInput", success: "Option<WorktreeSetupSnapshot>", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "worktreeSetup.cancel", stream: false, payload: "WorktreeSetupCancelInput", success: "WorktreeSetupCancelResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "vcs.pull", stream: false, payload: "VcsPullInput", success: "VcsPullResult", error: "VcsPullRpcError" },
-    RpcDescriptor { method: "vcs.refreshStatus", stream: false, payload: "VcsRefreshStatusRpcPayload", success: "VcsRefreshStatusResponse", error: "VcsRefreshStatusRpcError" },
-    RpcDescriptor { method: "git.runStackedAction", stream: true, payload: "GitRunStackedActionInput", success: "GitActionProgressEvent", error: "GitRunStackedActionRpcError" },
-    RpcDescriptor { method: "git.resolvePullRequest", stream: false, payload: "GitPullRequestRefInput", success: "GitResolvePullRequestResult", error: "GitResolvePullRequestRpcError" },
-    RpcDescriptor { method: "git.preparePullRequestThread", stream: false, payload: "GitPreparePullRequestThreadInput", success: "GitPreparePullRequestThreadResult", error: "GitPreparePullRequestThreadRpcError" },
-    RpcDescriptor { method: "vcs.listRefs", stream: false, payload: "VcsListRefsInput", success: "VcsListRefsResult", error: "VcsListRefsRpcError" },
-    RpcDescriptor { method: "vcs.createWorktree", stream: false, payload: "VcsCreateWorktreeRpcPayload", success: "VcsCreateWorktreeResult", error: "VcsCreateWorktreeRpcError" },
-    RpcDescriptor { method: "vcs.removeWorktree", stream: false, payload: "VcsRemoveWorktreeInput", success: "Void", error: "VcsRemoveWorktreeRpcError" },
-    RpcDescriptor { method: "vcs.createRef", stream: false, payload: "VcsCreateRefInput", success: "VcsCreateRefResult", error: "VcsCreateRefRpcError" },
-    RpcDescriptor { method: "vcs.switchRef", stream: false, payload: "VcsSwitchRefInput", success: "VcsSwitchRefResult", error: "VcsSwitchRefRpcError" },
-    RpcDescriptor { method: "vcs.init", stream: false, payload: "VcsInitInput", success: "Void", error: "VcsInitRpcError" },
-    RpcDescriptor { method: "review.getBranchCommits", stream: false, payload: "ReviewBranchCommitsInput", success: "ReviewBranchCommitsResult", error: "ReviewGetBranchCommitsRpcError" },
-    RpcDescriptor { method: "review.getDiffPreview", stream: false, payload: "ReviewDiffPreviewInput", success: "ReviewDiffPreviewResult", error: "ReviewGetDiffPreviewRpcError" },
-    RpcDescriptor { method: "review.getDiffFileContents", stream: false, payload: "ReviewDiffFileContentsInput", success: "ReviewDiffFileContentsResult", error: "ReviewGetDiffFileContentsRpcError" },
-    RpcDescriptor { method: "terminal.open", stream: false, payload: "TerminalOpenInput", success: "TerminalSessionSnapshot", error: "TerminalOpenRpcError" },
-    RpcDescriptor { method: "terminal.attach", stream: true, payload: "TerminalAttachInput", success: "TerminalAttachStreamEvent", error: "TerminalAttachRpcError" },
-    RpcDescriptor { method: "terminal.observe", stream: true, payload: "TerminalObserveInput", success: "TerminalAttachStreamEvent", error: "TerminalObserveRpcError" },
-    RpcDescriptor { method: "terminal.write", stream: false, payload: "TerminalWriteInput", success: "Void", error: "TerminalWriteRpcError" },
-    RpcDescriptor { method: "terminal.resize", stream: false, payload: "TerminalResizeInput", success: "Void", error: "TerminalResizeRpcError" },
-    RpcDescriptor { method: "terminal.clear", stream: false, payload: "TerminalClearInput", success: "Void", error: "TerminalClearRpcError" },
-    RpcDescriptor { method: "terminal.close", stream: false, payload: "TerminalCloseInput", success: "Void", error: "TerminalCloseRpcError" },
-    RpcDescriptor { method: "subscribeTerminalMetadata", stream: true, payload: "BTreeMap<String, Json>", success: "TerminalMetadataStreamEvent", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "preview.open", stream: false, payload: "PreviewOpenInput", success: "PreviewSessionSnapshot", error: "PreviewOpenRpcError" },
-    RpcDescriptor { method: "preview.resize", stream: false, payload: "PreviewResizeInput", success: "PreviewSessionSnapshot", error: "PreviewResizeRpcError" },
-    RpcDescriptor { method: "preview.adjust", stream: false, payload: "PreviewAdjustInput", success: "PreviewSessionSnapshot", error: "PreviewAdjustRpcError" },
-    RpcDescriptor { method: "preview.close", stream: false, payload: "PreviewCloseInput", success: "Void", error: "PreviewCloseRpcError" },
-    RpcDescriptor { method: "preview.list", stream: false, payload: "PreviewListInput", success: "PreviewListResult", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "preview.clearProfile", stream: false, payload: "PreviewClearProfileInput", success: "Void", error: "PreviewClearProfileRpcError" },
-    RpcDescriptor { method: "preview.reportProfiles", stream: false, payload: "PreviewReportProfilesInput", success: "Void", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "preview.reportStatus", stream: false, payload: "PreviewReportStatusInput", success: "Void", error: "PreviewReportStatusRpcError" },
-    RpcDescriptor { method: "subscribePreviewEvents", stream: true, payload: "BTreeMap<String, Json>", success: "PreviewEvent", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "subscribeHtmlPreviewTheme", stream: true, payload: "SubscribeHtmlPreviewThemeRpcPayload", success: "bool", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "preview.stopLocalServer", stream: false, payload: "PreviewStopLocalServerInput", success: "Void", error: "PreviewStopLocalServerRpcError" },
-    RpcDescriptor { method: "subscribeDiscoveredLocalServers", stream: true, payload: "SubscribeDiscoveredLocalServersRpcPayload", success: "DiscoveredLocalServerList", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "device.configure", stream: false, payload: "DeviceConfigureInput", success: "DeviceServiceState2", error: "DeviceConfigureRpcError" },
-    RpcDescriptor { method: "device.list", stream: false, payload: "DeviceListInput", success: "DeviceServiceState2", error: "DeviceListRpcError" },
-    RpcDescriptor { method: "device.testHost", stream: false, payload: "SshDeviceHostConfig", success: "DeviceHostSummary", error: "DeviceTestHostRpcError" },
-    RpcDescriptor { method: "device.easAccount", stream: false, payload: "DeviceEasAccountInput", success: "DeviceEasAccount", error: "DeviceEasAccountRpcError" },
-    RpcDescriptor { method: "device.simlockIdentity", stream: false, payload: "DeviceSimlockIdentityInput", success: "DeviceSimlockIdentity", error: "DeviceSimlockIdentityRpcError" },
-    RpcDescriptor { method: "device.open", stream: false, payload: "DeviceOpenInput", success: "DeviceSession", error: "DeviceOpenRpcError" },
-    RpcDescriptor { method: "device.close", stream: false, payload: "DeviceCloseInput", success: "Void", error: "DeviceCloseRpcError" },
-    RpcDescriptor { method: "device.shutdown", stream: false, payload: "DeviceShutdownInput", success: "Void", error: "DeviceShutdownRpcError" },
-    RpcDescriptor { method: "device.detail", stream: false, payload: "DeviceDetailInput", success: "DeviceDetail", error: "DeviceDetailRpcError" },
-    RpcDescriptor { method: "device.action", stream: false, payload: "DeviceActionInput", success: "DeviceDetail", error: "DeviceActionRpcError" },
-    RpcDescriptor { method: "subscribeDeviceState", stream: true, payload: "BTreeMap<String, Json>", success: "DeviceServiceState2", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "subscribeServerConfig", stream: true, payload: "SubscribeServerConfigRpcPayload", success: "ServerConfigStreamEvent", error: "SubscribeServerConfigRpcError" },
-    RpcDescriptor { method: "subscribeServerLifecycle", stream: true, payload: "BTreeMap<String, Json>", success: "ServerLifecycleStreamEvent", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "subscribeAuthAccess", stream: true, payload: "BTreeMap<String, Json>", success: "AuthAccessStreamEvent", error: "SubscribeAuthAccessRpcError" },
-    RpcDescriptor { method: "subscribeResourceTelemetry", stream: true, payload: "BTreeMap<String, Json>", success: "ResourceTelemetrySnapshot", error: "EnvironmentAuthorizationError" },
-    RpcDescriptor { method: "orchestration.dispatchCommand", stream: false, payload: "OrchestrationV2Command", success: "OrchestrationV2DispatchCommandResult", error: "OrchestrationDispatchCommandRpcError" },
-    RpcDescriptor { method: "orchestration.getWorkflowScript", stream: false, payload: "OrchestrationV2GetWorkflowScriptInput", success: "OrchestrationV2GetWorkflowScriptResult", error: "OrchestrationGetWorkflowScriptRpcError" },
-    RpcDescriptor { method: "orchestration.getNativeChildWork", stream: false, payload: "OrchestrationV2GetNativeChildWorkInput", success: "OrchestrationV2GetNativeChildWorkResult", error: "OrchestrationGetNativeChildWorkRpcError" },
-    RpcDescriptor { method: "orchestration.stopWorkflow", stream: false, payload: "OrchestrationV2StopWorkflowInput", success: "Void", error: "OrchestrationStopWorkflowRpcError" },
-    RpcDescriptor { method: "orchestration.forceStopThread", stream: false, payload: "OrchestrationV2ForceStopThreadInput", success: "OrchestrationV2ForceStopThreadResult", error: "OrchestrationForceStopThreadRpcError" },
-    RpcDescriptor { method: "orchestration.getTurnItem", stream: false, payload: "OrchestrationV2GetTurnItemInput", success: "OrchestrationV2GetTurnItemResult", error: "OrchestrationGetTurnItemRpcError" },
-    RpcDescriptor { method: "orchestration.getTurnDiff", stream: false, payload: "OrchestrationGetTurnDiffInput", success: "OrchestrationGetFullThreadDiffResult", error: "OrchestrationGetTurnDiffRpcError" },
-    RpcDescriptor { method: "orchestration.getFullThreadDiff", stream: false, payload: "OrchestrationGetFullThreadDiffInput", success: "OrchestrationGetFullThreadDiffResult", error: "OrchestrationGetFullThreadDiffRpcError" },
-    RpcDescriptor { method: "orchestration.searchThreads", stream: false, payload: "OrchestrationV2SearchThreadsInput", success: "OrchestrationV2SearchThreadsResult", error: "OrchestrationSearchThreadsRpcError" },
-    RpcDescriptor { method: "orchestration.searchThread", stream: false, payload: "OrchestrationV2SearchThreadInput", success: "OrchestrationV2SearchThreadResult", error: "OrchestrationSearchThreadRpcError" },
-    RpcDescriptor { method: "orchestration.searchThreadStream", stream: true, payload: "OrchestrationV2SearchThreadInput", success: "OrchestrationV2SearchThreadResult", error: "OrchestrationSearchThreadStreamRpcError" },
-    RpcDescriptor { method: "orchestration.getArchivedShellSnapshot", stream: false, payload: "OrchestrationV2GetArchivedShellSnapshotInput", success: "OrchestrationV2ArchivedShellSnapshot", error: "OrchestrationGetArchivedShellSnapshotRpcError" },
-    RpcDescriptor { method: "orchestration.getThreadFamily", stream: false, payload: "OrchestrationV2GetThreadFamilyInput", success: "OrchestrationV2ThreadFamily", error: "OrchestrationGetThreadFamilyRpcError" },
-    RpcDescriptor { method: "orchestration.getThreadTitles", stream: false, payload: "OrchestrationV2GetThreadTitlesInput", success: "BTreeMap<ThreadId, String>", error: "OrchestrationGetThreadTitlesRpcError" },
-    RpcDescriptor { method: "orchestration.getThreadLinkMetadata", stream: false, payload: "OrchestrationV2GetThreadTitlesInput", success: "BTreeMap<ThreadId, OrchestrationV2ThreadLinkMetadata>", error: "OrchestrationGetThreadLinkMetadataRpcError" },
-    RpcDescriptor { method: "orchestration.getWorktreeThreadIds", stream: false, payload: "OrchestrationV2GetWorktreeThreadIdsInput", success: "OrchestrationV2WorktreeThreadIds", error: "OrchestrationGetWorktreeThreadIdsRpcError" },
-    RpcDescriptor { method: "orchestration.getOlderSettledThreads", stream: false, payload: "OrchestrationV2GetOlderSettledThreadsInput", success: "OrchestrationV2OlderSettledThreadsPage", error: "OrchestrationGetOlderSettledThreadsRpcError" },
-    RpcDescriptor { method: "orchestration.getThreadProjection", stream: false, payload: "OrchestrationV2GetThreadProjectionInput", success: "OrchestrationV2ThreadProjection", error: "OrchestrationGetThreadProjectionRpcError" },
-    RpcDescriptor { method: "orchestration.launchThread", stream: false, payload: "OrchestrationV2ThreadLaunchInput", success: "OrchestrationV2ThreadLaunchResult", error: "OrchestrationLaunchThreadRpcError" },
-    RpcDescriptor { method: "orchestration.subscribeShell", stream: true, payload: "OrchestrationV2SubscribeShellInput", success: "OrchestrationV2ShellStreamItem", error: "OrchestrationSubscribeShellRpcError" },
-    RpcDescriptor { method: "orchestration.subscribeThread", stream: true, payload: "OrchestrationV2SubscribeThreadInput", success: "OrchestrationV2ThreadStreamItem", error: "OrchestrationSubscribeThreadRpcError" },
-    RpcDescriptor { method: "orchestration.subscribeCommandOutput", stream: true, payload: "OrchestrationV2SubscribeCommandOutputInput", success: "OrchestrationV2CommandOutputFrame", error: "OrchestrationSubscribeCommandOutputRpcError" },
-    RpcDescriptor { method: "orchestration.subscribePromptSuggestion", stream: true, payload: "OrchestrationV2SubscribePromptSuggestionInput", success: "Option<OrchestrationV2PromptSuggestion2>", error: "EnvironmentAuthorizationError" },
+    RpcDescriptor {
+        method: "issues.list",
+        stream: false,
+        payload: "IssueListInput",
+        success: "IssueListResult",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.detail",
+        stream: false,
+        payload: "IssueDetailInput",
+        success: "IssueDetail",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.comments",
+        stream: false,
+        payload: "IssueCommentsPageInput",
+        success: "IssueCommentsPage",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.templates",
+        stream: false,
+        payload: "IssueScopeRef",
+        success: "IssueTemplateList",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.candidates",
+        stream: false,
+        payload: "IssueCandidatesInput",
+        success: "IssueCandidates",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.linkedThreads",
+        stream: false,
+        payload: "ThreadIssueKey",
+        success: "IssueLinkedThreadsResult",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.create",
+        stream: false,
+        payload: "IssueCreateInput",
+        success: "IssueCreateResult",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.comment",
+        stream: false,
+        payload: "IssueCommentInput",
+        success: "Void",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.update",
+        stream: false,
+        payload: "IssueUpdateInput",
+        success: "Void",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.setState",
+        stream: false,
+        payload: "IssueSetStateInput",
+        success: "Void",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issues.react",
+        stream: false,
+        payload: "IssueReactionInput",
+        success: "Void",
+        error: "IssuesListRpcError",
+    },
+    RpcDescriptor {
+        method: "issueTrackers.list",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "IssueTrackerConnectionList",
+        error: "IssueTrackersListRpcError",
+    },
+    RpcDescriptor {
+        method: "issueTrackers.connect",
+        stream: false,
+        payload: "IssueTrackerConnectInput",
+        success: "IssueTrackerConnection",
+        error: "IssueTrackersListRpcError",
+    },
+    RpcDescriptor {
+        method: "issueTrackers.bindProject",
+        stream: false,
+        payload: "IssueTrackerBindProjectInput",
+        success: "Void",
+        error: "IssueTrackersListRpcError",
+    },
+    RpcDescriptor {
+        method: "guestShare.create",
+        stream: false,
+        payload: "GuestShareCreateInput",
+        success: "GuestShareCreateResult",
+        error: "GuestShareCreateRpcError",
+    },
+    RpcDescriptor {
+        method: "server.probe",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerProbeRpcSuccess",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getConfig",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerConfig",
+        error: "ServerGetConfigRpcError",
+    },
+    RpcDescriptor {
+        method: "server.refreshProviders",
+        stream: false,
+        payload: "ServerRefreshProvidersRpcPayload",
+        success: "ServerProviderUpdatedPayload",
+        error: "ServerRefreshProvidersRpcError",
+    },
+    RpcDescriptor {
+        method: "tools.list",
+        stream: false,
+        payload: "AgentToolsListInput",
+        success: "AgentToolsList",
+        error: "ToolsListRpcError",
+    },
+    RpcDescriptor {
+        method: "tools.agentMcpServers",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "AgentMcpServers",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.updateProvider",
+        stream: false,
+        payload: "ServerProviderUpdateInput",
+        success: "ServerProviderUpdatedPayload",
+        error: "ServerUpdateProviderRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.consumeResetCredit",
+        stream: false,
+        payload: "ProviderConsumeResetCreditInput",
+        success: "ProviderConsumeResetCreditResult",
+        error: "ProviderConsumeResetCreditRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.start",
+        stream: false,
+        payload: "ProviderAuthStartInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.complete",
+        stream: false,
+        payload: "ProviderAuthCompleteInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.chatgpt.reconnect-profile",
+        stream: false,
+        payload: "ChatGptReconnectProfileInput",
+        success: "Option<ChatGptReconnectProfile>",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.chatgpt.import-profile",
+        stream: false,
+        payload: "ChatGptImportProfileInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.chatgpt.handoff.subscribe",
+        stream: true,
+        payload: "ChatGptHandoffInput",
+        success: "ChatGptHandoffState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.respond",
+        stream: false,
+        payload: "ProviderAuthRespondInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.cancel",
+        stream: false,
+        payload: "ProviderAuthCancelInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.removeMethod",
+        stream: false,
+        payload: "ProviderAuthRemoveMethodInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.logout",
+        stream: false,
+        payload: "ProviderSetupInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.auth.subscribe",
+        stream: true,
+        payload: "ProviderSetupInput",
+        success: "ProviderAuthState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.install.start",
+        stream: false,
+        payload: "ProviderSetupInput",
+        success: "ProviderInstallState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.install.cancel",
+        stream: false,
+        payload: "ProviderInstallCancelInput",
+        success: "ProviderInstallState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.install.subscribe",
+        stream: true,
+        payload: "ProviderSetupInput",
+        success: "ProviderInstallState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.install.remove",
+        stream: false,
+        payload: "ProviderSetupInput",
+        success: "ProviderInstallState",
+        error: "ProviderAuthStartRpcError",
+    },
+    RpcDescriptor {
+        method: "server.updateServer",
+        stream: false,
+        payload: "ServerSelfUpdateInput",
+        success: "ServerSelfUpdateResult",
+        error: "ServerUpdateServerRpcError",
+    },
+    RpcDescriptor {
+        method: "server.getNpmRelease",
+        stream: false,
+        payload: "ServerNpmReleaseInput",
+        success: "Option<ServerNpmRelease>",
+        error: "ServerGetNpmReleaseRpcError",
+    },
+    RpcDescriptor {
+        method: "server.updateServerWithProgress",
+        stream: true,
+        payload: "ServerSelfUpdateInput",
+        success: "ServerSelfUpdateProgressEvent",
+        error: "ServerUpdateServerWithProgressRpcError",
+    },
+    RpcDescriptor {
+        method: "server.commitDesktopUpdate",
+        stream: false,
+        payload: "DesktopUpdateCommitInput",
+        success: "ServerSelfUpdateResult",
+        error: "ServerCommitDesktopUpdateRpcError",
+    },
+    RpcDescriptor {
+        method: "server.upsertKeybinding",
+        stream: false,
+        payload: "ServerUpsertKeybindingInput",
+        success: "ServerRemoveKeybindingResult",
+        error: "ServerUpsertKeybindingRpcError",
+    },
+    RpcDescriptor {
+        method: "server.removeKeybinding",
+        stream: false,
+        payload: "ServerRemoveKeybindingInput",
+        success: "ServerRemoveKeybindingResult",
+        error: "ServerRemoveKeybindingRpcError",
+    },
+    RpcDescriptor {
+        method: "server.runStorageCleanup",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "StorageCleanupReport",
+        error: "ServerRunStorageCleanupRpcError",
+    },
+    RpcDescriptor {
+        method: "server.getStorageCleanupReport",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "Option<StorageCleanupReport>",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getDatabaseStorage",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "Option<DatabaseStorageStatus>",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getSettings",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerSettings",
+        error: "ServerGetSettingsRpcError",
+    },
+    RpcDescriptor {
+        method: "server.reclaimDatabaseSpace",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "Void",
+        error: "ServerReclaimDatabaseSpaceRpcError",
+    },
+    RpcDescriptor {
+        method: "server.updateSettings",
+        stream: false,
+        payload: "ServerUpdateSettingsRpcPayload",
+        success: "ServerSettingsUpdateResult",
+        error: "ServerUpdateSettingsRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.list",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "PeerLinksListRpcSuccess",
+        error: "PeerLinksListRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.names",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "PeerLinksNamesRpcSuccess",
+        error: "PeerLinksNamesRpcError",
+    },
+    RpcDescriptor {
+        method: "threadHandoff.options",
+        stream: false,
+        payload: "ThreadHandoffOptionsRpcPayload",
+        success: "ThreadHandoffOptionsRpcSuccess",
+        error: "ThreadHandoffOptionsRpcError",
+    },
+    RpcDescriptor {
+        method: "threadHandoff.start",
+        stream: false,
+        payload: "ThreadHandoffStartRpcPayload",
+        success: "OrchestrationV2ThreadHandoff",
+        error: "ThreadHandoffStartRpcError",
+    },
+    RpcDescriptor {
+        method: "threadHandoff.cancel",
+        stream: false,
+        payload: "ThreadHandoffCancelRpcPayload",
+        success: "BTreeMap<String, Json>",
+        error: "ThreadHandoffCancelRpcError",
+    },
+    RpcDescriptor {
+        method: "threadHandoff.adopt",
+        stream: false,
+        payload: "ThreadHandoffAdoptRpcPayload",
+        success: "BTreeMap<String, Json>",
+        error: "ThreadHandoffAdoptRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.link",
+        stream: false,
+        payload: "PeerLinkCreateInput",
+        success: "PeerLink",
+        error: "PeerLinksLinkRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.unlink",
+        stream: false,
+        payload: "PeerLinkRemoveInput",
+        success: "PeerLinkRemoveResult",
+        error: "PeerLinksUnlinkRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.answerRequest",
+        stream: false,
+        payload: "PeerLinkRequestAnswerInput",
+        success: "Void",
+        error: "PeerLinksAnswerRequestRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.subscribeThread",
+        stream: true,
+        payload: "PeerLinkSubscribeThreadInput",
+        success: "OrchestrationV2ThreadStreamItem",
+        error: "PeerLinksSubscribeThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.threadHistoryPage",
+        stream: false,
+        payload: "PeerLinkThreadHistoryInput",
+        success: "OrchestrationV2ThreadHistoryPage",
+        error: "PeerLinksThreadHistoryPageRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.threadItem",
+        stream: false,
+        payload: "PeerLinkThreadItemInput",
+        success: "OrchestrationV2GetTurnItemResult",
+        error: "PeerLinksThreadItemRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.pairClient",
+        stream: false,
+        payload: "PeerLinkClientPairingInput",
+        success: "PeerLinkClientPairingResult",
+        error: "PeerLinksPairClientRpcError",
+    },
+    RpcDescriptor {
+        method: "peerLinks.pairLink",
+        stream: false,
+        payload: "PeerLinkLinkPairingInput",
+        success: "PeerLinkClientPairingResult",
+        error: "PeerLinksPairLinkRpcError",
+    },
+    RpcDescriptor {
+        method: "server.discoverSourceControl",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "SourceControlDiscoveryResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.checkSecretSource",
+        stream: false,
+        payload: "ServerCheckSecretSourceRpcPayload",
+        success: "SecretSourceCheckResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.searchAcpRegistry",
+        stream: false,
+        payload: "AcpRegistrySearchInput",
+        success: "AcpRegistrySearchResult",
+        error: "ServerSearchAcpRegistryRpcError",
+    },
+    RpcDescriptor {
+        method: "server.prepareAcpRegistryAgent",
+        stream: false,
+        payload: "AcpRegistryPrepareInput",
+        success: "AcpRegistryPrepareResult",
+        error: "ServerPrepareAcpRegistryAgentRpcError",
+    },
+    RpcDescriptor {
+        method: "server.uninstallAcpRegistryManagedBinary",
+        stream: false,
+        payload: "AcpRegistryManagedBinaryUninstallInput",
+        success: "AcpRegistryManagedBinaryUninstallResult",
+        error: "ServerUninstallAcpRegistryManagedBinaryRpcError",
+    },
+    RpcDescriptor {
+        method: "server.acceptAcpRegistryUrlAuth",
+        stream: false,
+        payload: "AcpRegistryAcceptUrlAuthInput",
+        success: "AcpRegistryAcceptUrlAuthResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.listAcpRegistrySessions",
+        stream: false,
+        payload: "AcpRegistryListSessionsInput",
+        success: "AcpRegistryListSessionsResult",
+        error: "ServerListAcpRegistrySessionsRpcError",
+    },
+    RpcDescriptor {
+        method: "server.importAcpRegistrySession",
+        stream: false,
+        payload: "AcpRegistryImportSessionInput",
+        success: "AcpRegistryImportSessionResult",
+        error: "ServerImportAcpRegistrySessionRpcError",
+    },
+    RpcDescriptor {
+        method: "server.deleteAcpRegistrySession",
+        stream: false,
+        payload: "AcpRegistryDeleteSessionInput",
+        success: "AcpRegistryDeleteSessionResult",
+        error: "ServerDeleteAcpRegistrySessionRpcError",
+    },
+    RpcDescriptor {
+        method: "server.listAcpRegistryProviders",
+        stream: false,
+        payload: "AcpRegistryListProvidersInput",
+        success: "AcpRegistryListProvidersResult",
+        error: "ServerListAcpRegistryProvidersRpcError",
+    },
+    RpcDescriptor {
+        method: "server.getProviderRuntimeModeLimits",
+        stream: false,
+        payload: "ProviderRuntimeModeLimitsInput",
+        success: "ProviderRuntimeModeLimitsResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.setAcpRegistryProvider",
+        stream: false,
+        payload: "AcpRegistrySetProviderInput",
+        success: "AcpRegistrySetProviderResult",
+        error: "ServerSetAcpRegistryProviderRpcError",
+    },
+    RpcDescriptor {
+        method: "server.disableAcpRegistryProvider",
+        stream: false,
+        payload: "AcpRegistryDisableProviderInput",
+        success: "AcpRegistryDisableProviderResult",
+        error: "ServerDisableAcpRegistryProviderRpcError",
+    },
+    RpcDescriptor {
+        method: "server.logoutAcpRegistry",
+        stream: false,
+        payload: "AcpRegistryLogoutInput",
+        success: "AcpRegistryLogoutResult",
+        error: "ServerLogoutAcpRegistryRpcError",
+    },
+    RpcDescriptor {
+        method: "server.getTraceDiagnostics",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerTraceDiagnosticsResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getProcessDiagnostics",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerProcessDiagnosticsResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getHostResources",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "HostResourcesSnapshot",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getProcessResourceHistory",
+        stream: false,
+        payload: "ServerProcessResourceHistoryInput",
+        success: "ServerProcessResourceHistoryResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.getResourceTelemetryHistory",
+        stream: false,
+        payload: "ResourceTelemetryHistoryInput",
+        success: "ResourceTelemetryHistory",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.retryResourceTelemetry",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ResourceTelemetryRetryResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.checkOtlpEndpoint",
+        stream: false,
+        payload: "OtlpEndpointCheckInput",
+        success: "OtlpEndpointCheckResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.listTextGeneratorModels",
+        stream: false,
+        payload: "ListTextGeneratorModelsInput",
+        success: "ListTextGeneratorModelsResult",
+        error: "ServerListTextGeneratorModelsRpcError",
+    },
+    RpcDescriptor {
+        method: "server.prepareTriage",
+        stream: false,
+        payload: "ServerPrepareTriageInput",
+        success: "ServerPrepareTriageResult",
+        error: "ServerPrepareTriageRpcError",
+    },
+    RpcDescriptor {
+        method: "server.getUsageSummary",
+        stream: false,
+        payload: "UsageSummaryInput",
+        success: "UsageSummary",
+        error: "ServerGetUsageSummaryRpcError",
+    },
+    RpcDescriptor {
+        method: "server.refreshUsageRates",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "UsagePricing",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "server.signalProcess",
+        stream: false,
+        payload: "ServerSignalProcessInput",
+        success: "ServerSignalProcessResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "workflows.subscribe",
+        stream: true,
+        payload: "WorkflowRunsSubscribeInput",
+        success: "WorkflowRunsUpdate",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "workflows.counts",
+        stream: true,
+        payload: "WorkflowRunsSubscribeInput",
+        success: "WorkflowCounts",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "workflows.get",
+        stream: false,
+        payload: "WorkflowRunGetInput",
+        success: "WorkflowRunDetail",
+        error: "WorkflowsGetRpcError",
+    },
+    RpcDescriptor {
+        method: "workflows.about",
+        stream: false,
+        payload: "WorkflowRunsAboutInput",
+        success: "WorkflowRunsAbout",
+        error: "WorkflowsAboutRpcError",
+    },
+    RpcDescriptor {
+        method: "workflows.answer",
+        stream: false,
+        payload: "WorkflowAnswerInput",
+        success: "Void",
+        error: "WorkflowsAnswerRpcError",
+    },
+    RpcDescriptor {
+        method: "workflows.resume",
+        stream: false,
+        payload: "WorkflowRunResumeInput",
+        success: "Void",
+        error: "WorkflowsResumeRpcError",
+    },
+    RpcDescriptor {
+        method: "workflows.cancel",
+        stream: false,
+        payload: "WorkflowRunCancelInput",
+        success: "Void",
+        error: "WorkflowsCancelRpcError",
+    },
+    RpcDescriptor {
+        method: "workflows.getDefinition",
+        stream: false,
+        payload: "WorkflowDefinitionGetInput",
+        success: "WorkflowDefinitionFiles",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "workflows.saveDefinition",
+        stream: false,
+        payload: "WorkflowDefinitionSaveInput",
+        success: "WorkflowDefinitionChangeResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "workflows.deleteDefinition",
+        stream: false,
+        payload: "WorkflowDefinitionDeleteInput",
+        success: "WorkflowDefinitionChangeResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.subscribe",
+        stream: true,
+        payload: "ScheduledTaskListInput",
+        success: "ScheduledTaskListResult",
+        error: "ScheduledTasksSubscribeRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.upsert",
+        stream: false,
+        payload: "ScheduledTaskUpsertInput",
+        success: "ScheduledTaskMutationResult",
+        error: "ScheduledTasksUpsertRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.setEnabled",
+        stream: false,
+        payload: "ScheduledTaskSetEnabledInput",
+        success: "ScheduledTaskMutationResult",
+        error: "ScheduledTasksSetEnabledRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.delete",
+        stream: false,
+        payload: "ScheduledTaskDeleteInput",
+        success: "ScheduledTaskDeleteResult",
+        error: "ScheduledTasksDeleteRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.runNow",
+        stream: false,
+        payload: "ScheduledTaskRunNowInput",
+        success: "ScheduledTaskRunNowResult",
+        error: "ScheduledTasksRunNowRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.rotateWebhookToken",
+        stream: false,
+        payload: "ScheduledTaskRotateWebhookTokenInput",
+        success: "ScheduledTaskMutationResult",
+        error: "ScheduledTasksRotateWebhookTokenRpcError",
+    },
+    RpcDescriptor {
+        method: "secrets.answerRequest",
+        stream: false,
+        payload: "SecretRequestAnswerInput",
+        success: "Void",
+        error: "SecretsAnswerRequestRpcError",
+    },
+    RpcDescriptor {
+        method: "agentFeedback.answerRequest",
+        stream: false,
+        payload: "AgentFeedbackAnswerInput",
+        success: "Void",
+        error: "AgentFeedbackAnswerRequestRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.listWebhookDeliveries",
+        stream: false,
+        payload: "ScheduledTaskListWebhookDeliveriesInput",
+        success: "ScheduledTaskListWebhookDeliveriesResult",
+        error: "ScheduledTasksListWebhookDeliveriesRpcError",
+    },
+    RpcDescriptor {
+        method: "scheduledTasks.getWebhookDelivery",
+        stream: false,
+        payload: "ScheduledTaskGetWebhookDeliveryInput",
+        success: "ScheduledTaskGetWebhookDeliveryResult",
+        error: "ScheduledTasksGetWebhookDeliveryRpcError",
+    },
+    RpcDescriptor {
+        method: "server.reportClientActivity",
+        stream: false,
+        payload: "ClientActivityReportInput",
+        success: "Void",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "cloud.getRelayClientStatus",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "RelayClientStatusSchema",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "cloud.installRelayClient",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "RelayClientInstallProgressEventSchema",
+        error: "CloudInstallRelayClientRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.list",
+        stream: false,
+        payload: "PullRequestListInput",
+        success: "PullRequestListResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.listStats",
+        stream: false,
+        payload: "PullRequestListStatsInput",
+        success: "PullRequestListStatsResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.filterOptions",
+        stream: false,
+        payload: "PullRequestFilterOptionsInput",
+        success: "PullRequestFilterOptions",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.summary",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestSummary",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.routing",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestRoutingResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.routingIdentity",
+        stream: false,
+        payload: "PullRequestRoutingIdentityInput",
+        success: "PullRequestRoutingIdentityResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.stack",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "Option<PullRequestStack>",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.linkedThreads",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestLinkedThreadsResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.detail",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestDetail",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.preview",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestPreview",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.checks",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "Option<PullRequestChecks>",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.activity",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestActivity",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.reviewGuide",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestReviewGuideResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.generateReviewGuide",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestReviewGuideResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.threadComments",
+        stream: false,
+        payload: "PullRequestThreadCommentsInput",
+        success: "PullRequestThreadCommentsResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.diffFileContents",
+        stream: false,
+        payload: "PullRequestDiffFileContentsInput",
+        success: "PullRequestDiffFileContentsResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.filesViewed",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestFilesViewedResult",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.changeBreakdown",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "Option<PullRequestChangeBreakdown2>",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.setFilesViewed",
+        stream: false,
+        payload: "PullRequestSetFilesViewedInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.runAction",
+        stream: false,
+        payload: "PullRequestActionInput",
+        success: "Option<PullRequestSummary>",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.update",
+        stream: false,
+        payload: "PullRequestUpdateInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.comment",
+        stream: false,
+        payload: "PullRequestCommentInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.updateComment",
+        stream: false,
+        payload: "PullRequestCommentUpdateInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.submitReview",
+        stream: false,
+        payload: "PullRequestSubmitReviewInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.replyToThread",
+        stream: false,
+        payload: "PullRequestThreadReplyInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.setThreadResolution",
+        stream: false,
+        payload: "PullRequestThreadResolutionInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.setReaction",
+        stream: false,
+        payload: "PullRequestReactionInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.invalidate",
+        stream: false,
+        payload: "PullRequestInvalidateInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.reportState",
+        stream: false,
+        payload: "PullRequestReportStateInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.subscribeRefreshes",
+        stream: true,
+        payload: "PullRequestSubscribeRefreshesInput",
+        success: "PullRequestRefreshSignal",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.subscribeLinkedThreadRefreshes",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "u64",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.reviewerCandidates",
+        stream: false,
+        payload: "PullRequestReviewerCandidatesInput",
+        success: "PullRequestReviewerCandidateList",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.requestReviewers",
+        stream: false,
+        payload: "PullRequestReviewerRequestInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.labelCandidates",
+        stream: false,
+        payload: "PullRequestRef",
+        success: "PullRequestLabelCandidateList",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "pullRequests.setLabels",
+        stream: false,
+        payload: "PullRequestLabelChangeInput",
+        success: "Void",
+        error: "PullRequestsListRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.lookupRepository",
+        stream: false,
+        payload: "SourceControlRepositoryLookupInput",
+        success: "SourceControlRepositoryInfo",
+        error: "SourceControlLookupRepositoryRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.cloneRepository",
+        stream: false,
+        payload: "SourceControlCloneRepositoryInput",
+        success: "SourceControlCloneRepositoryResult",
+        error: "SourceControlCloneRepositoryRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.publishRepository",
+        stream: false,
+        payload: "SourceControlPublishRepositoryInput",
+        success: "SourceControlPublishRepositoryResult",
+        error: "SourceControlPublishRepositoryRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.signInStart",
+        stream: false,
+        payload: "SourceControlSignInInput",
+        success: "SourceControlSignInPrompt",
+        error: "SourceControlSignInStartRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.signInWait",
+        stream: false,
+        payload: "SourceControlSignInInput",
+        success: "SourceControlSignInResult",
+        error: "SourceControlSignInWaitRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.signInCancel",
+        stream: false,
+        payload: "SourceControlSignInInput",
+        success: "Void",
+        error: "SourceControlSignInCancelRpcError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.appAccess",
+        stream: false,
+        payload: "SourceControlAppAccessInput",
+        success: "SourceControlAppAccess",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.starred",
+        stream: false,
+        payload: "SourceControlStarredInput",
+        success: "bool",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "sourceControl.star",
+        stream: false,
+        payload: "SourceControlStarredInput",
+        success: "bool",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "projectClone.start",
+        stream: false,
+        payload: "ProjectCloneStartInput",
+        success: "ProjectCloneStartResult",
+        error: "ProjectCloneStartRpcError",
+    },
+    RpcDescriptor {
+        method: "projectClone.cancel",
+        stream: false,
+        payload: "ProjectCloneActionInput",
+        success: "ProjectCloneActionResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "projectClone.retry",
+        stream: false,
+        payload: "ProjectCloneActionInput",
+        success: "ProjectCloneActionResult",
+        error: "ProjectCloneRetryRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeProjectClones",
+        stream: true,
+        payload: "ProjectCloneSubscribeInput",
+        success: "Vec<ProjectCloneSnapshot>",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "projects.listEntries",
+        stream: false,
+        payload: "ProjectListEntriesInput",
+        success: "ProjectListEntriesResult",
+        error: "ProjectsListEntriesRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.listIgnoredFiles",
+        stream: false,
+        payload: "ProjectListIgnoredFilesInput",
+        success: "ProjectListIgnoredFilesResult",
+        error: "ProjectsListIgnoredFilesRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.readFile",
+        stream: false,
+        payload: "ProjectReadFileInput",
+        success: "ProjectReadFileResult",
+        error: "ProjectsReadFileRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.searchContents",
+        stream: false,
+        payload: "ProjectSearchContentsInput",
+        success: "ProjectSearchContentsResult",
+        error: "ProjectsSearchContentsRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.searchEntries",
+        stream: false,
+        payload: "ProjectSearchEntriesInput",
+        success: "ProjectSearchEntriesResult",
+        error: "ProjectsSearchEntriesRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.ensureScratch",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "ProjectEnsureScratchResult",
+        error: "ProjectsEnsureScratchRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.createNew",
+        stream: false,
+        payload: "ProjectCreateNewInput",
+        success: "ProjectCreateNewResult",
+        error: "ProjectsCreateNewRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.createFromThread",
+        stream: false,
+        payload: "ProjectCreateFromThreadInput",
+        success: "ProjectCreateFromThreadResult",
+        error: "ProjectsCreateFromThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "threads.moveWorkspace",
+        stream: false,
+        payload: "ThreadsMoveWorkspaceRpcPayload",
+        success: "ThreadsMoveWorkspaceRpcSuccess",
+        error: "ThreadsMoveWorkspaceRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.writeFile",
+        stream: false,
+        payload: "ProjectWriteFileInput",
+        success: "ProjectWriteFileResult",
+        error: "ProjectsWriteFileRpcError",
+    },
+    RpcDescriptor {
+        method: "projects.mutate",
+        stream: false,
+        payload: "ProjectMutation",
+        success: "Project",
+        error: "ProjectsMutateRpcError",
+    },
+    RpcDescriptor {
+        method: "shell.openInEditor",
+        stream: false,
+        payload: "LaunchEditorInput",
+        success: "Void",
+        error: "ShellOpenInEditorRpcError",
+    },
+    RpcDescriptor {
+        method: "filesystem.browse",
+        stream: false,
+        payload: "FilesystemBrowseInput",
+        success: "FilesystemBrowseResult",
+        error: "FilesystemBrowseRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.listFolders",
+        stream: false,
+        payload: "WorkspaceListFoldersInput",
+        success: "WorkspaceListFoldersResult",
+        error: "WorkspaceListFoldersRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.scanFolders",
+        stream: false,
+        payload: "WorkspaceScanFoldersInput",
+        success: "WorkspaceScanFoldersResult",
+        error: "WorkspaceScanFoldersRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.taskFolder",
+        stream: false,
+        payload: "WorkspaceTaskFolderInput",
+        success: "WorkspaceTaskFolderResult",
+        error: "WorkspaceTaskFolderRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.addTaskFolderRepository",
+        stream: false,
+        payload: "WorkspaceAddTaskFolderRepositoryInput",
+        success: "TaskFolder",
+        error: "WorkspaceAddTaskFolderRepositoryRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.layoutCommands",
+        stream: false,
+        payload: "WorkspaceLayoutCommandsInput",
+        success: "WorkspaceLayoutCommandsResult",
+        error: "WorkspaceLayoutCommandsRpcError",
+    },
+    RpcDescriptor {
+        method: "workspace.approveLayoutCommands",
+        stream: false,
+        payload: "WorkspaceApproveLayoutCommandsInput",
+        success: "WorkspaceLayoutCommandsResult",
+        error: "WorkspaceApproveLayoutCommandsRpcError",
+    },
+    RpcDescriptor {
+        method: "filesystem.getMetadata",
+        stream: false,
+        payload: "FilesystemGetMetadataInput",
+        success: "FilesystemGetMetadataResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "agentSessions.scan",
+        stream: false,
+        payload: "AgentSessionScanInput",
+        success: "AgentSessionScanResult",
+        error: "AgentSessionsScanRpcError",
+    },
+    RpcDescriptor {
+        method: "agentSessions.import",
+        stream: false,
+        payload: "AgentSessionImportInput",
+        success: "AgentSessionImportResult",
+        error: "AgentSessionsImportRpcError",
+    },
+    RpcDescriptor {
+        method: "assets.createUrl",
+        stream: false,
+        payload: "AssetCreateUrlInput",
+        success: "AssetCreateUrlResult",
+        error: "AssetsCreateUrlRpcError",
+    },
+    RpcDescriptor {
+        method: "assets.persistChatAttachments",
+        stream: false,
+        payload: "PersistChatAttachmentsInput",
+        success: "PersistChatAttachmentsResult",
+        error: "AssetsPersistChatAttachmentsRpcError",
+    },
+    RpcDescriptor {
+        method: "attachments.createUploadUrl",
+        stream: false,
+        payload: "AttachmentCreateUploadUrlInput",
+        success: "AttachmentCreateUploadUrlResult",
+        error: "AttachmentsCreateUploadUrlRpcError",
+    },
+    RpcDescriptor {
+        method: "attachments.delete",
+        stream: false,
+        payload: "AttachmentDeleteInput",
+        success: "Void",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "mcpApps.callTool",
+        stream: false,
+        payload: "McpAppCallToolInput",
+        success: "McpAppCallToolResult",
+        error: "McpAppsCallToolRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpApps.toolInfo",
+        stream: false,
+        payload: "McpAppToolInfoInput",
+        success: "McpAppToolInfo",
+        error: "McpAppsToolInfoRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpApps.readResource",
+        stream: false,
+        payload: "McpAppReadResourceInput",
+        success: "McpAppReadResourceResult",
+        error: "McpAppsReadResourceRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpApps.updateModelContext",
+        stream: false,
+        payload: "McpAppUpdateModelContextInput",
+        success: "Void",
+        error: "McpAppsUpdateModelContextRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.uploadFeedback",
+        stream: false,
+        payload: "ProviderUploadFeedbackInput",
+        success: "ProviderUploadFeedbackResult",
+        error: "ProviderUploadFeedbackRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.mcpSignIn.start",
+        stream: false,
+        payload: "ProviderMcpSignInStartInput",
+        success: "ProviderMcpSignInStartResult",
+        error: "ProviderMcpSignInStartRpcError",
+    },
+    RpcDescriptor {
+        method: "provider.mcpSignIn.complete",
+        stream: false,
+        payload: "ProviderMcpSignInCompleteInput",
+        success: "ProviderMcpSignInCompleteResult",
+        error: "ProviderMcpSignInCompleteRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpGateway.servers",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "McpGatewayServers",
+        error: "McpGatewayServersRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpGateway.serverIcons",
+        stream: false,
+        payload: "BTreeMap<String, Json>",
+        success: "McpServerIcons",
+        error: "McpGatewayServerIconsRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpGateway.signIn.start",
+        stream: false,
+        payload: "McpGatewayServerInput",
+        success: "McpGatewaySignInStartResult",
+        error: "McpGatewaySignInStartRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpGateway.signIn.complete",
+        stream: false,
+        payload: "McpGatewaySignInCompleteInput",
+        success: "ProviderMcpSignInCompleteResult",
+        error: "McpGatewaySignInCompleteRpcError",
+    },
+    RpcDescriptor {
+        method: "mcpGateway.signOut",
+        stream: false,
+        payload: "McpGatewayServerInput",
+        success: "Void",
+        error: "McpGatewaySignOutRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeVcsStatus",
+        stream: true,
+        payload: "VcsStatusSubscriptionInput",
+        success: "VcsStatusStreamEvent",
+        error: "SubscribeVcsStatusRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeVcsBranch",
+        stream: true,
+        payload: "VcsStatusInput",
+        success: "VcsBranchStatus",
+        error: "SubscribeVcsBranchRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.refreshBranch",
+        stream: false,
+        payload: "VcsStatusInput",
+        success: "Void",
+        error: "VcsRefreshBranchRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeWorktreeSetup",
+        stream: true,
+        payload: "WorktreeSetupSubscribeInput",
+        success: "Option<WorktreeSetupSnapshot>",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "worktreeSetup.cancel",
+        stream: false,
+        payload: "WorktreeSetupCancelInput",
+        success: "WorktreeSetupCancelResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "vcs.pull",
+        stream: false,
+        payload: "VcsPullInput",
+        success: "VcsPullResult",
+        error: "VcsPullRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.refreshStatus",
+        stream: false,
+        payload: "VcsRefreshStatusRpcPayload",
+        success: "VcsRefreshStatusResponse",
+        error: "VcsRefreshStatusRpcError",
+    },
+    RpcDescriptor {
+        method: "git.runStackedAction",
+        stream: true,
+        payload: "GitRunStackedActionInput",
+        success: "GitActionProgressEvent",
+        error: "GitRunStackedActionRpcError",
+    },
+    RpcDescriptor {
+        method: "git.resolvePullRequest",
+        stream: false,
+        payload: "GitPullRequestRefInput",
+        success: "GitResolvePullRequestResult",
+        error: "GitResolvePullRequestRpcError",
+    },
+    RpcDescriptor {
+        method: "git.preparePullRequestThread",
+        stream: false,
+        payload: "GitPreparePullRequestThreadInput",
+        success: "GitPreparePullRequestThreadResult",
+        error: "GitPreparePullRequestThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.listRefs",
+        stream: false,
+        payload: "VcsListRefsInput",
+        success: "VcsListRefsResult",
+        error: "VcsListRefsRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.createWorktree",
+        stream: false,
+        payload: "VcsCreateWorktreeRpcPayload",
+        success: "VcsCreateWorktreeResult",
+        error: "VcsCreateWorktreeRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.removeWorktree",
+        stream: false,
+        payload: "VcsRemoveWorktreeInput",
+        success: "Void",
+        error: "VcsRemoveWorktreeRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.createRef",
+        stream: false,
+        payload: "VcsCreateRefInput",
+        success: "VcsCreateRefResult",
+        error: "VcsCreateRefRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.switchRef",
+        stream: false,
+        payload: "VcsSwitchRefInput",
+        success: "VcsSwitchRefResult",
+        error: "VcsSwitchRefRpcError",
+    },
+    RpcDescriptor {
+        method: "vcs.init",
+        stream: false,
+        payload: "VcsInitInput",
+        success: "Void",
+        error: "VcsInitRpcError",
+    },
+    RpcDescriptor {
+        method: "review.getBranchCommits",
+        stream: false,
+        payload: "ReviewBranchCommitsInput",
+        success: "ReviewBranchCommitsResult",
+        error: "ReviewGetBranchCommitsRpcError",
+    },
+    RpcDescriptor {
+        method: "review.getDiffPreview",
+        stream: false,
+        payload: "ReviewDiffPreviewInput",
+        success: "ReviewDiffPreviewResult",
+        error: "ReviewGetDiffPreviewRpcError",
+    },
+    RpcDescriptor {
+        method: "review.getDiffFileContents",
+        stream: false,
+        payload: "ReviewDiffFileContentsInput",
+        success: "ReviewDiffFileContentsResult",
+        error: "ReviewGetDiffFileContentsRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.open",
+        stream: false,
+        payload: "TerminalOpenInput",
+        success: "TerminalSessionSnapshot",
+        error: "TerminalOpenRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.attach",
+        stream: true,
+        payload: "TerminalAttachInput",
+        success: "TerminalAttachStreamEvent",
+        error: "TerminalAttachRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.observe",
+        stream: true,
+        payload: "TerminalObserveInput",
+        success: "TerminalAttachStreamEvent",
+        error: "TerminalObserveRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.write",
+        stream: false,
+        payload: "TerminalWriteInput",
+        success: "Void",
+        error: "TerminalWriteRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.resize",
+        stream: false,
+        payload: "TerminalResizeInput",
+        success: "Void",
+        error: "TerminalResizeRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.clear",
+        stream: false,
+        payload: "TerminalClearInput",
+        success: "Void",
+        error: "TerminalClearRpcError",
+    },
+    RpcDescriptor {
+        method: "terminal.close",
+        stream: false,
+        payload: "TerminalCloseInput",
+        success: "Void",
+        error: "TerminalCloseRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeTerminalMetadata",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "TerminalMetadataStreamEvent",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "preview.open",
+        stream: false,
+        payload: "PreviewOpenInput",
+        success: "PreviewSessionSnapshot",
+        error: "PreviewOpenRpcError",
+    },
+    RpcDescriptor {
+        method: "preview.resize",
+        stream: false,
+        payload: "PreviewResizeInput",
+        success: "PreviewSessionSnapshot",
+        error: "PreviewResizeRpcError",
+    },
+    RpcDescriptor {
+        method: "preview.adjust",
+        stream: false,
+        payload: "PreviewAdjustInput",
+        success: "PreviewSessionSnapshot",
+        error: "PreviewAdjustRpcError",
+    },
+    RpcDescriptor {
+        method: "preview.close",
+        stream: false,
+        payload: "PreviewCloseInput",
+        success: "Void",
+        error: "PreviewCloseRpcError",
+    },
+    RpcDescriptor {
+        method: "preview.list",
+        stream: false,
+        payload: "PreviewListInput",
+        success: "PreviewListResult",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "preview.clearProfile",
+        stream: false,
+        payload: "PreviewClearProfileInput",
+        success: "Void",
+        error: "PreviewClearProfileRpcError",
+    },
+    RpcDescriptor {
+        method: "preview.reportProfiles",
+        stream: false,
+        payload: "PreviewReportProfilesInput",
+        success: "Void",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "preview.reportStatus",
+        stream: false,
+        payload: "PreviewReportStatusInput",
+        success: "Void",
+        error: "PreviewReportStatusRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribePreviewEvents",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "PreviewEvent",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "subscribeHtmlPreviewTheme",
+        stream: true,
+        payload: "SubscribeHtmlPreviewThemeRpcPayload",
+        success: "bool",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "preview.stopLocalServer",
+        stream: false,
+        payload: "PreviewStopLocalServerInput",
+        success: "Void",
+        error: "PreviewStopLocalServerRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeDiscoveredLocalServers",
+        stream: true,
+        payload: "SubscribeDiscoveredLocalServersRpcPayload",
+        success: "DiscoveredLocalServerList",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "device.configure",
+        stream: false,
+        payload: "DeviceConfigureInput",
+        success: "DeviceServiceState2",
+        error: "DeviceConfigureRpcError",
+    },
+    RpcDescriptor {
+        method: "device.list",
+        stream: false,
+        payload: "DeviceListInput",
+        success: "DeviceServiceState2",
+        error: "DeviceListRpcError",
+    },
+    RpcDescriptor {
+        method: "device.testHost",
+        stream: false,
+        payload: "SshDeviceHostConfig",
+        success: "DeviceHostSummary",
+        error: "DeviceTestHostRpcError",
+    },
+    RpcDescriptor {
+        method: "device.easAccount",
+        stream: false,
+        payload: "DeviceEasAccountInput",
+        success: "DeviceEasAccount",
+        error: "DeviceEasAccountRpcError",
+    },
+    RpcDescriptor {
+        method: "device.simlockIdentity",
+        stream: false,
+        payload: "DeviceSimlockIdentityInput",
+        success: "DeviceSimlockIdentity",
+        error: "DeviceSimlockIdentityRpcError",
+    },
+    RpcDescriptor {
+        method: "device.open",
+        stream: false,
+        payload: "DeviceOpenInput",
+        success: "DeviceSession",
+        error: "DeviceOpenRpcError",
+    },
+    RpcDescriptor {
+        method: "device.close",
+        stream: false,
+        payload: "DeviceCloseInput",
+        success: "Void",
+        error: "DeviceCloseRpcError",
+    },
+    RpcDescriptor {
+        method: "device.shutdown",
+        stream: false,
+        payload: "DeviceShutdownInput",
+        success: "Void",
+        error: "DeviceShutdownRpcError",
+    },
+    RpcDescriptor {
+        method: "device.detail",
+        stream: false,
+        payload: "DeviceDetailInput",
+        success: "DeviceDetail",
+        error: "DeviceDetailRpcError",
+    },
+    RpcDescriptor {
+        method: "device.action",
+        stream: false,
+        payload: "DeviceActionInput",
+        success: "DeviceDetail",
+        error: "DeviceActionRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeDeviceState",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "DeviceServiceState2",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "subscribeServerConfig",
+        stream: true,
+        payload: "SubscribeServerConfigRpcPayload",
+        success: "ServerConfigStreamEvent",
+        error: "SubscribeServerConfigRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeServerLifecycle",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "ServerLifecycleStreamEvent",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "subscribeAuthAccess",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "AuthAccessStreamEvent",
+        error: "SubscribeAuthAccessRpcError",
+    },
+    RpcDescriptor {
+        method: "subscribeResourceTelemetry",
+        stream: true,
+        payload: "BTreeMap<String, Json>",
+        success: "ResourceTelemetrySnapshot",
+        error: "EnvironmentAuthorizationError",
+    },
+    RpcDescriptor {
+        method: "orchestration.dispatchCommand",
+        stream: false,
+        payload: "OrchestrationV2Command",
+        success: "OrchestrationV2DispatchCommandResult",
+        error: "OrchestrationDispatchCommandRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getWorkflowScript",
+        stream: false,
+        payload: "OrchestrationV2GetWorkflowScriptInput",
+        success: "OrchestrationV2GetWorkflowScriptResult",
+        error: "OrchestrationGetWorkflowScriptRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getNativeChildWork",
+        stream: false,
+        payload: "OrchestrationV2GetNativeChildWorkInput",
+        success: "OrchestrationV2GetNativeChildWorkResult",
+        error: "OrchestrationGetNativeChildWorkRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.stopWorkflow",
+        stream: false,
+        payload: "OrchestrationV2StopWorkflowInput",
+        success: "Void",
+        error: "OrchestrationStopWorkflowRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.forceStopThread",
+        stream: false,
+        payload: "OrchestrationV2ForceStopThreadInput",
+        success: "OrchestrationV2ForceStopThreadResult",
+        error: "OrchestrationForceStopThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getTurnItem",
+        stream: false,
+        payload: "OrchestrationV2GetTurnItemInput",
+        success: "OrchestrationV2GetTurnItemResult",
+        error: "OrchestrationGetTurnItemRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getTurnDiff",
+        stream: false,
+        payload: "OrchestrationGetTurnDiffInput",
+        success: "OrchestrationGetFullThreadDiffResult",
+        error: "OrchestrationGetTurnDiffRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getFullThreadDiff",
+        stream: false,
+        payload: "OrchestrationGetFullThreadDiffInput",
+        success: "OrchestrationGetFullThreadDiffResult",
+        error: "OrchestrationGetFullThreadDiffRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.searchThreads",
+        stream: false,
+        payload: "OrchestrationV2SearchThreadsInput",
+        success: "OrchestrationV2SearchThreadsResult",
+        error: "OrchestrationSearchThreadsRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.searchThread",
+        stream: false,
+        payload: "OrchestrationV2SearchThreadInput",
+        success: "OrchestrationV2SearchThreadResult",
+        error: "OrchestrationSearchThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.searchThreadStream",
+        stream: true,
+        payload: "OrchestrationV2SearchThreadInput",
+        success: "OrchestrationV2SearchThreadResult",
+        error: "OrchestrationSearchThreadStreamRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getArchivedShellSnapshot",
+        stream: false,
+        payload: "OrchestrationV2GetArchivedShellSnapshotInput",
+        success: "OrchestrationV2ArchivedShellSnapshot",
+        error: "OrchestrationGetArchivedShellSnapshotRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getThreadFamily",
+        stream: false,
+        payload: "OrchestrationV2GetThreadFamilyInput",
+        success: "OrchestrationV2ThreadFamily",
+        error: "OrchestrationGetThreadFamilyRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getThreadTitles",
+        stream: false,
+        payload: "OrchestrationV2GetThreadTitlesInput",
+        success: "BTreeMap<ThreadId, String>",
+        error: "OrchestrationGetThreadTitlesRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getThreadLinkMetadata",
+        stream: false,
+        payload: "OrchestrationV2GetThreadTitlesInput",
+        success: "BTreeMap<ThreadId, OrchestrationV2ThreadLinkMetadata>",
+        error: "OrchestrationGetThreadLinkMetadataRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getWorktreeThreadIds",
+        stream: false,
+        payload: "OrchestrationV2GetWorktreeThreadIdsInput",
+        success: "OrchestrationV2WorktreeThreadIds",
+        error: "OrchestrationGetWorktreeThreadIdsRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getOlderSettledThreads",
+        stream: false,
+        payload: "OrchestrationV2GetOlderSettledThreadsInput",
+        success: "OrchestrationV2OlderSettledThreadsPage",
+        error: "OrchestrationGetOlderSettledThreadsRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.getThreadProjection",
+        stream: false,
+        payload: "OrchestrationV2GetThreadProjectionInput",
+        success: "OrchestrationV2ThreadProjection",
+        error: "OrchestrationGetThreadProjectionRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.launchThread",
+        stream: false,
+        payload: "OrchestrationV2ThreadLaunchInput",
+        success: "OrchestrationV2ThreadLaunchResult",
+        error: "OrchestrationLaunchThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.subscribeShell",
+        stream: true,
+        payload: "OrchestrationV2SubscribeShellInput",
+        success: "OrchestrationV2ShellStreamItem",
+        error: "OrchestrationSubscribeShellRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.subscribeThread",
+        stream: true,
+        payload: "OrchestrationV2SubscribeThreadInput",
+        success: "OrchestrationV2ThreadStreamItem",
+        error: "OrchestrationSubscribeThreadRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.subscribeCommandOutput",
+        stream: true,
+        payload: "OrchestrationV2SubscribeCommandOutputInput",
+        success: "OrchestrationV2CommandOutputFrame",
+        error: "OrchestrationSubscribeCommandOutputRpcError",
+    },
+    RpcDescriptor {
+        method: "orchestration.subscribePromptSuggestion",
+        stream: true,
+        payload: "OrchestrationV2SubscribePromptSuggestionInput",
+        success: "Option<OrchestrationV2PromptSuggestion2>",
+        error: "EnvironmentAuthorizationError",
+    },
 ];
 
 /// One marker type per websocket RPC, implementing [`RpcDefinition`].

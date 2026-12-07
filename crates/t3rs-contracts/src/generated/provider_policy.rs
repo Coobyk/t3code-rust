@@ -93,9 +93,14 @@ tagged_union!(
 pub struct UserInputAttachmentAnswerPayload {
     #[serde(rename = "requestId")]
     pub request_id: String,
-    #[serde(rename = "questionTextById", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "questionTextById",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub question_text_by_id: Option<BTreeMap<String, String>>,
     pub answers: BTreeMap<String, Json>,
     #[serde(rename = "attachmentsByQuestionId")]
-    pub attachments_by_question_id: BTreeMap<String, Vec<UserInputAttachmentAnswerPayloadAttachmentsByQuestionIdValueItem>>,
+    pub attachments_by_question_id:
+        BTreeMap<String, Vec<UserInputAttachmentAnswerPayloadAttachmentsByQuestionIdValueItem>>,
 }

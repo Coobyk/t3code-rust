@@ -39,7 +39,7 @@ impl<'de> Deserialize<'de> for Never {
     }
 }
 
-/// Upstream `Schema.Void`: serialized as `null`, and any value is accepted on decode.
+/// Upstream `Schema.Void`: `null` on the wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Void;
 
@@ -51,7 +51,8 @@ impl Serialize for Void {
 
 impl<'de> Deserialize<'de> for Void {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        serde::de::IgnoredAny::deserialize(deserializer).map(|_| Void)
+        // Only `null`: an untagged union must not match a `Void` member against real data.
+        <()>::deserialize(deserializer).map(|()| Void)
     }
 }
 
@@ -62,7 +63,9 @@ impl<'de> Deserialize<'de> for Void {
 pub enum EffectOption<T> {
     #[default]
     None,
-    Some { value: T },
+    Some {
+        value: T,
+    },
 }
 
 impl<T> EffectOption<T> {
@@ -171,8 +174,9 @@ pub struct BlankIdError {
 /// Declares a branded string identifier (upstream `makeEntityId`).
 ///
 /// Decoding trims the value and rejects blank strings, as upstream does.
+#[doc(hidden)]
 #[macro_export]
-macro_rules! string_id {
+macro_rules! __string_id_common {
     ($(#[$meta:meta])* $name:ident) => {
         $(#[$meta])*
         #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -182,16 +186,6 @@ macro_rules! string_id {
             /// Wraps a value without validating it.
             pub fn new(value: impl Into<String>) -> Self {
                 Self(value.into())
-            }
-
-            /// Trims the value and rejects blank strings.
-            pub fn parse(value: &str) -> Result<Self, $crate::support::BlankIdError> {
-                let trimmed = value.trim();
-                if trimmed.is_empty() {
-                    Err($crate::support::BlankIdError { type_name: stringify!($name) })
-                } else {
-                    Ok(Self(trimmed.to_owned()))
-                }
             }
 
             pub fn as_str(&self) -> &str {
@@ -239,6 +233,32 @@ macro_rules! string_id {
             }
         }
 
+        impl ::serde::Serialize for $name {
+            fn serialize<S: ::serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_str(&self.0)
+            }
+        }
+    };
+}
+
+/// Declares a trimmed, non-blank string identifier newtype.
+#[macro_export]
+macro_rules! string_id {
+    ($(#[$meta:meta])* $name:ident) => {
+        $crate::__string_id_common!($(#[$meta])* $name);
+
+        impl $name {
+            /// Trims the value and rejects blank strings.
+            pub fn parse(value: &str) -> Result<Self, $crate::support::BlankIdError> {
+                let trimmed = value.trim();
+                if trimmed.is_empty() {
+                    Err($crate::support::BlankIdError { type_name: stringify!($name) })
+                } else {
+                    Ok(Self(trimmed.to_owned()))
+                }
+            }
+        }
+
         impl ::std::str::FromStr for $name {
             type Err = $crate::support::BlankIdError;
             fn from_str(value: &str) -> Result<Self, Self::Err> {
@@ -246,22 +266,36 @@ macro_rules! string_id {
             }
         }
 
-        impl ::serde::Serialize for $name {
-            fn serialize<S: ::serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                serializer.serialize_str(&self.0)
-            }
-        }
-
         impl<'de> ::serde::Deserialize<'de> for $name {
             fn deserialize<D: ::serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                let raw = <::std::borrow::Cow<'de, str> as ::serde::Deserialize>::deserialize(deserializer)?;
+                let raw = <String as ::serde::Deserialize>::deserialize(deserializer)?;
                 Self::parse(&raw).map_err(::serde::de::Error::custom)
             }
         }
     };
 }
 
-/// Declares a branded scalar (upstream `Schema.brand` over a number).
+/// Declares a string identifier newtype that accepts any string verbatim.
+#[macro_export]
+macro_rules! opaque_string_id {
+    ($(#[$meta:meta])* $name:ident) => {
+        $crate::__string_id_common!($(#[$meta])* $name);
+
+        impl ::std::str::FromStr for $name {
+            type Err = ::std::convert::Infallible;
+            fn from_str(value: &str) -> Result<Self, Self::Err> {
+                Ok(Self(value.to_owned()))
+            }
+        }
+
+        impl<'de> ::serde::Deserialize<'de> for $name {
+            fn deserialize<D: ::serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+                <String as ::serde::Deserialize>::deserialize(deserializer).map(Self)
+            }
+        }
+    };
+}
+
 #[macro_export]
 macro_rules! scalar_id {
     ($(#[$meta:meta])* $name:ident, $inner:ty) => {
@@ -411,10 +445,11 @@ pub fn read_tag<'a, E: serde::de::Error>(
     field: &'static str,
     union_name: &'static str,
 ) -> Result<&'a str, E> {
-    value
-        .get(field)
-        .and_then(Json::as_str)
-        .ok_or_else(|| E::custom(format_args!("{union_name}: missing string discriminant `{field}`")))
+    value.get(field).and_then(Json::as_str).ok_or_else(|| {
+        E::custom(format_args!(
+            "{union_name}: missing string discriminant `{field}`"
+        ))
+    })
 }
 
 /// Declares a discriminated union.

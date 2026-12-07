@@ -96,7 +96,11 @@ pub struct WorkspaceFolder {
     pub state: WorkspaceFolderState,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub discovered: Option<bool>,
-    #[serde(rename = "hasCommits", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hasCommits",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub has_commits: Option<bool>,
 }
 

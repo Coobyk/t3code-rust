@@ -21,7 +21,8 @@ pub const AUTH_ADMINISTRATIVE_CLIENT_SCOPES_JSON: &str = r#"["orchestration:read
 pub const AUTH_DIAGNOSTICS_READ_SCOPE: &str = r#"diagnostics:read"#;
 
 /// Upstream `AuthEnvironmentBootstrapTokenType`.
-pub const AUTH_ENVIRONMENT_BOOTSTRAP_TOKEN_TYPE: &str = r#"urn:t3:params:oauth:token-type:environment-bootstrap"#;
+pub const AUTH_ENVIRONMENT_BOOTSTRAP_TOKEN_TYPE: &str =
+    r#"urn:t3:params:oauth:token-type:environment-bootstrap"#;
 
 /// Upstream `AuthEnvironmentMaintainScope`.
 pub const AUTH_ENVIRONMENT_MAINTAIN_SCOPE: &str = r#"environment:maintain"#;
@@ -70,7 +71,8 @@ pub const AUTH_TERMINAL_OPERATE_SCOPE: &str = r#"terminal:operate"#;
 pub const AUTH_TERMINAL_READ_SCOPE: &str = r#"terminal:read"#;
 
 /// Upstream `AuthTokenExchangeGrantType`.
-pub const AUTH_TOKEN_EXCHANGE_GRANT_TYPE: &str = r#"urn:ietf:params:oauth:grant-type:token-exchange"#;
+pub const AUTH_TOKEN_EXCHANGE_GRANT_TYPE: &str =
+    r#"urn:ietf:params:oauth:grant-type:token-exchange"#;
 
 /// Upstream `MCP_PEER_LINK_SOFTWARE_ID`.
 pub const MCP_PEER_LINK_SOFTWARE_ID: &str = r#"t3code-peer-link"#;
@@ -142,7 +144,11 @@ pub struct AuthConnectDeviceRequest {
 pub struct AuthPairingLink {
     pub id: String,
     pub scopes: Vec<AuthEnvironmentScope>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub permissions: Option<Vec<AuthEnvironmentScope>>,
     pub subject: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -151,7 +157,11 @@ pub struct AuthPairingLink {
     pub created_at: DateTimeUtc,
     #[serde(rename = "expiresAt")]
     pub expires_at: DateTimeUtc,
-    #[serde(rename = "connectDeviceRequest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "connectDeviceRequest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub connect_device_request: Option<AuthConnectDeviceRequest>,
 }
 
@@ -169,7 +179,11 @@ pub struct AuthClientSession {
     pub session_id: AuthSessionId,
     pub subject: String,
     pub scopes: Vec<AuthEnvironmentScope>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub permissions: Option<Vec<AuthEnvironmentScope>>,
     pub method: ServerAuthSessionMethod,
     pub client: AuthClientMetadata,
@@ -201,7 +215,11 @@ pub struct AuthAccessSnapshot {
     pub pairing_links: Vec<AuthPairingLink>,
     #[serde(rename = "clientSessions")]
     pub client_sessions: Vec<AuthClientSession>,
-    #[serde(rename = "connectDevices", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "connectDevices",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub connect_devices: Option<Vec<AuthConnectDevice>>,
 }
 
@@ -309,7 +327,11 @@ pub struct AuthBrowserSessionRequest {
 pub struct AuthBrowserSessionResult {
     pub authenticated: bool,
     pub scopes: Vec<AuthEnvironmentScope>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub permissions: Option<Vec<AuthEnvironmentScope>>,
     #[serde(rename = "sessionMethod")]
     pub session_method: ServerAuthSessionMethod,
@@ -321,21 +343,41 @@ pub struct AuthBrowserSessionResult {
 pub struct AuthClientPresentationMetadata {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
-    #[serde(rename = "deviceType", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deviceType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub device_type: Option<AuthClientMetadataDeviceType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub os: Option<String>,
-    #[serde(rename = "osMajorVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "osMajorVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub os_major_version: Option<i64>,
-    #[serde(rename = "deviceModel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deviceModel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub device_model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<ClientSurface>,
-    #[serde(rename = "webDeployment", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "webDeployment",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub web_deployment: Option<ClientWebDeployment>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub browser: Option<String>,
-    #[serde(rename = "appVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_version: Option<String>,
 }
 
@@ -482,9 +524,17 @@ pub struct AuthMcpApprovalDetails {
     pub environment_host: String,
     #[serde(rename = "csrfToken", default, skip_serializing_if = "Option::is_none")]
     pub csrf_token: Option<String>,
-    #[serde(rename = "oneClickAccess", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "oneClickAccess",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub one_click_access: Option<Vec<AuthMcpClientAccess>>,
-    #[serde(rename = "runtimeModeCeiling", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runtimeModeCeiling",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub runtime_mode_ceiling: Option<AuthMcpApprovalDetailsRuntimeModeCeiling>,
 }
 
@@ -669,7 +719,11 @@ pub struct ServerAuthDescriptor {
     pub session_methods: Vec<ServerAuthSessionMethod>,
     #[serde(rename = "sessionCookieName")]
     pub session_cookie_name: String,
-    #[serde(rename = "serverUpdateScope", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverUpdateScope",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_update_scope: Option<EnvironmentMaintainLiteral>,
 }
 
@@ -679,9 +733,17 @@ pub struct AuthSessionState {
     pub auth: ServerAuthDescriptor,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scopes: Option<Vec<AuthEnvironmentScope>>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub permissions: Option<Vec<AuthEnvironmentScope>>,
-    #[serde(rename = "sessionMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sessionMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub session_method: Option<ServerAuthSessionMethod>,
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
     pub session_id: Option<AuthSessionId>,
@@ -738,7 +800,11 @@ pub struct EnvironmentAuthorizationError {
     pub message: String,
     #[serde(rename = "requiredScope")]
     pub required_scope: AuthEnvironmentScope,
-    #[serde(rename = "requiredPermission", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "requiredPermission",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub required_permission: Option<String>,
 }
 

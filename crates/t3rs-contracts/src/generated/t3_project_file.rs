@@ -35,22 +35,42 @@ pub struct T3ProjectFileScript {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<ProjectScriptIcon>,
     /// When true, the script runs automatically after a worktree is created for a new thread.
-    #[serde(rename = "runOnWorktreeCreate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runOnWorktreeCreate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub run_on_worktree_create: Option<bool>,
     /// When true, the script runs in the thread's worktree each time the thread settles, for example to delete build output. Threads without their own worktree skip it.
-    #[serde(rename = "runOnSettle", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runOnSettle",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub run_on_settle: Option<bool>,
     /// When true, T3 stops this action's terminal and child processes when its thread settles.
-    #[serde(rename = "stopOnSettle", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stopOnSettle",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stop_on_settle: Option<bool>,
     /// Only for runOnWorktreeCreate scripts. When true (the default), the agent starts while the script is still running. Set false to hold the agent until the script exits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#async: Option<bool>,
     /// URL opened in the in-app browser preview when this script runs. Only honored on the desktop build.
-    #[serde(rename = "previewUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "previewUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub preview_url: Option<String>,
     /// When true, automatically open the preview panel at `previewUrl` the moment the script starts.
-    #[serde(rename = "autoOpenPreview", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoOpenPreview",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_open_preview: Option<bool>,
 }
 
@@ -64,19 +84,39 @@ pub struct T3ProjectFile {
     #[serde(rename = "iconPath", default, skip_serializing_if = "Option::is_none")]
     pub icon_path: Option<String>,
     /// Where new threads start for this repository: "worktree" for a fresh git worktree, "local" for the current checkout. A per-project setting in T3 Code overrides this; when neither is set, the global default applies.
-    #[serde(rename = "defaultThreadEnvMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultThreadEnvMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_thread_env_mode: Option<ThreadEnvMode>,
     /// How new worktrees populate git submodules: "recursive" (the default) initializes nested submodules too, "top-level" initializes only those declared by this repository, and "none" leaves every submodule empty for a setup script to handle. A project or environment setting in T3 Code overrides this.
-    #[serde(rename = "worktreeSubmodules", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreeSubmodules",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_submodules: Option<WorktreeSubmodules>,
     /// Repositories inside the project folder that T3 Code should leave out of the project, as paths relative to it, such as vendor/big. They are then neither reviewed on their own nor given worktrees.
-    #[serde(rename = "ignoreRepositories", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoreRepositories",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignore_repositories: Option<Vec<String>>,
     /// Lets the project create and remove a worktree thread's folder itself, for layouts with shared build output or workspace metadata.
-    #[serde(rename = "worktreeLayout", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreeLayout",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_layout: Option<T3ProjectFileWorktreeLayout>,
     /// Repository-relative path to a git sparse-checkout pattern file in non-cone syntax (e.g. ".t3/sparse-checkout"). New worktrees check out only the files it matches. Both files are read from the branch being checked out; a missing pattern file fails the worktree instead of checking out everything.
-    #[serde(rename = "worktreeSparsePatternsPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreeSparsePatternsPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_sparse_patterns_path: Option<String>,
     /// Project scripts shared with everyone who opens this repository in T3 Code.
     #[serde(default, skip_serializing_if = "Option::is_none")]

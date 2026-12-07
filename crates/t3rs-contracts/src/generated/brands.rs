@@ -111,7 +111,8 @@ string_id!(
 
 scalar_id!(
     /// Upstream brand `RpcClientId`.
-    RpcClientId, u64
+    RpcClientId,
+    u64
 );
 
 string_id!(
@@ -184,7 +185,7 @@ string_id!(
     SecretProviderId
 );
 
-string_id!(
+opaque_string_id!(
     /// Upstream brand `UsageLimitSourceId`.
     UsageLimitSourceId
 );

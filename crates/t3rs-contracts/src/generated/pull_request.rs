@@ -51,28 +51,60 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PullRequestActionInput {
-    #[serde(rename = "stackNumber", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stackNumber",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stack_number: Option<u64>,
-    #[serde(rename = "expectedStackHeads", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedStackHeads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_stack_heads: Option<Vec<PullRequestStackHead>>,
-    #[serde(rename = "expectedHeadSha", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedHeadSha",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_head_sha: Option<String>,
     #[serde(rename = "projectId")]
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
     pub action: PullRequestAction,
-    #[serde(rename = "mergeMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergeMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merge_method: Option<PullRequestActionInputMergeMethod>,
-    #[serde(rename = "updateMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "updateMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub update_method: Option<PullRequestActionInputUpdateMethod>,
-    #[serde(rename = "replyWithSummary", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "replyWithSummary",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reply_with_summary: Option<bool>,
 }
 
@@ -126,7 +158,12 @@ pub struct PullRequestComment {
     pub body: String,
     #[serde(rename = "createdAt")]
     pub created_at: String,
-    #[serde(rename = "editedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "editedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub edited_at: Option<Option<String>>,
     #[serde(default)]
     pub url: Option<String>,
@@ -155,11 +192,21 @@ pub struct PullRequestThreadComment {
     pub body: String,
     #[serde(rename = "createdAt")]
     pub created_at: String,
-    #[serde(rename = "editedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "editedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub edited_at: Option<Option<String>>,
     #[serde(default)]
     pub url: Option<String>,
-    #[serde(rename = "reviewUrl", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reviewUrl",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub review_url: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reactions: Option<Vec<PullRequestReaction>>,
@@ -179,11 +226,23 @@ pub struct PullRequestReviewThread {
     #[serde(rename = "isOutdated")]
     pub is_outdated: bool,
     pub comments: Vec<PullRequestThreadComment>,
-    #[serde(rename = "commentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub comment_count: Option<u64>,
-    #[serde(rename = "nextCommentsCursor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nextCommentsCursor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub next_comments_cursor: Option<String>,
-    #[serde(rename = "canResolve", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "canResolve",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub can_resolve: Option<bool>,
 }
 
@@ -198,11 +257,23 @@ pub struct PullRequestOverviewThread {
     #[serde(rename = "isOutdated")]
     pub is_outdated: bool,
     pub comments: Vec<PullRequestThreadComment>,
-    #[serde(rename = "commentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub comment_count: Option<u64>,
-    #[serde(rename = "nextCommentsCursor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nextCommentsCursor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub next_comments_cursor: Option<String>,
-    #[serde(rename = "canResolve", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "canResolve",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub can_resolve: Option<bool>,
 }
 
@@ -217,7 +288,11 @@ pub struct PullRequestCommit {
     pub additions: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deletions: Option<u64>,
-    #[serde(rename = "changedFiles", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "changedFiles",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub changed_files: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authors: Option<Vec<PullRequestActor>>,
@@ -225,7 +300,11 @@ pub struct PullRequestCommit {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PullRequestActivity {
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub author: Option<Option<PullRequestActor>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reviewers: Option<Vec<PullRequestActor>>,
@@ -234,11 +313,19 @@ pub struct PullRequestActivity {
     pub comment_count: u64,
     #[serde(rename = "commentsTruncated")]
     pub comments_truncated: bool,
-    #[serde(rename = "reviewThreadsTruncated", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reviewThreadsTruncated",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub review_threads_truncated: Option<bool>,
     #[serde(rename = "reviewThreads")]
     pub review_threads: Vec<PullRequestReviewThread>,
-    #[serde(rename = "overviewThreads", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "overviewThreads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub overview_threads: Option<Vec<PullRequestOverviewThread>>,
     pub commits: Vec<PullRequestCommit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -279,7 +366,11 @@ string_enum!(
 pub struct PullRequestReviewCapabilities {
     #[serde(rename = "inlineComment")]
     pub inline_comment: bool,
-    #[serde(rename = "rangeComment", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "rangeComment",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub range_comment: Option<bool>,
     pub reply: bool,
     pub resolve: bool,
@@ -292,7 +383,11 @@ pub struct PullRequestReviewerCapabilities {
     pub request: bool,
     #[serde(rename = "listCandidates")]
     pub list_candidates: bool,
-    #[serde(rename = "searchCandidates", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "searchCandidates",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub search_candidates: Option<bool>,
 }
 
@@ -301,7 +396,11 @@ pub struct PullRequestEditCapabilities {
     #[serde(rename = "changeRequest")]
     pub change_request: bool,
     pub comment: bool,
-    #[serde(rename = "maintainerEdits", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maintainerEdits",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maintainer_edits: Option<bool>,
 }
 
@@ -320,14 +419,27 @@ pub struct PullRequestCapabilities {
     pub actions: Vec<PullRequestAction>,
     #[serde(rename = "mergeMethods", deserialize_with = "lenient_vec")]
     pub merge_methods: Vec<PullRequestMergeMethod>,
-    #[serde(rename = "deleteBranch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "deleteBranch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub delete_branch: Option<bool>,
-    #[serde(rename = "updateMethods", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        rename = "updateMethods",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub update_methods: Option<Vec<PullRequestUpdateMethod>>,
     pub search: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reactions: Option<bool>,
-    #[serde(rename = "viewedFiles", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "viewedFiles",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub viewed_files: Option<PullRequestCapabilitiesViewedFiles>,
     pub review: PullRequestReviewCapabilities,
     pub reviewers: PullRequestReviewerCapabilities,
@@ -335,19 +447,40 @@ pub struct PullRequestCapabilities {
     pub edit: Option<PullRequestEditCapabilities>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stacks: Option<bool>,
-    #[serde(rename = "stackActions", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stackActions",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stack_actions: Option<bool>,
-    #[serde(rename = "stackAutoMerge", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stackAutoMerge",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stack_auto_merge: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub labels: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mentions: Option<bool>,
-    #[serde(rename = "referenceSigils", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        rename = "referenceSigils",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub reference_sigils: Option<Vec<PullRequestReferenceSigil>>,
-    #[serde(rename = "checksAlwaysReport", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "checksAlwaysReport",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub checks_always_report: Option<bool>,
-    #[serde(rename = "withheldFileDiff", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "withheldFileDiff",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub withheld_file_diff: Option<bool>,
 }
 
@@ -403,11 +536,19 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PullRequestChecks {
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
     pub state: PullRequestState,
     pub checks: Vec<PullRequestCheck>,
-    #[serde(rename = "workflowApprovalsRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowApprovalsRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_approvals_required: Option<u64>,
 }
 
@@ -425,9 +566,17 @@ pub struct PullRequestCommentInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -447,9 +596,17 @@ pub struct PullRequestCommentUpdateInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -461,7 +618,11 @@ pub struct PullRequestCommentUpdateInput {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PullRequestViewerPermissions {
-    #[serde(rename = "stackRebase", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stackRebase",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stack_rebase: Option<bool>,
     #[serde(deserialize_with = "lenient_vec")]
     pub actions: Vec<PullRequestAction>,
@@ -471,13 +632,26 @@ pub struct PullRequestViewerPermissions {
     pub verdicts: Vec<PullRequestReviewVerdict>,
     #[serde(rename = "requestReviewers")]
     pub request_reviewers: bool,
-    #[serde(rename = "updateMethods", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        rename = "updateMethods",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub update_methods: Option<Vec<PullRequestUpdateMethod>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub labels: Option<bool>,
-    #[serde(rename = "editChangeRequest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "editChangeRequest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub edit_change_request: Option<bool>,
-    #[serde(rename = "maintainerEdits", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maintainerEdits",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maintainer_edits: Option<bool>,
 }
 
@@ -494,7 +668,11 @@ pub struct PullRequestLabel {
     pub name: String,
     #[serde(default)]
     pub color: Option<String>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub description: Option<Option<String>>,
 }
 
@@ -503,7 +681,11 @@ pub struct PullRequestMergeCapabilities {
     pub merge: bool,
     pub squash: bool,
     pub rebase: bool,
-    #[serde(rename = "fast-forward", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fast-forward",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fast_forward: Option<bool>,
 }
 
@@ -554,7 +736,11 @@ pub struct PullRequestDetail {
     #[serde(rename = "isDraft")]
     pub is_draft: bool,
     pub mergeability: PullRequestMergeability,
-    #[serde(rename = "rebaseRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "rebaseRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub rebase_required: Option<bool>,
     pub additions: u64,
     pub deletions: u64,
@@ -562,7 +748,12 @@ pub struct PullRequestDetail {
     pub changed_files: u64,
     #[serde(rename = "headBranch")]
     pub head_branch: String,
-    #[serde(rename = "headRepositoryNameWithOwner", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "headRepositoryNameWithOwner",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub head_repository_name_with_owner: Option<Option<String>>,
     #[serde(rename = "headSha", default, skip_serializing_if = "Option::is_none")]
     pub head_sha: Option<String>,
@@ -572,11 +763,19 @@ pub struct PullRequestDetail {
     pub created_at: String,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
     #[serde(rename = "mergedAt", default)]
     pub merged_at: Option<String>,
-    #[serde(rename = "mergeCommitSha", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergeCommitSha",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merge_commit_sha: Option<String>,
     #[serde(rename = "mergedBy", default, skip_serializing_if = "Option::is_none")]
     pub merged_by: Option<PullRequestActor>,
@@ -589,19 +788,43 @@ pub struct PullRequestDetail {
     pub merge_capabilities: PullRequestMergeCapabilities,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub viewer: Option<String>,
-    #[serde(rename = "baseComparison", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "baseComparison",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub base_comparison: Option<PullRequestDetailBaseComparison>,
     #[serde(rename = "behindBy", default, skip_serializing_if = "Option::is_none")]
     pub behind_by: Option<u64>,
-    #[serde(rename = "autoMergeEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_enabled: Option<bool>,
-    #[serde(rename = "autoMergeMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_method: Option<PullRequestActionInputMergeMethod>,
-    #[serde(rename = "workflowApprovalsRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowApprovalsRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_approvals_required: Option<u64>,
-    #[serde(rename = "mergeQueueRemoval", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergeQueueRemoval",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merge_queue_removal: Option<PullRequestMergeQueueRemoval>,
-    #[serde(rename = "maintainerCanModify", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maintainerCanModify",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maintainer_can_modify: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<PullRequestDetailVisibility>,
@@ -630,7 +853,11 @@ pub struct PullRequestDetailView {
     #[serde(rename = "isDraft")]
     pub is_draft: bool,
     pub mergeability: PullRequestMergeability,
-    #[serde(rename = "rebaseRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "rebaseRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub rebase_required: Option<bool>,
     pub additions: u64,
     pub deletions: u64,
@@ -638,7 +865,12 @@ pub struct PullRequestDetailView {
     pub changed_files: u64,
     #[serde(rename = "headBranch")]
     pub head_branch: String,
-    #[serde(rename = "headRepositoryNameWithOwner", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "headRepositoryNameWithOwner",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub head_repository_name_with_owner: Option<Option<String>>,
     #[serde(rename = "headSha", default, skip_serializing_if = "Option::is_none")]
     pub head_sha: Option<String>,
@@ -648,11 +880,19 @@ pub struct PullRequestDetailView {
     pub created_at: String,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
     #[serde(rename = "mergedAt", default)]
     pub merged_at: Option<String>,
-    #[serde(rename = "mergeCommitSha", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergeCommitSha",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merge_commit_sha: Option<String>,
     #[serde(rename = "mergedBy", default, skip_serializing_if = "Option::is_none")]
     pub merged_by: Option<PullRequestActor>,
@@ -665,19 +905,43 @@ pub struct PullRequestDetailView {
     pub merge_capabilities: PullRequestMergeCapabilities,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub viewer: Option<String>,
-    #[serde(rename = "baseComparison", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "baseComparison",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub base_comparison: Option<PullRequestDetailBaseComparison>,
     #[serde(rename = "behindBy", default, skip_serializing_if = "Option::is_none")]
     pub behind_by: Option<u64>,
-    #[serde(rename = "autoMergeEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_enabled: Option<bool>,
-    #[serde(rename = "autoMergeMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_method: Option<PullRequestActionInputMergeMethod>,
-    #[serde(rename = "workflowApprovalsRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "workflowApprovalsRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub workflow_approvals_required: Option<u64>,
-    #[serde(rename = "mergeQueueRemoval", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergeQueueRemoval",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merge_queue_removal: Option<PullRequestMergeQueueRemoval>,
-    #[serde(rename = "maintainerCanModify", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maintainerCanModify",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maintainer_can_modify: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<PullRequestDetailVisibility>,
@@ -686,11 +950,19 @@ pub struct PullRequestDetailView {
     pub comment_count: u64,
     #[serde(rename = "commentsTruncated")]
     pub comments_truncated: bool,
-    #[serde(rename = "reviewThreadsTruncated", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reviewThreadsTruncated",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub review_threads_truncated: Option<bool>,
     #[serde(rename = "reviewThreads")]
     pub review_threads: Vec<PullRequestReviewThread>,
-    #[serde(rename = "overviewThreads", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "overviewThreads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub overview_threads: Option<Vec<PullRequestOverviewThread>>,
     pub commits: Vec<PullRequestCommit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -713,9 +985,17 @@ pub struct PullRequestDiffFileContentsInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -743,9 +1023,17 @@ pub struct PullRequestDiffInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -770,9 +1058,17 @@ pub struct PullRequestDiffResult {
     pub truncated: bool,
     #[serde(rename = "nextCursor", default)]
     pub next_cursor: Option<String>,
-    #[serde(rename = "omittedFileStats", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omittedFileStats",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omitted_file_stats: Option<Vec<PullRequestOmittedFileStat>>,
-    #[serde(rename = "withheldFilesReadable", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "withheldFilesReadable",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub withheld_files_readable: Option<bool>,
 }
 
@@ -861,7 +1157,11 @@ pub struct PullRequestFilterOptionsInput {
     pub kind: PullRequestFilterOptionKind,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "projectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_ids: Option<Vec<ProjectId>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
@@ -877,9 +1177,17 @@ pub struct PullRequestRef {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -889,7 +1197,11 @@ pub struct PullRequestRef {
 pub struct PullRequestInvalidateInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference: Option<PullRequestRef>,
-    #[serde(rename = "filesViewedOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "filesViewedOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub files_viewed_only: Option<bool>,
 }
 
@@ -924,9 +1236,17 @@ pub struct PullRequestLabelChangeInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -999,7 +1319,11 @@ pub struct PullRequestListEntry {
     #[serde(rename = "isDraft")]
     pub is_draft: bool,
     pub mergeability: PullRequestMergeability,
-    #[serde(rename = "rebaseRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "rebaseRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub rebase_required: Option<bool>,
     pub additions: u64,
     pub deletions: u64,
@@ -1007,14 +1331,26 @@ pub struct PullRequestListEntry {
     pub created_at: String,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
     #[serde(rename = "viewerReviewRequested")]
     pub viewer_review_requested: bool,
     pub labels: Vec<PullRequestLabel>,
-    #[serde(rename = "reviewDecision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reviewDecision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub review_decision: Option<PullRequestListEntryReviewDecision>,
-    #[serde(rename = "checksState", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "checksState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub checks_state: Option<PullRequestListEntryChecksState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<PullRequestDetailVisibility>,
@@ -1053,7 +1389,11 @@ pub struct PullRequestListFilters {
     pub checks: Option<PullRequestListFiltersChecks>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub labels: Option<Vec<Vec<String>>>,
-    #[serde(rename = "excludedLabels", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "excludedLabels",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub excluded_labels: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
@@ -1085,7 +1425,11 @@ pub struct PullRequestListInput {
     pub filters: Option<PullRequestListFilters>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "projectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_ids: Option<Vec<ProjectId>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
@@ -1114,11 +1458,19 @@ pub struct PullRequestProviderSummary {
     pub kind: SourceControlProviderKind,
     #[serde(rename = "searchesOnHost")]
     pub searches_on_host: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub actions: Option<Vec<PullRequestAction>>,
     #[serde(rename = "projectCount")]
     pub project_count: u64,
-    #[serde(rename = "projectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_ids: Option<Vec<ProjectId>>,
     pub configured: bool,
     #[serde(default)]
@@ -1154,7 +1506,11 @@ pub struct PullRequestOperationError {
     pub detail: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<NotFoundLiteral2>,
-    #[serde(rename = "listResult", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "listResult",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub list_result: Option<PullRequestListResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<Json>,
@@ -1177,7 +1533,11 @@ pub struct PullRequestPreview {
     pub created_at: String,
     #[serde(rename = "updatedAt", default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
 }
 
@@ -1187,9 +1547,17 @@ pub struct PullRequestReactionInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1218,7 +1586,11 @@ pub struct PullRequestRefreshRepository {
 pub struct PullRequestRefreshScope {
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "projectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_ids: Option<Vec<ProjectId>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repositories: Option<Vec<PullRequestRefreshRepository>>,
@@ -1319,7 +1691,11 @@ pub struct PullRequestReviewCommentDraft {
     #[serde(rename = "oldPath", default, skip_serializing_if = "Option::is_none")]
     pub old_path: Option<String>,
     pub position: PullRequestReviewPosition,
-    #[serde(rename = "startPosition", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "startPosition",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub start_position: Option<PullRequestReviewCommentDraftStartPosition>,
     pub body: String,
 }
@@ -1366,9 +1742,17 @@ pub struct PullRequestReviewerCandidatesInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1388,9 +1772,17 @@ pub struct PullRequestReviewerRequestInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1439,9 +1831,17 @@ pub struct PullRequestSetFilesViewedInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1477,13 +1877,25 @@ pub struct PullRequestSubmitReviewInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
-    #[serde(rename = "expectedHeadSha", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedHeadSha",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_head_sha: Option<String>,
     pub verdict: PullRequestReviewVerdict,
     pub body: String,
@@ -1536,37 +1948,85 @@ pub struct PullRequestSummary {
     pub head_branch: String,
     #[serde(rename = "baseBranch")]
     pub base_branch: String,
-    #[serde(rename = "closedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "closedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub closed_at: Option<Option<String>>,
-    #[serde(rename = "mergedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merged_at: Option<Option<String>>,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
-    #[serde(rename = "observedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "observedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub observed_at: Option<f64>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub author: Option<Option<PullRequestActor>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub additions: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deletions: Option<u64>,
-    #[serde(rename = "changedFiles", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "changedFiles",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub changed_files: Option<u64>,
-    #[serde(rename = "reviewDecision", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reviewDecision",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub review_decision: Option<Option<PullRequestSummaryReviewDecision>>,
-    #[serde(rename = "checksState", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "checksState",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub checks_state: Option<Option<PullRequestSummaryChecksState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mergeability: Option<PullRequestSummaryMergeability>,
-    #[serde(rename = "rebaseRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "rebaseRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub rebase_required: Option<bool>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stack: Option<Option<PullRequestStackMembership>>,
     #[serde(rename = "headSha", default, skip_serializing_if = "Option::is_none")]
     pub head_sha: Option<String>,
-    #[serde(rename = "autoMergeEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_enabled: Option<bool>,
-    #[serde(rename = "autoMergeMethod", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoMergeMethod",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_merge_method: Option<PullRequestActionInputMergeMethod>,
 }
 
@@ -1576,9 +2036,17 @@ pub struct PullRequestThreadCommentsInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1592,7 +2060,11 @@ pub struct PullRequestThreadCommentsResult {
     pub comments: Vec<PullRequestThreadComment>,
     #[serde(rename = "nextCursor", default)]
     pub next_cursor: Option<String>,
-    #[serde(rename = "hiddenCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hiddenCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hidden_count: Option<u64>,
 }
 
@@ -1602,9 +2074,17 @@ pub struct PullRequestThreadReplyInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1619,9 +2099,17 @@ pub struct PullRequestThreadResolutionInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1646,7 +2134,11 @@ pub struct PullRequestUnavailableError {
     pub reason: PullRequestUnavailableReason,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<SourceControlProviderKind>,
-    #[serde(rename = "listResult", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "listResult",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub list_result: Option<PullRequestListResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub requirement: Option<String>,
@@ -1664,9 +2156,17 @@ pub struct PullRequestUpdateInput {
     pub project_id: ProjectId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
-    #[serde(rename = "expectedAccountId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedAccountId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_account_id: Option<String>,
-    #[serde(rename = "allowStale", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowStale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_stale: Option<bool>,
     pub repository: String,
     pub number: u64,
@@ -1674,7 +2174,11 @@ pub struct PullRequestUpdateInput {
     pub title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
-    #[serde(rename = "maintainerCanModify", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maintainerCanModify",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maintainer_can_modify: Option<bool>,
 }
 

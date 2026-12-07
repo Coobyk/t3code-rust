@@ -9,7 +9,8 @@ pub const CLIENT_CAPABILITIES_QUERY_PARAM: &str = r#"clientCapabilities"#;
 
 /// Upstream `ENVIRONMENT_MACHINE_KINDS`.
 /// JSON encoding of the upstream constant.
-pub const ENVIRONMENT_MACHINE_KINDS_JSON: &str = r#"["server","cloud","linux","desktop","laptop","mac-mini","mac-studio"]"#;
+pub const ENVIRONMENT_MACHINE_KINDS_JSON: &str =
+    r#"["server","cloud","linux","desktop","laptop","mac-mini","mac-studio"]"#;
 
 /// Upstream `ENVIRONMENT_NAME_MAX_LENGTH`.
 pub const ENVIRONMENT_NAME_MAX_LENGTH: i64 = 64;
@@ -95,193 +96,550 @@ tagged_union!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ExecutionEnvironmentCapabilities {
-    #[serde(rename = "repositoryIdentity", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "repositoryIdentity",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub repository_identity: Option<bool>,
-    #[serde(rename = "connectionProbe", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "connectionProbe",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub connection_probe: Option<bool>,
-    #[serde(rename = "accessTokenRenewal", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accessTokenRenewal",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub access_token_renewal: Option<bool>,
-    #[serde(rename = "attachmentUploads", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "attachmentUploads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub attachment_uploads: Option<bool>,
-    #[serde(rename = "questionAttachments", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "questionAttachments",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub question_attachments: Option<bool>,
-    #[serde(rename = "fileAttachments", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fileAttachments",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub file_attachments: Option<ExecutionEnvironmentCapabilitiesFileAttachments>,
-    #[serde(rename = "pullRequests", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequests",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_requests: Option<bool>,
-    #[serde(rename = "pullRequestChecks", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequestChecks",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request_checks: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub issues: Option<bool>,
     #[serde(rename = "sideChats", default, skip_serializing_if = "Option::is_none")]
     pub side_chats: Option<bool>,
-    #[serde(rename = "vcsBranchStatus", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "vcsBranchStatus",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub vcs_branch_status: Option<bool>,
-    #[serde(rename = "inlineMessageContext", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "inlineMessageContext",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub inline_message_context: Option<bool>,
-    #[serde(rename = "requiredWorktreeBootstrap", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "requiredWorktreeBootstrap",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub required_worktree_bootstrap: Option<bool>,
-    #[serde(rename = "threadSettlement", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadSettlement",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_settlement: Option<bool>,
-    #[serde(rename = "threadAutoSettlement", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadAutoSettlement",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_auto_settlement: Option<bool>,
-    #[serde(rename = "storageCleanup", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "storageCleanup",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub storage_cleanup: Option<bool>,
-    #[serde(rename = "storageCleanupRun", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "storageCleanupRun",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub storage_cleanup_run: Option<bool>,
-    #[serde(rename = "databaseStorage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "databaseStorage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub database_storage: Option<bool>,
-    #[serde(rename = "otlpEndpointCheck", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otlpEndpointCheck",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub otlp_endpoint_check: Option<bool>,
-    #[serde(rename = "secretSourceCheck", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "secretSourceCheck",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub secret_source_check: Option<bool>,
-    #[serde(rename = "projectWorktreeCleanup", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectWorktreeCleanup",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_worktree_cleanup: Option<bool>,
-    #[serde(rename = "settledWorktreeCleanup", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "settledWorktreeCleanup",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub settled_worktree_cleanup: Option<bool>,
-    #[serde(rename = "worktreesDirectory", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreesDirectory",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktrees_directory: Option<bool>,
-    #[serde(rename = "fastWorktreeCheckout", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fastWorktreeCheckout",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fast_worktree_checkout: Option<bool>,
-    #[serde(rename = "threadAutoSettlementScope", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadAutoSettlementScope",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_auto_settlement_scope: Option<bool>,
-    #[serde(rename = "threadRestartContinuation", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadRestartContinuation",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_restart_continuation: Option<bool>,
-    #[serde(rename = "projectSettingsOverrides", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectSettingsOverrides",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_settings_overrides: Option<bool>,
-    #[serde(rename = "projectProviderInstanceOverrides", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectProviderInstanceOverrides",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_provider_instance_overrides: Option<bool>,
-    #[serde(rename = "threadSnooze", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadSnooze",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_snooze: Option<bool>,
-    #[serde(rename = "threadForceStop", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadForceStop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_force_stop: Option<bool>,
-    #[serde(rename = "hostPressure", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hostPressure",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub host_pressure: Option<bool>,
-    #[serde(rename = "environmentThemes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentThemes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_themes: Option<bool>,
-    #[serde(rename = "usageLimitSources", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageLimitSources",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_limit_sources: Option<bool>,
-    #[serde(rename = "providerWorkspaceSnapshotsOnDemand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerWorkspaceSnapshotsOnDemand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_workspace_snapshots_on_demand: Option<bool>,
-    #[serde(rename = "modelCatalogRefresh", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelCatalogRefresh",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_catalog_refresh: Option<bool>,
-    #[serde(rename = "usagePriceOverrides", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usagePriceOverrides",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_price_overrides: Option<bool>,
-    #[serde(rename = "usageModelAliases", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "usageModelAliases",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub usage_model_aliases: Option<bool>,
-    #[serde(rename = "threadPinning", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadPinning",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_pinning: Option<bool>,
-    #[serde(rename = "threadPinReorder", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadPinReorder",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_pin_reorder: Option<bool>,
-    #[serde(rename = "threadActiveReorder", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadActiveReorder",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_active_reorder: Option<bool>,
-    #[serde(rename = "threadAutoSettleOptOut", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadAutoSettleOptOut",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_auto_settle_opt_out: Option<bool>,
-    #[serde(rename = "threadProjectFromScratch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadProjectFromScratch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_project_from_scratch: Option<bool>,
-    #[serde(rename = "threadTitleRegeneration", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadTitleRegeneration",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_title_regeneration: Option<bool>,
-    #[serde(rename = "threadVisitedTracking", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadVisitedTracking",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_visited_tracking: Option<bool>,
-    #[serde(rename = "threadPullRequestLinking", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadPullRequestLinking",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_pull_request_linking: Option<bool>,
-    #[serde(rename = "serverResolvedCommandContext", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverResolvedCommandContext",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_resolved_command_context: Option<bool>,
-    #[serde(rename = "threadStop", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadStop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_stop: Option<bool>,
-    #[serde(rename = "localServerStop", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "localServerStop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub local_server_stop: Option<bool>,
-    #[serde(rename = "previewTunnelSetting", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "previewTunnelSetting",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub preview_tunnel_setting: Option<bool>,
-    #[serde(rename = "threadPullRequests", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadPullRequests",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_pull_requests: Option<bool>,
-    #[serde(rename = "threadPullRequestWatch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadPullRequestWatch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_pull_request_watch: Option<bool>,
-    #[serde(rename = "pullRequestStackActions", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequestStackActions",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request_stack_actions: Option<bool>,
-    #[serde(rename = "serverSelfUpdate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverSelfUpdate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_self_update: Option<ServerSelfUpdateCapability>,
-    #[serde(rename = "npmReleaseLookup", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "npmReleaseLookup",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub npm_release_lookup: Option<bool>,
-    #[serde(rename = "serverInstallation", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option")]
+    #[serde(
+        rename = "serverInstallation",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option"
+    )]
     pub server_installation: Option<ExecutionEnvironmentCapabilitiesServerInstallation>,
-    #[serde(rename = "serverSelfUpdateProgress", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverSelfUpdateProgress",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_self_update_progress: Option<bool>,
-    #[serde(rename = "serverUpdateStaging", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverUpdateStaging",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_update_staging: Option<bool>,
-    #[serde(rename = "serverUpdateThreadContinuation", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverUpdateThreadContinuation",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_update_thread_continuation: Option<bool>,
-    #[serde(rename = "agentActivityPublishing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentActivityPublishing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_activity_publishing: Option<bool>,
-    #[serde(rename = "projectCloneTracking", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectCloneTracking",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_clone_tracking: Option<bool>,
-    #[serde(rename = "projectOrganization", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectOrganization",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_organization: Option<bool>,
-    #[serde(rename = "threadWorkspaceMoves", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadWorkspaceMoves",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_workspace_moves: Option<bool>,
-    #[serde(rename = "ignoredFileListing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoredFileListing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignored_file_listing: Option<bool>,
-    #[serde(rename = "ignoredFileSearch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoredFileSearch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignored_file_search: Option<bool>,
-    #[serde(rename = "environmentIcon", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentIcon",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_icon: Option<bool>,
-    #[serde(rename = "environmentName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_name: Option<bool>,
-    #[serde(rename = "desktopAppUpdate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopAppUpdate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_app_update: Option<bool>,
-    #[serde(rename = "desktopAppChannelSwitch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopAppChannelSwitch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_app_channel_switch: Option<bool>,
-    #[serde(rename = "commandOutputStreaming", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commandOutputStreaming",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub command_output_streaming: Option<bool>,
-    #[serde(rename = "serverBrowser", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serverBrowser",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub server_browser: Option<bool>,
     #[serde(rename = "peerLinks", default, skip_serializing_if = "Option::is_none")]
     pub peer_links: Option<bool>,
-    #[serde(rename = "mcpModeLimitHeader", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpModeLimitHeader",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_mode_limit_header: Option<bool>,
     #[serde(rename = "linkFence", default, skip_serializing_if = "Option::is_none")]
     pub link_fence: Option<bool>,
-    #[serde(rename = "linkThreadStream", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkThreadStream",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub link_thread_stream: Option<bool>,
-    #[serde(rename = "linkClientPairing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkClientPairing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub link_client_pairing: Option<bool>,
-    #[serde(rename = "linkPairingForLink", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkPairingForLink",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub link_pairing_for_link: Option<bool>,
-    #[serde(rename = "threadImport", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "threadImport",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub thread_import: Option<bool>,
-    #[serde(rename = "mcpApprovalCodes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpApprovalCodes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_approval_codes: Option<bool>,
-    #[serde(rename = "peerLinkPairingCodes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "peerLinkPairingCodes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub peer_link_pairing_codes: Option<bool>,
-    #[serde(rename = "mcpHostedApproval", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpHostedApproval",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_hosted_approval: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub triage: Option<bool>,
-    #[serde(rename = "oneTimeSchedules", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "oneTimeSchedules",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub one_time_schedules: Option<bool>,
-    #[serde(rename = "freshContext", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "freshContext",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fresh_context: Option<bool>,
-    #[serde(rename = "scheduledTaskThreadModes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "scheduledTaskThreadModes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub scheduled_task_thread_modes: Option<bool>,
-    #[serde(rename = "voiceTranscription", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "voiceTranscription",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub voice_transcription: Option<bool>,
-    #[serde(rename = "cloudVoiceTranscription", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cloudVoiceTranscription",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cloud_voice_transcription: Option<bool>,
-    #[serde(rename = "shellThreadFamilies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shellThreadFamilies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shell_thread_families: Option<bool>,
-    #[serde(rename = "shellOlderSettled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shellOlderSettled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shell_older_settled: Option<bool>,
-    #[serde(rename = "htmlPreviewTheme", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "htmlPreviewTheme",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub html_preview_theme: Option<bool>,
-    #[serde(rename = "linkedThreadRefreshes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkedThreadRefreshes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linked_thread_refreshes: Option<bool>,
-    #[serde(rename = "agentFeedback", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentFeedback",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_feedback: Option<bool>,
-    #[serde(rename = "issueLinkedThreads", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "issueLinkedThreads",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub issue_linked_threads: Option<bool>,
-    #[serde(rename = "issueTrackerAccounts", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "issueTrackerAccounts",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub issue_tracker_accounts: Option<bool>,
-    #[serde(rename = "wsAckWindow", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "wsAckWindow",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ws_ack_window: Option<u64>,
 }
 
@@ -318,7 +676,11 @@ string_enum!(
 pub struct ExecutionEnvironmentPlatform {
     pub os: ExecutionEnvironmentPlatformOs,
     pub arch: ExecutionEnvironmentPlatformArch,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option"
+    )]
     pub machine: Option<ExecutionEnvironmentPlatformMachine>,
 }
 
@@ -330,9 +692,17 @@ pub struct ExecutionEnvironmentDescriptor {
     pub platform: ExecutionEnvironmentPlatform,
     #[serde(rename = "serverVersion")]
     pub server_version: String,
-    #[serde(rename = "orchestrationProtocolVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "orchestrationProtocolVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub orchestration_protocol_version: Option<i64>,
-    #[serde(rename = "databaseMigration", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "databaseMigration",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub database_migration: Option<i64>,
     #[serde(rename = "alwaysOn", default, skip_serializing_if = "Option::is_none")]
     pub always_on: Option<bool>,
@@ -354,7 +724,11 @@ pub struct RepositoryOrigin {
     pub canonical_key: String,
     #[serde(rename = "remoteUrl", default, skip_serializing_if = "Option::is_none")]
     pub remote_url: Option<String>,
-    #[serde(rename = "displayName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "displayName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub display_name: Option<String>,
 }
 
@@ -367,7 +741,11 @@ pub struct RepositoryIdentity {
     pub web_url: Option<String>,
     #[serde(rename = "rootPath", default, skip_serializing_if = "Option::is_none")]
     pub root_path: Option<String>,
-    #[serde(rename = "displayName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "displayName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub display_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<SourceControlProviderKind>,

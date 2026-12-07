@@ -41,7 +41,8 @@ pub const PREVIEW_VIEWPORT_PRESET_IDS_JSON: &str = r#"["iphone-se","iphone-xr","
 
 /// Upstream `PREVIEW_ZOOM_LEVELS`.
 /// JSON encoding of the upstream constant.
-pub const PREVIEW_ZOOM_LEVELS_JSON: &str = r#"[0.25,0.33,0.5,0.67,0.75,0.8,0.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5]"#;
+pub const PREVIEW_ZOOM_LEVELS_JSON: &str =
+    r#"[0.25,0.33,0.5,0.67,0.75,0.8,0.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5]"#;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DiscoveredLocalServerTerminal {
@@ -68,7 +69,11 @@ pub struct DiscoveredLocalServer {
     pub pid: Option<u64>,
     #[serde(default)]
     pub terminal: Option<DiscoveredLocalServerTerminal>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent: Option<Option<DiscoveredLocalServerAgent>>,
 }
 
@@ -77,7 +82,11 @@ pub struct DiscoveredLocalServerList {
     pub servers: Vec<DiscoveredLocalServer>,
     #[serde(rename = "scannedAt")]
     pub scanned_at: String,
-    #[serde(rename = "configuredUrlProbing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "configuredUrlProbing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub configured_url_probing: Option<bool>,
 }
 
@@ -107,11 +116,23 @@ pub struct PreviewAdjustInput {
     pub thread_id: ThreadId,
     #[serde(rename = "tabId")]
     pub tab_id: String,
-    #[serde(rename = "colorScheme", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "colorScheme",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub color_scheme: Option<ClientSettingsSchemaBrowserDefaultAppearance>,
-    #[serde(rename = "zoomFactor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "zoomFactor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub zoom_factor: Option<f64>,
-    #[serde(rename = "hardReload", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hardReload",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hard_reload: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clear: Option<PreviewAdjustInputClear>,
@@ -272,9 +293,17 @@ pub struct PreviewSessionSnapshot {
     pub can_go_forward: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub viewport: Option<PreviewSessionSnapshotViewport>,
-    #[serde(rename = "colorScheme", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "colorScheme",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub color_scheme: Option<ClientSettingsSchemaBrowserDefaultAppearance>,
-    #[serde(rename = "zoomFactor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "zoomFactor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub zoom_factor: Option<f64>,
     #[serde(rename = "profileId", default, skip_serializing_if = "Option::is_none")]
     pub profile_id: Option<String>,
@@ -282,13 +311,25 @@ pub struct PreviewSessionSnapshot {
     pub runtime: Option<PreviewSessionSnapshotRuntime>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub headless: Option<bool>,
-    #[serde(rename = "automationOwner", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "automationOwner",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub automation_owner: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reveal: Option<bool>,
-    #[serde(rename = "revealRequest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "revealRequest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reveal_request: Option<PreviewSessionSnapshotRevealRequest>,
-    #[serde(rename = "openerTabId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "openerTabId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub opener_tab_id: Option<String>,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
@@ -333,7 +374,11 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct PreviewEventResizedRequest {
-    #[serde(rename = "hardReload", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hardReload",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hard_reload: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clear: Option<PreviewEventResizedRequestClear>,
@@ -426,9 +471,17 @@ pub struct PreviewOpenInput {
     pub profile_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<PreviewSessionSnapshotRuntime>,
-    #[serde(rename = "colorScheme", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "colorScheme",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub color_scheme: Option<ClientSettingsSchemaBrowserDefaultAppearance>,
-    #[serde(rename = "zoomFactor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "zoomFactor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub zoom_factor: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reveal: Option<bool>,
@@ -445,7 +498,11 @@ pub struct PreviewReportProfilesInput {
     pub profiles: Vec<BrowserProfile>,
     #[serde(rename = "defaultProfileId")]
     pub default_profile_id: String,
-    #[serde(rename = "recordingFrameRate", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "recordingFrameRate",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub recording_frame_rate: Option<i64>,
 }
 

@@ -64,11 +64,23 @@ pub struct WorktreeMcpHandoffInput {
     pub branch: String,
     #[serde(rename = "baseRef", default, skip_serializing_if = "Option::is_none")]
     pub base_ref: Option<String>,
-    #[serde(rename = "startFromOrigin", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "startFromOrigin",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub start_from_origin: Option<bool>,
-    #[serde(rename = "runSetupScript", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runSetupScript",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub run_setup_script: Option<bool>,
-    #[serde(rename = "continuationPrompt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "continuationPrompt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub continuation_prompt: Option<String>,
 }
 

@@ -71,27 +71,51 @@ pub struct UsageBucket {
     pub hour_start: Option<String>,
     pub provider: UsageProviderKind,
     pub model: String,
-    #[serde(rename = "sourcePath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourcePath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_path: Option<String>,
     pub totals: UsageTokenTotals,
     #[serde(rename = "costUsd")]
     pub cost_usd: f64,
     #[serde(rename = "cacheSavingsUsd")]
     pub cache_savings_usd: f64,
-    #[serde(rename = "categoryCostUsd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "categoryCostUsd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub category_cost_usd: Option<UsageCategoryCost>,
-    #[serde(rename = "fastCostUsd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fastCostUsd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fast_cost_usd: Option<f64>,
-    #[serde(rename = "ultrafastCostUsd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ultrafastCostUsd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ultrafast_cost_usd: Option<f64>,
-    #[serde(rename = "speedPremiumUsd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speedPremiumUsd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speed_premium_usd: Option<f64>,
     #[serde(rename = "costSource")]
     pub cost_source: UsageCostSource,
     pub records: u64,
     #[serde(rename = "unpricedRecords")]
     pub unpriced_records: u64,
-    #[serde(rename = "unpricedTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "unpricedTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub unpriced_tokens: Option<u64>,
     pub sessions: u64,
 }
@@ -147,7 +171,11 @@ pub struct UsageSourceFingerprint {
     pub resolved_home_path: String,
     #[serde(rename = "volumeId")]
     pub volume_id: String,
-    #[serde(rename = "physicalSourceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "physicalSourceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub physical_source_id: Option<String>,
 }
 
@@ -197,13 +225,26 @@ pub struct UsageSummary {
     pub pricing: UsagePricing,
     #[serde(rename = "scanDurationMs")]
     pub scan_duration_ms: u64,
-    #[serde(rename = "modelFilter", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelFilter",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_filter: Option<UsageModelFilter>,
-    #[serde(rename = "accessRequests", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        rename = "accessRequests",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub access_requests: Option<Vec<UsageAccessRequest>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revision: Option<String>,
-    #[serde(rename = "notModified", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "notModified",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub not_modified: Option<bool>,
 }
 
@@ -228,14 +269,30 @@ pub struct UsageSummaryInput {
     pub since_time: Option<String>,
     #[serde(rename = "untilTime", default, skip_serializing_if = "Option::is_none")]
     pub until_time: Option<String>,
-    #[serde(rename = "awaitRefresh", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "awaitRefresh",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub await_refresh: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provisional: Option<bool>,
-    #[serde(rename = "maxStaleMs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxStaleMs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_stale_ms: Option<u64>,
-    #[serde(rename = "modelFilter", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelFilter",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_filter: Option<UsageModelFilter>,
-    #[serde(rename = "ifRevision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ifRevision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub if_revision: Option<String>,
 }

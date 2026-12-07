@@ -9,7 +9,11 @@ pub const ORCHESTRATOR_MCP_RUNNING_TASK_NEXT: &str = r#"Completion wakes this th
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpCapabilitiesInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub search: Option<String>,
@@ -51,9 +55,17 @@ pub struct OrchestratorMcpProviderCapability {
     #[serde(rename = "displayName", default)]
     pub display_name: Option<String>,
     pub models: Vec<OrchestratorMcpProviderCapabilityModelsItem>,
-    #[serde(rename = "omittedModels", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "omittedModels",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub omitted_models: Option<u64>,
-    #[serde(rename = "runtimeModes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runtimeModes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub runtime_modes: Option<Vec<RuntimeMode>>,
     #[serde(rename = "canRunChildTask")]
     pub can_run_child_task: bool,
@@ -89,7 +101,11 @@ pub struct OrchestratorMcpCapabilitiesResult {
     pub inherited_provider_instance_id: Option<ProviderInstanceId>,
     #[serde(rename = "inheritedModel", default)]
     pub inherited_model: Option<String>,
-    #[serde(rename = "inheritedOptions", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "inheritedOptions",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub inherited_options: Option<Vec<ProviderOptionSelection>>,
     #[serde(rename = "runtimeMode")]
     pub runtime_mode: RuntimeMode,
@@ -109,15 +125,27 @@ pub enum OrchestratorMcpTargetOptions2 {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpTarget {
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
-    #[serde(rename = "driverKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "driverKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub driver_kind: Option<ProviderDriverKind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<OrchestratorMcpTargetOptions2>,
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
@@ -149,16 +177,28 @@ pub struct OrchestratorMcpCreateThreadRequest {
     pub title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<OrchestratorMcpTarget>,
-    #[serde(rename = "runtimeMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runtimeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub runtime_mode: Option<OrchestratorMcpCreateThreadRequestRuntimeMode>,
-    #[serde(rename = "interactionMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "interactionMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub interaction_mode: Option<OrchestratorMcpCreateThreadRequestInteractionMode>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpCreateThreadsInput {
     pub threads: Vec<OrchestratorMcpCreateThreadRequest>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -261,11 +301,23 @@ pub struct OrchestratorMcpDelegateTaskInput {
     /// Mode 'wait' only. At most 45 s. A timeout does not cancel the child.
     #[serde(rename = "timeoutMs", default, skip_serializing_if = "Option::is_none")]
     pub timeout_ms: Option<f64>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
-    #[serde(rename = "runtimeMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runtimeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub runtime_mode: Option<OrchestratorMcpDelegateTaskInputRuntimeMode>,
-    #[serde(rename = "interactionMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "interactionMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub interaction_mode: Option<OrchestratorMcpCreateThreadRequestInteractionMode>,
 }
 
@@ -324,7 +376,11 @@ pub struct OrchestratorMcpDelegateTaskResult {
     pub task_id: NodeId,
     #[serde(rename = "childThreadId", default)]
     pub child_thread_id: Option<ThreadId>,
-    #[serde(rename = "remoteChild", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteChild",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_child: Option<OrchestratorMcpDelegateTaskResultRemoteChild>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<String>,
@@ -350,7 +406,12 @@ pub struct OrchestratorMcpDelegateTaskResult {
     pub provider_instance_id: ProviderInstanceId,
     #[serde(default)]
     pub model: Option<String>,
-    #[serde(rename = "executedModel", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "executedModel",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub executed_model: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<Vec<ProviderOptionSelection>>,
@@ -373,7 +434,11 @@ pub struct OrchestratorMcpDelegateTaskResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpDeleteScheduledTaskInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "scheduledTaskId")]
     pub scheduled_task_id: ScheduledTaskId,
@@ -410,7 +475,11 @@ pub struct OrchestratorMcpEnvironmentLink {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpEnvironmentLinkInput {
     /// The machine, when known, e.g. from a mentioned machine. Otherwise the user picks it in the card.
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     /// Only an address the user gave: https, Tailscale, LAN or loopback. Never guess one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -422,9 +491,17 @@ pub struct OrchestratorMcpEnvironmentLinkInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     /// Suggested access. The user picks; default approval-required.
-    #[serde(rename = "requestedAccess", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "requestedAccess",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub requested_access: Option<OrchestrationV2LinkOriginAccess>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -554,11 +631,19 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpListScheduledTasksInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "scheduledTaskId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "scheduledTaskId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub scheduled_task_id: Option<ScheduledTaskId>,
 }
 
@@ -606,9 +691,17 @@ pub struct ScheduledTaskWebhookSignature {
 pub struct ScheduledTaskScheduleWebhookDedupe {
     #[serde(rename = "replayKey", default, skip_serializing_if = "Option::is_none")]
     pub replay_key: Option<String>,
-    #[serde(rename = "coalesceKey", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "coalesceKey",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub coalesce_key: Option<String>,
-    #[serde(rename = "coalesceWindowSeconds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "coalesceWindowSeconds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub coalesce_window_seconds: Option<u64>,
 }
 
@@ -655,7 +748,12 @@ pub struct ScheduledTaskScheduleWebhook {
     pub r#type: WebhookLiteral,
     #[serde(default)]
     pub signature: Option<ScheduledTaskWebhookSignature>,
-    #[serde(rename = "maxDeliveryAgeMinutes", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxDeliveryAgeMinutes",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_delivery_age_minutes: Option<Option<u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dedupe: Option<ScheduledTaskScheduleWebhookDedupe>,
@@ -707,12 +805,24 @@ pub struct OrchestratorMcpScheduleTaskResult {
     #[serde(rename = "lastRunStatus")]
     pub last_run_status: ScheduledTaskRunStatus,
     /// Webhook bearer URL, returned only on task creation to callers allowed to run it. Lists and updates omit it; the user can copy it from Settings. Creation may omit it without T3 Connect remote access or run permission.
-    #[serde(rename = "webhookUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "webhookUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub webhook_url: Option<String>,
-    #[serde(rename = "webhookSignature", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "webhookSignature",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub webhook_signature: Option<OrchestratorMcpScheduleTaskResultWebhookSignature>,
     /// Present when an administrator's policy stops this task from running.
-    #[serde(rename = "blockedByPolicy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "blockedByPolicy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub blocked_by_policy: Option<String>,
 }
 
@@ -761,7 +871,11 @@ pub struct OrchestratorMcpRequestSecretInput {
     #[serde(rename = "timeoutMs", default, skip_serializing_if = "Option::is_none")]
     pub timeout_ms: Option<u64>,
     /// Retry key.
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -851,9 +965,18 @@ pub struct OrchestratorMcpSaveScheduledTaskInputScheduleVariant4Signature {
 pub struct OrchestratorMcpSaveScheduledTaskInputScheduleVariant4 {
     pub r#type: WebhookLiteral,
     /// Omit for URL token only.
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub signature: Option<Option<OrchestratorMcpSaveScheduledTaskInputScheduleVariant4Signature>>,
-    #[serde(rename = "maxDeliveryAgeMinutes", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxDeliveryAgeMinutes",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_delivery_age_minutes: Option<Option<u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dedupe: Option<ScheduledTaskScheduleWebhookDedupe>,
@@ -865,16 +988,24 @@ pub struct OrchestratorMcpSaveScheduledTaskInputScheduleVariant4 {
 #[serde(untagged)]
 #[allow(clippy::large_enum_variant)]
 pub enum OrchestratorMcpSaveScheduledTaskInputSchedule {
-    OrchestratorMcpSaveScheduledTaskInputScheduleVariant1(OrchestratorMcpSaveScheduledTaskInputScheduleVariant1),
+    OrchestratorMcpSaveScheduledTaskInputScheduleVariant1(
+        OrchestratorMcpSaveScheduledTaskInputScheduleVariant1,
+    ),
     ScheduledTaskScheduleFixedTime(ScheduledTaskScheduleFixedTime),
     ScheduledTaskScheduleOnce(ScheduledTaskScheduleOnce),
-    OrchestratorMcpSaveScheduledTaskInputScheduleVariant4(OrchestratorMcpSaveScheduledTaskInputScheduleVariant4),
+    OrchestratorMcpSaveScheduledTaskInputScheduleVariant4(
+        OrchestratorMcpSaveScheduledTaskInputScheduleVariant4,
+    ),
     Text(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpSaveScheduledTaskInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
@@ -886,13 +1017,29 @@ pub struct OrchestratorMcpSaveScheduledTaskInput {
     pub title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
-    #[serde(rename = "bindToCurrentThread", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bindToCurrentThread",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bind_to_current_thread: Option<bool>,
-    #[serde(rename = "freshSession", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "freshSession",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fresh_session: Option<bool>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
-    #[serde(rename = "scheduledTaskId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "scheduledTaskId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub scheduled_task_id: Option<ScheduledTaskId>,
 }
 
@@ -901,16 +1048,24 @@ pub struct OrchestratorMcpSaveScheduledTaskInput {
 #[serde(untagged)]
 #[allow(clippy::large_enum_variant)]
 pub enum OrchestratorMcpScheduleTaskInputSchedule {
-    OrchestratorMcpSaveScheduledTaskInputScheduleVariant1(OrchestratorMcpSaveScheduledTaskInputScheduleVariant1),
+    OrchestratorMcpSaveScheduledTaskInputScheduleVariant1(
+        OrchestratorMcpSaveScheduledTaskInputScheduleVariant1,
+    ),
     ScheduledTaskScheduleFixedTime(ScheduledTaskScheduleFixedTime),
     ScheduledTaskScheduleOnce(ScheduledTaskScheduleOnce),
-    OrchestratorMcpSaveScheduledTaskInputScheduleVariant4(OrchestratorMcpSaveScheduledTaskInputScheduleVariant4),
+    OrchestratorMcpSaveScheduledTaskInputScheduleVariant4(
+        OrchestratorMcpSaveScheduledTaskInputScheduleVariant4,
+    ),
     Text(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpScheduleTaskInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
@@ -921,11 +1076,23 @@ pub struct OrchestratorMcpScheduleTaskInput {
     pub title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
-    #[serde(rename = "bindToCurrentThread", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bindToCurrentThread",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bind_to_current_thread: Option<bool>,
-    #[serde(rename = "freshSession", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "freshSession",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fresh_session: Option<bool>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -943,7 +1110,11 @@ pub struct OrchestratorMcpTaskCancelInput {
     pub task_id: NodeId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -1008,7 +1179,11 @@ pub struct OrchestratorMcpThreadBackgroundTask {
     pub description: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub awaited: Option<bool>,
-    #[serde(rename = "childThreadId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "childThreadId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub child_thread_id: Option<ThreadId>,
 }
 
@@ -1103,15 +1278,32 @@ pub struct OrchestratorMcpThreadDetail {
     pub interaction_mode: ProviderInteractionMode,
     #[serde(rename = "linkedPullRequest", default)]
     pub linked_pull_request: Option<ThreadLinkedPullRequest>,
-    #[serde(rename = "pullRequests", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequests",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_requests: Option<Vec<OrchestratorMcpThreadPullRequest>>,
-    #[serde(rename = "pullRequestCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequestCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request_count: Option<u64>,
-    #[serde(rename = "openPullRequestCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "openPullRequestCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub open_pull_request_count: Option<u64>,
     #[serde(rename = "titleRegeneration", default)]
     pub title_regeneration: Option<ThreadTitleRegeneration>,
-    #[serde(rename = "lastTitleRegeneration", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastTitleRegeneration",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_title_regeneration: Option<Option<LastThreadTitleRegeneration>>,
     #[serde(default)]
     pub branch: Option<String>,
@@ -1121,7 +1313,11 @@ pub struct OrchestratorMcpThreadDetail {
     pub parent_thread_id: Option<ThreadId>,
     #[serde(rename = "relationshipToParent", default)]
     pub relationship_to_parent: Option<OrchestratorMcpThreadDetailRelationshipToParent>,
-    #[serde(rename = "delegatedFrom", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "delegatedFrom",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub delegated_from: Option<OrchestrationV2DelegatedFrom>,
     #[serde(rename = "runCount")]
     pub run_count: u64,
@@ -1138,9 +1334,17 @@ pub struct OrchestratorMcpThreadDetail {
     pub snoozed_until: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned: Option<bool>,
-    #[serde(rename = "blockedOnThreadWait", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "blockedOnThreadWait",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub blocked_on_thread_wait: Option<bool>,
-    #[serde(rename = "pendingBackgroundTasks", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingBackgroundTasks",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_background_tasks: Option<Vec<OrchestratorMcpThreadBackgroundTask>>,
     #[serde(rename = "createdAt")]
     pub created_at: String,
@@ -1150,11 +1354,19 @@ pub struct OrchestratorMcpThreadDetail {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadHandoffInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "continuationPrompt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "continuationPrompt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub continuation_prompt: Option<String>,
 }
 
@@ -1196,18 +1408,34 @@ pub struct OrchestratorMcpThreadImportInput {
     pub title: String,
     #[serde(rename = "modelSelection")]
     pub model_selection: ProviderSendTurnInputModelSelection,
-    #[serde(rename = "runtimeMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runtimeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub runtime_mode: Option<ServerSettingsDefaultRuntimeMode>,
-    #[serde(rename = "interactionMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "interactionMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub interaction_mode: Option<ProviderSendTurnInputInteractionMode>,
-    #[serde(rename = "worktreePath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "worktreePath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub worktree_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bundle: Option<OrchestratorMcpThreadImportInputBundle>,
     pub messages: Vec<OrchestratorMcpImportedMessage>,
-    #[serde(rename = "continuationPrompt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "continuationPrompt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub continuation_prompt: Option<String>,
 }
 
@@ -1224,7 +1452,11 @@ pub struct OrchestratorMcpThreadImportResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadInterruptInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
@@ -1234,7 +1466,11 @@ pub struct OrchestratorMcpThreadInterruptInput {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stop: Option<bool>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -1261,21 +1497,37 @@ pub struct OrchestratorMcpThreadInterruptResult {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadListInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "allProjects", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allProjects",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub all_projects: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub statuses: Option<Vec<OrchestratorMcpThreadStatus>>,
-    #[serde(rename = "titleContains", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "titleContains",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub title_contains: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub settled: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snoozed: Option<bool>,
-    #[serde(rename = "includeSubagents", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeSubagents",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_subagents: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<u64>,
@@ -1315,11 +1567,23 @@ pub struct OrchestratorMcpThreadListItem {
     pub interaction_mode: ProviderInteractionMode,
     #[serde(rename = "linkedPullRequest", default)]
     pub linked_pull_request: Option<ThreadLinkedPullRequest>,
-    #[serde(rename = "pullRequests", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequests",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_requests: Option<Vec<OrchestratorMcpThreadPullRequest>>,
-    #[serde(rename = "pullRequestCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequestCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request_count: Option<u64>,
-    #[serde(rename = "openPullRequestCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "openPullRequestCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub open_pull_request_count: Option<u64>,
     pub settled: bool,
     #[serde(rename = "settledAt", default)]
@@ -1329,15 +1593,27 @@ pub struct OrchestratorMcpThreadListItem {
     pub snoozed_until: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned: Option<bool>,
-    #[serde(rename = "blockedOnThreadWait", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "blockedOnThreadWait",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub blocked_on_thread_wait: Option<bool>,
-    #[serde(rename = "pendingBackgroundTasks", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingBackgroundTasks",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_background_tasks: Option<Vec<OrchestratorMcpThreadBackgroundTask>>,
     #[serde(rename = "parentThreadId", default)]
     pub parent_thread_id: Option<ThreadId>,
     #[serde(rename = "relationshipToParent", default)]
     pub relationship_to_parent: Option<OrchestratorMcpThreadListItemRelationshipToParent>,
-    #[serde(rename = "delegatedFrom", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "delegatedFrom",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub delegated_from: Option<OrchestrationV2DelegatedFrom>,
     #[serde(rename = "itemCount")]
     pub item_count: u64,
@@ -1368,19 +1644,35 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadReadInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
     #[serde(rename = "itemId", default, skip_serializing_if = "Option::is_none")]
     pub item_id: Option<TurnItemId>,
-    #[serde(rename = "textOffset", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "textOffset",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub text_offset: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub view: Option<OrchestratorMcpThreadReadInputView>,
-    #[serde(rename = "afterPosition", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "afterPosition",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub after_position: Option<i64>,
-    #[serde(rename = "beforePosition", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "beforePosition",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub before_position: Option<u64>,
     /// Max 100.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1389,7 +1681,11 @@ pub struct OrchestratorMcpThreadReadInput {
     #[serde(rename = "runLimit", default, skip_serializing_if = "Option::is_none")]
     pub run_limit: Option<u64>,
     /// Max 20000.
-    #[serde(rename = "maxCharsPerItem", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxCharsPerItem",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_chars_per_item: Option<u64>,
 }
 
@@ -1402,7 +1698,12 @@ pub struct OrchestratorMcpThreadRun {
     #[serde(rename = "providerInstanceId")]
     pub provider_instance_id: ProviderInstanceId,
     pub model: String,
-    #[serde(rename = "executedModel", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "executedModel",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub executed_model: Option<Option<String>>,
     #[serde(rename = "requestedAt")]
     pub requested_at: String,
@@ -1446,7 +1747,11 @@ pub struct OrchestratorMcpThreadTimelineItem {
     pub source_thread_id: ThreadId,
     #[serde(rename = "itemId")]
     pub item_id: TurnItemId,
-    #[serde(rename = "subagentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "subagentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub subagent_id: Option<NodeId>,
     #[serde(rename = "runId", default)]
     pub run_id: Option<RunId>,
@@ -1456,7 +1761,11 @@ pub struct OrchestratorMcpThreadTimelineItem {
     pub created_by: Option<OrchestratorMcpThreadTimelineItemCreatedBy>,
     #[serde(rename = "creationSource", default)]
     pub creation_source: Option<OrchestratorMcpThreadTimelineItemCreationSource>,
-    #[serde(rename = "senderThreadId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "senderThreadId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sender_thread_id: Option<ThreadId>,
     pub r#type: String,
     pub status: OrchestrationV2TurnItemStatus,
@@ -1466,7 +1775,12 @@ pub struct OrchestratorMcpThreadTimelineItem {
     pub text: Option<String>,
     #[serde(rename = "textTruncated")]
     pub text_truncated: bool,
-    #[serde(rename = "nextTextOffset", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "nextTextOffset",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub next_text_offset: Option<Option<u64>>,
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
@@ -1482,7 +1796,12 @@ pub struct OrchestratorMcpThreadReadResult {
     pub next_position: Option<u64>,
     #[serde(rename = "hasMore")]
     pub has_more: bool,
-    #[serde(rename = "earlierPosition", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "earlierPosition",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub earlier_position: Option<Option<u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
@@ -1499,18 +1818,34 @@ string_enum!(
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadSendInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
     pub message: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<OrchestratorMcpThreadSendInputMode>,
-    #[serde(rename = "freshContext", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "freshContext",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fresh_context: Option<bool>,
-    #[serde(rename = "outputSchema", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "outputSchema",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub output_schema: Option<BTreeMap<String, Json>>,
-    #[serde(rename = "clientRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clientRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub client_request_id: Option<String>,
 }
 
@@ -1541,7 +1876,11 @@ pub struct OrchestratorMcpThreadSendResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpThreadWaitInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
@@ -1550,9 +1889,17 @@ pub struct OrchestratorMcpThreadWaitInput {
     /// Default 30000, max 45000.
     #[serde(rename = "timeoutMs", default, skip_serializing_if = "Option::is_none")]
     pub timeout_ms: Option<f64>,
-    #[serde(rename = "untilDelegatedWorkSettled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "untilDelegatedWorkSettled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub until_delegated_work_settled: Option<bool>,
-    #[serde(rename = "untilOutput", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "untilOutput",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub until_output: Option<bool>,
 }
 
@@ -1582,7 +1929,11 @@ pub struct OrchestratorMcpThreadWaitResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OrchestratorMcpUpdateScheduledTaskInput {
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(rename = "scheduledTaskId")]
     pub scheduled_task_id: ScheduledTaskId,
@@ -1594,9 +1945,17 @@ pub struct OrchestratorMcpUpdateScheduledTaskInput {
     pub schedule: Option<OrchestratorMcpSaveScheduledTaskInputSchedule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
-    #[serde(rename = "bindToCurrentThread", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bindToCurrentThread",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bind_to_current_thread: Option<bool>,
-    #[serde(rename = "freshSession", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "freshSession",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fresh_session: Option<bool>,
 }
 

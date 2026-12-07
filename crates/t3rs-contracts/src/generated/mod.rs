@@ -4,7 +4,7 @@
 #[allow(unused_imports)]
 use crate::support::*;
 #[allow(unused_imports)]
-use crate::{scalar_id, string_enum, string_id, string_literal, tagged_union};
+use crate::{opaque_string_id, scalar_id, string_enum, string_id, string_literal, tagged_union};
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
@@ -156,6 +156,7 @@ pub use relay_client::*;
 pub use remote_access::*;
 pub use resource_telemetry::*;
 pub use review::*;
+pub use rpc::*;
 pub use scheduled_task::*;
 pub use secret_reference::*;
 pub use secret_request::*;
@@ -176,4 +177,3 @@ pub use workflow::*;
 pub use workspace_folders::*;
 pub use worktree_mcp::*;
 pub use worktree_setup::*;
-pub use rpc::*;

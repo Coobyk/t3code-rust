@@ -10,15 +10,35 @@ pub struct ChatGptReconnectProfile {
     pub client_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub email: Option<Option<String>>,
-    #[serde(rename = "redirectUri", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "redirectUri",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub redirect_uri: Option<String>,
-    #[serde(rename = "connectionLabel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "connectionLabel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub connection_label: Option<String>,
-    #[serde(rename = "sharingEnabled", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sharingEnabled",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sharing_enabled: Option<bool>,
-    #[serde(rename = "idTokenHint", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "idTokenHint",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub id_token_hint: Option<String>,
 }
 
@@ -59,7 +79,11 @@ string_enum!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProviderAuthMethod {
     pub id: String,
-    #[serde(rename = "accountEmail", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accountEmail",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub account_email: Option<String>,
     #[serde(rename = "canRemove", default, skip_serializing_if = "Option::is_none")]
     pub can_remove: Option<bool>,
@@ -76,7 +100,11 @@ pub struct ProviderAuthStateInteractionBrowser {
     pub url: String,
     #[serde(rename = "requiresConsent")]
     pub requires_consent: bool,
-    #[serde(rename = "acceptsCallback", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "acceptsCallback",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accepts_callback: Option<bool>,
 }
 
@@ -94,7 +122,11 @@ pub struct ProviderAuthStateInteractionTerminal {
     pub r#type: TerminalLiteral,
     pub id: String,
     pub output: String,
-    #[serde(rename = "outputOffset", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "outputOffset",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub output_offset: Option<u64>,
 }
 
@@ -141,11 +173,24 @@ pub struct ProviderAuthState {
     pub expires_at: Option<String>,
     #[serde(default)]
     pub message: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option_vec")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option_vec"
+    )]
     pub methods: Option<Vec<ProviderAuthMethod>>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option"
+    )]
     pub interaction: Option<ProviderAuthStateInteraction>,
-    #[serde(rename = "credentialOwner", default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_option")]
+    #[serde(
+        rename = "credentialOwner",
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "lenient_option"
+    )]
     pub credential_owner: Option<ProviderAuthStateCredentialOwner>,
 }
 
@@ -314,7 +359,11 @@ pub struct ProviderAuthStartInput {
     pub method_id: Option<String>,
     #[serde(rename = "returnUrl", default, skip_serializing_if = "Option::is_none")]
     pub return_url: Option<String>,
-    #[serde(rename = "callbackMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "callbackMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub callback_mode: Option<ProviderAuthStartInputCallbackMode>,
 }
 
@@ -359,9 +408,18 @@ pub struct ProviderInstallState {
     pub version: Option<String>,
     #[serde(rename = "installedVersion", default)]
     pub installed_version: Option<String>,
-    #[serde(rename = "executablePath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "executablePath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub executable_path: Option<Option<String>>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source: Option<Option<ProviderInstallStateSource>>,
     #[serde(rename = "canRemove")]
     pub can_remove: bool,

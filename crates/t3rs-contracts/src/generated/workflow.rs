@@ -6,7 +6,8 @@ use super::*;
 
 /// Upstream `WorkflowReferenceKind`.
 /// JSON encoding of the upstream constant.
-pub const WORKFLOW_REFERENCE_KIND_JSON: &str = r#"{"issue":"issue","pullRequest":"pullRequest","thread":"thread","url":"url"}"#;
+pub const WORKFLOW_REFERENCE_KIND_JSON: &str =
+    r#"{"issue":"issue","pullRequest":"pullRequest","thread":"thread","url":"url"}"#;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WorkflowAnswerInput {
@@ -296,7 +297,11 @@ pub struct WorkflowRunsAboutInput {
     pub subject: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub issue: Option<IssueRef>,
-    #[serde(rename = "pullRequest", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pullRequest",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pull_request: Option<PullRequestRef>,
 }
 

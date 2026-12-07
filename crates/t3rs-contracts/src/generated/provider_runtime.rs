@@ -14,35 +14,87 @@ pub struct ThreadTokenUsageSnapshotCost {
 pub struct ThreadTokenUsageSnapshot {
     #[serde(rename = "usedTokens")]
     pub used_tokens: u64,
-    #[serde(rename = "totalProcessedTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "totalProcessedTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub total_processed_tokens: Option<u64>,
     #[serde(rename = "maxTokens", default, skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u64>,
-    #[serde(rename = "inputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "inputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub input_tokens: Option<u64>,
-    #[serde(rename = "cachedInputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cachedInputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cached_input_tokens: Option<u64>,
-    #[serde(rename = "outputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "outputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub output_tokens: Option<u64>,
-    #[serde(rename = "reasoningOutputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reasoningOutputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reasoning_output_tokens: Option<u64>,
-    #[serde(rename = "lastUsedTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastUsedTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_used_tokens: Option<u64>,
-    #[serde(rename = "lastInputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastInputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_input_tokens: Option<u64>,
-    #[serde(rename = "lastCachedInputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastCachedInputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_cached_input_tokens: Option<u64>,
-    #[serde(rename = "lastOutputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastOutputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_output_tokens: Option<u64>,
-    #[serde(rename = "lastReasoningOutputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "lastReasoningOutputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub last_reasoning_output_tokens: Option<u64>,
     #[serde(rename = "toolUses", default, skip_serializing_if = "Option::is_none")]
     pub tool_uses: Option<u64>,
-    #[serde(rename = "durationMs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "durationMs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub duration_ms: Option<u64>,
-    #[serde(rename = "compactsAutomatically", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "compactsAutomatically",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub compacts_automatically: Option<bool>,
-    #[serde(rename = "autoCompactThreshold", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "autoCompactThreshold",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auto_compact_threshold: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost: Option<ThreadTokenUsageSnapshotCost>,
@@ -54,9 +106,17 @@ pub struct ToolActivityIconWebsite {
     pub tag: WebsiteLiteral,
     #[serde(rename = "pageUrl")]
     pub page_url: String,
-    #[serde(rename = "faviconUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_url: Option<String>,
-    #[serde(rename = "faviconUrlDark", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "faviconUrlDark",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub favicon_url_dark: Option<String>,
 }
 
@@ -96,7 +156,11 @@ pub struct ToolActivityIconThemedLogo {
     pub tag: ThemedLogoLiteral,
     #[serde(rename = "logoUrl")]
     pub logo_url: String,
-    #[serde(rename = "logoUrlDark", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "logoUrlDark",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub logo_url_dark: Option<String>,
 }
 
@@ -164,19 +228,39 @@ pub struct TurnTokenUsageCompleteOtherUsage {
 pub struct TurnTokenUsageComplete {
     #[serde(rename = "usageScope")]
     pub usage_scope: MainAgentLiteral,
-    #[serde(rename = "cachedInputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cachedInputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cached_input_tokens: Option<u64>,
-    #[serde(rename = "cacheCreationTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cacheCreationTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cache_creation_tokens: Option<u64>,
-    #[serde(rename = "reasoningTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reasoningTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reasoning_tokens: Option<u64>,
     #[serde(rename = "hasSubagents")]
     pub has_subagents: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub models: Option<Vec<String>>,
-    #[serde(rename = "localCommand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "localCommand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub local_command: Option<bool>,
-    #[serde(rename = "otherUsage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otherUsage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub other_usage: Option<TurnTokenUsageCompleteOtherUsage>,
     #[serde(rename = "usageStatus")]
     pub usage_status: CompleteLiteral,
@@ -197,25 +281,53 @@ string_enum!(
 pub struct TurnTokenUsagePartial {
     #[serde(rename = "usageScope")]
     pub usage_scope: MainAgentLiteral,
-    #[serde(rename = "cachedInputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cachedInputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cached_input_tokens: Option<u64>,
-    #[serde(rename = "cacheCreationTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cacheCreationTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cache_creation_tokens: Option<u64>,
-    #[serde(rename = "reasoningTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reasoningTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reasoning_tokens: Option<u64>,
     #[serde(rename = "hasSubagents")]
     pub has_subagents: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub models: Option<Vec<String>>,
-    #[serde(rename = "localCommand", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "localCommand",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub local_command: Option<bool>,
-    #[serde(rename = "otherUsage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "otherUsage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub other_usage: Option<TurnTokenUsageCompleteOtherUsage>,
     #[serde(rename = "usageStatus")]
     pub usage_status: TurnTokenUsagePartialUsageStatus,
-    #[serde(rename = "inputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "inputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub input_tokens: Option<u64>,
-    #[serde(rename = "outputTokens", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "outputTokens",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub output_tokens: Option<u64>,
 }
 
@@ -240,10 +352,22 @@ pub struct UserInputQuestion {
     pub header: String,
     pub question: String,
     pub options: Vec<UserInputQuestionOptionsItem>,
-    #[serde(rename = "allowCustomAnswer", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allowCustomAnswer",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub allow_custom_answer: Option<bool>,
-    #[serde(rename = "initialAnswer", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "initialAnswer",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub initial_answer: Option<String>,
-    #[serde(rename = "multiSelect", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "multiSelect",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub multi_select: Option<bool>,
 }

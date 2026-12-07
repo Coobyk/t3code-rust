@@ -221,7 +221,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"urn:ietf:params:oauth:grant-type:token-exchange"`.
-    UrnIetfParamsOauthGrantTypeTokenExchangeLiteral = "urn:ietf:params:oauth:grant-type:token-exchange"
+    UrnIetfParamsOauthGrantTypeTokenExchangeLiteral =
+        "urn:ietf:params:oauth:grant-type:token-exchange"
 );
 
 string_literal!(
@@ -1631,7 +1632,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"delegated_task.completion-delivery.acknowledge"`.
-    DelegatedTaskCompletionDeliveryAcknowledgeLiteral = "delegated_task.completion-delivery.acknowledge"
+    DelegatedTaskCompletionDeliveryAcknowledgeLiteral =
+        "delegated_task.completion-delivery.acknowledge"
 );
 
 string_literal!(
@@ -2656,7 +2658,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"PreviewAutomationRecordingDesktopUpdateRequiredError"`.
-    PreviewAutomationRecordingDesktopUpdateRequiredErrorLiteral = "PreviewAutomationRecordingDesktopUpdateRequiredError"
+    PreviewAutomationRecordingDesktopUpdateRequiredErrorLiteral =
+        "PreviewAutomationRecordingDesktopUpdateRequiredError"
 );
 
 string_literal!(
@@ -2666,7 +2669,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"PreviewAutomationRecordingDeadlineExpiredError"`.
-    PreviewAutomationRecordingDeadlineExpiredErrorLiteral = "PreviewAutomationRecordingDeadlineExpiredError"
+    PreviewAutomationRecordingDeadlineExpiredErrorLiteral =
+        "PreviewAutomationRecordingDeadlineExpiredError"
 );
 
 string_literal!(
@@ -3006,7 +3010,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"RelayAgentActivityPublishProofExpiredError"`.
-    RelayAgentActivityPublishProofExpiredErrorLiteral = "RelayAgentActivityPublishProofExpiredError"
+    RelayAgentActivityPublishProofExpiredErrorLiteral =
+        "RelayAgentActivityPublishProofExpiredError"
 );
 
 string_literal!(
@@ -3016,7 +3021,8 @@ string_literal!(
 
 string_literal!(
     /// The literal `"RelayAgentActivityPublishProofInvalidError"`.
-    RelayAgentActivityPublishProofInvalidErrorLiteral = "RelayAgentActivityPublishProofInvalidError"
+    RelayAgentActivityPublishProofInvalidErrorLiteral =
+        "RelayAgentActivityPublishProofInvalidError"
 );
 
 string_literal!(

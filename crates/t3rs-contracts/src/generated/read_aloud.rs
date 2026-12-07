@@ -86,7 +86,11 @@ pub struct SpeechSynthesisModelInstall {
     pub size: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub downloaded: Option<f64>,
-    #[serde(rename = "linkedFrom", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkedFrom",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linked_from: Option<String>,
 }
 
@@ -97,7 +101,11 @@ pub struct SpeechSynthesisCatalogModelsItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub voices: Vec<String>,
-    #[serde(rename = "voiceNames", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "voiceNames",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub voice_names: Option<BTreeMap<String, String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub languages: Option<Vec<String>>,
@@ -105,7 +113,11 @@ pub struct SpeechSynthesisCatalogModelsItem {
     pub recommended: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub install: Option<SpeechSynthesisModelInstall>,
-    #[serde(rename = "speedAppliedByProvider", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speedAppliedByProvider",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speed_applied_by_provider: Option<bool>,
 }
 
@@ -121,9 +133,17 @@ pub struct SpeechSynthesisCatalog {
     pub supports_voice_selection: bool,
     #[serde(rename = "speedAppliedByProvider")]
     pub speed_applied_by_provider: bool,
-    #[serde(rename = "wordTimings", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "wordTimings",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub word_timings: Option<ReadAloudWordTimings>,
-    #[serde(rename = "wordTimingModel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "wordTimingModel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub word_timing_model: Option<SpeechSynthesisModelInstall>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -211,7 +231,11 @@ pub struct SpeechSynthesisTimings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub levels: Option<Vec<SpeechSynthesisLevel>>,
     pub done: bool,
-    #[serde(rename = "durationSeconds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "durationSeconds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub duration_seconds: Option<f64>,
 }
 
@@ -219,7 +243,11 @@ pub struct SpeechSynthesisTimings {
 pub struct SpeechSynthesisTimingsRequest {
     pub token: String,
     pub after: u64,
-    #[serde(rename = "levelsAfter", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "levelsAfter",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub levels_after: Option<u64>,
 }
 

@@ -29,17 +29,29 @@ string_enum!(
 pub struct FilesystemBrowseError {
     #[serde(rename = "_tag")]
     pub tag: FilesystemBrowseErrorLiteral,
-    #[serde(rename = "partialPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "partialPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub partial_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<FilesystemBrowseErrorFailure>,
-    #[serde(rename = "parentPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "parentPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub parent_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub platform: Option<String>,
-    #[serde(rename = "pathMissing", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pathMissing",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub path_missing: Option<bool>,
     pub message: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -80,7 +92,11 @@ string_enum!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FilesystemEntryMetadata {
     pub kind: FilesystemEntryMetadataKind,
-    #[serde(rename = "byteLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "byteLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub byte_length: Option<u64>,
     #[serde(rename = "mimeType", default, skip_serializing_if = "Option::is_none")]
     pub mime_type: Option<String>,

@@ -101,7 +101,11 @@ pub struct McpServerVariable {
     pub value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sensitive: Option<bool>,
-    #[serde(rename = "valueRedacted", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "valueRedacted",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub value_redacted: Option<bool>,
     #[serde(rename = "storedAs", default, skip_serializing_if = "Option::is_none")]
     pub stored_as: Option<McpServerVariableStoredAs>,
@@ -109,7 +113,11 @@ pub struct McpServerVariable {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ThreadToolOverrides {
-    #[serde(rename = "mcpServers", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpServers",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_servers: Option<BTreeMap<String, bool>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skills: Option<BTreeMap<String, bool>>,

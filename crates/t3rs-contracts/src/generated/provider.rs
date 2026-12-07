@@ -183,10 +183,18 @@ pub enum ProviderSendTurnInputModelSelectionOptions {
 pub struct ProviderSendTurnInputModelSelection {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<Json>,
-    #[serde(rename = "instanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "instanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub instance_id: Option<Json>,
     pub model: Json,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub options: Option<Option<ProviderSendTurnInputModelSelectionOptions>>,
 }
 
@@ -207,9 +215,17 @@ pub struct ProviderSendTurnInput {
     pub input: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attachments: Option<Vec<ChatAttachment>>,
-    #[serde(rename = "modelSelection", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelSelection",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_selection: Option<ProviderSendTurnInputModelSelection>,
-    #[serde(rename = "interactionMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "interactionMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub interaction_mode: Option<ProviderSendTurnInputInteractionMode>,
 }
 

@@ -98,14 +98,26 @@ tagged_union!(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PeerLinkCreateInput {
     pub url: String,
-    #[serde(rename = "alternateUrls", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "alternateUrls",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub alternate_urls: Option<Vec<String>>,
     #[serde(rename = "pairingCode")]
     pub pairing_code: String,
     pub access: AuthMcpClientAccess,
-    #[serde(rename = "expectedEnvironmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedEnvironmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_environment_id: Option<EnvironmentId>,
-    #[serde(rename = "expectedLabel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectedLabel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expected_label: Option<String>,
 }
 
@@ -129,7 +141,11 @@ pub struct PeerLinkError {
     pub tag: PeerLinkErrorLiteral,
     pub reason: PeerLinkErrorReason,
     pub message: String,
-    #[serde(rename = "answeredAs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "answeredAs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub answered_as: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<Json>,
@@ -158,14 +174,22 @@ pub struct PeerLinkRemoveInput {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PeerLinkRemoveResult {
     pub removed: bool,
-    #[serde(rename = "endedThere", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "endedThere",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ended_there: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PeerLinkRequestAnswerInputAnswerLink {
     pub r#type: LinkLiteral,
-    #[serde(rename = "environmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_id: Option<EnvironmentId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
@@ -236,9 +260,17 @@ pub struct PeerLinkSubscribeThreadInput {
     pub environment_id: EnvironmentId,
     #[serde(rename = "threadId")]
     pub thread_id: ThreadId,
-    #[serde(rename = "acceptCompactTurnItems", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "acceptCompactTurnItems",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accept_compact_turn_items: Option<bool>,
-    #[serde(rename = "acceptDedupedBodies", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "acceptDedupedBodies",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub accept_deduped_bodies: Option<bool>,
 }
 

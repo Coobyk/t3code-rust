@@ -37,11 +37,19 @@ pub struct DesktopElectronProcessMetric {
     pub r#type: DesktopElectronProcessType,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(rename = "serviceName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "serviceName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub service_name: Option<String>,
     #[serde(rename = "cpuPercent")]
     pub cpu_percent: f64,
-    #[serde(rename = "cumulativeCpuSeconds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cumulativeCpuSeconds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cumulative_cpu_seconds: Option<f64>,
     #[serde(rename = "idleWakeupsPerSecond")]
     pub idle_wakeups_per_second: f64,
@@ -61,73 +69,243 @@ pub struct DesktopHostTelemetryHello {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct ShellEnvironmentPatch {
-    #[serde(rename = "PATH", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "PATH",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub path: Option<Option<String>>,
-    #[serde(rename = "ANDROID_HOME", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ANDROID_HOME",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_home: Option<Option<String>>,
-    #[serde(rename = "ANDROID_SDK_ROOT", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ANDROID_SDK_ROOT",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub android_sdk_root: Option<Option<String>>,
-    #[serde(rename = "DBUS_SESSION_BUS_ADDRESS", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "DBUS_SESSION_BUS_ADDRESS",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dbus_session_bus_address: Option<Option<String>>,
-    #[serde(rename = "DISPLAY", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "DISPLAY",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub display: Option<Option<String>>,
-    #[serde(rename = "LANG", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "LANG",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub lang: Option<Option<String>>,
-    #[serde(rename = "LC_ALL", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "LC_ALL",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub lc_all: Option<Option<String>>,
-    #[serde(rename = "LC_CTYPE", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "LC_CTYPE",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub lc_ctype: Option<Option<String>>,
-    #[serde(rename = "SSH_AUTH_SOCK", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "SSH_AUTH_SOCK",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ssh_auth_sock: Option<Option<String>>,
-    #[serde(rename = "HOMEBREW_PREFIX", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "HOMEBREW_PREFIX",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub homebrew_prefix: Option<Option<String>>,
-    #[serde(rename = "HOMEBREW_CELLAR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "HOMEBREW_CELLAR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub homebrew_cellar: Option<Option<String>>,
-    #[serde(rename = "HOMEBREW_REPOSITORY", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "HOMEBREW_REPOSITORY",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub homebrew_repository: Option<Option<String>>,
-    #[serde(rename = "XDG_CONFIG_HOME", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_CONFIG_HOME",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_config_home: Option<Option<String>>,
-    #[serde(rename = "XDG_CURRENT_DESKTOP", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_CURRENT_DESKTOP",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_current_desktop: Option<Option<String>>,
-    #[serde(rename = "XDG_DATA_HOME", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_DATA_HOME",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_data_home: Option<Option<String>>,
-    #[serde(rename = "XDG_RUNTIME_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_RUNTIME_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_runtime_dir: Option<Option<String>>,
-    #[serde(rename = "XDG_SESSION_DESKTOP", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_SESSION_DESKTOP",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_session_desktop: Option<Option<String>>,
-    #[serde(rename = "XDG_SESSION_TYPE", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "XDG_SESSION_TYPE",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub xdg_session_type: Option<Option<String>>,
-    #[serde(rename = "WAYLAND_DISPLAY", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "WAYLAND_DISPLAY",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub wayland_display: Option<Option<String>>,
-    #[serde(rename = "SSL_CERT_FILE", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "SSL_CERT_FILE",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ssl_cert_file: Option<Option<String>>,
-    #[serde(rename = "SSL_CERT_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "SSL_CERT_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ssl_cert_dir: Option<Option<String>>,
-    #[serde(rename = "NODE_EXTRA_CA_CERTS", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "NODE_EXTRA_CA_CERTS",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub node_extra_ca_certs: Option<Option<String>>,
-    #[serde(rename = "T3CODE_TELEMETRY_ENABLED", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "T3CODE_TELEMETRY_ENABLED",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub t3_code_telemetry_enabled: Option<Option<String>>,
-    #[serde(rename = "DO_NOT_TRACK", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "DO_NOT_TRACK",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub do_not_track: Option<Option<String>>,
-    #[serde(rename = "T3CODE_FEATURE_FLAGS", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "T3CODE_FEATURE_FLAGS",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub t3_code_feature_flags: Option<Option<String>>,
-    #[serde(rename = "T3CODE_RELEASE_BASE_URL", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "T3CODE_RELEASE_BASE_URL",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub t3_code_release_base_url: Option<Option<String>>,
-    #[serde(rename = "__MISE_DIFF", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "__MISE_DIFF",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mise_diff: Option<Option<String>>,
-    #[serde(rename = "JAVA_HOME", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "JAVA_HOME",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub java_home: Option<Option<String>>,
-    #[serde(rename = "PNPM_HOME", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "PNPM_HOME",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pnpm_home: Option<Option<String>>,
-    #[serde(rename = "AZURE_CONFIG_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "AZURE_CONFIG_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub azure_config_dir: Option<Option<String>>,
-    #[serde(rename = "GH_CONFIG_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "GH_CONFIG_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub gh_config_dir: Option<Option<String>>,
-    #[serde(rename = "GLAB_CONFIG_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "GLAB_CONFIG_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub glab_config_dir: Option<Option<String>>,
-    #[serde(rename = "FNM_DIR", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "FNM_DIR",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fnm_dir: Option<Option<String>>,
-    #[serde(rename = "FNM_MULTISHELL_PATH", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "FNM_MULTISHELL_PATH",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fnm_multishell_path: Option<Option<String>>,
 }
 
@@ -170,7 +348,7 @@ pub struct DesktopHostTelemetrySnapshot {
     pub electron_pid: u64,
     pub power: DesktopHostTelemetrySnapshotPower,
     #[serde(rename = "speedLimitPercent")]
-    pub speed_limit_percent: EffectOption<f64>,
+    pub speed_limit_percent: Option<f64>,
     #[serde(rename = "electronProcesses")]
     pub electron_processes: Vec<DesktopElectronProcessMetric>,
 }
@@ -189,7 +367,11 @@ pub struct DesktopUpdateStatusReport {
     pub r#type: DesktopUpdateStatusLiteral,
     #[serde(rename = "requestId", default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
-    #[serde(rename = "preparedRequestId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "preparedRequestId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub prepared_request_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub outcome: Option<DesktopUpdateRemoteOutcome>,
@@ -254,7 +436,11 @@ pub struct DesktopTelemetryRequestDesktopUpdate {
     pub request_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub channel: Option<DesktopUpdateChannelSchema>,
-    #[serde(rename = "targetVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "targetVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub target_version: Option<String>,
 }
 
@@ -278,7 +464,11 @@ pub struct HostDiskSnapshot {
     pub free_bytes: u64,
     #[serde(rename = "totalBytes")]
     pub total_bytes: u64,
-    #[serde(rename = "isT3Storage", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "isT3Storage",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub is_t3_storage: Option<bool>,
 }
 
@@ -303,9 +493,19 @@ pub struct HostResourcesSnapshot {
     pub available_memory_bytes: u64,
     #[serde(rename = "totalMemoryBytes")]
     pub total_memory_bytes: u64,
-    #[serde(rename = "diskFreeBytes", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "diskFreeBytes",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub disk_free_bytes: Option<Option<u64>>,
-    #[serde(rename = "diskTotalBytes", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "diskTotalBytes",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub disk_total_bytes: Option<Option<u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disks: Option<Vec<HostDiskSnapshot>>,
@@ -347,14 +547,22 @@ pub struct ResourceMonitorCapabilities {
     pub process_start_time: bool,
     #[serde(rename = "processTree")]
     pub process_tree: bool,
-    #[serde(rename = "processIdentities", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "processIdentities",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub process_identities: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ResourceMonitorExternalProcess {
     pub pid: u64,
-    #[serde(rename = "startTimeMs", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "startTimeMs",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub start_time_ms: Option<u64>,
 }
 
@@ -494,7 +702,11 @@ pub struct ResourceMonitorProcessSample {
     pub run_time_ms: u64,
     pub name: String,
     pub command: String,
-    #[serde(rename = "electronRole", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "electronRole",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub electron_role: Option<ResourceMonitorProcessSampleElectronRole>,
     pub status: String,
     #[serde(rename = "cpuPercent")]
@@ -530,7 +742,11 @@ pub struct ResourceMonitorSnapshotEvent {
     pub inaccessible_process_count: u64,
     #[serde(rename = "requestId", default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
-    #[serde(rename = "externalProcesses", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "externalProcesses",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub external_processes: Option<Vec<ResourceMonitorExternalProcess>>,
     pub processes: Vec<ResourceMonitorProcessSample>,
 }
@@ -539,7 +755,11 @@ pub struct ResourceMonitorSnapshotEvent {
 pub struct ResourceMonitorProcessTableEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pgid: Option<u64>,
-    #[serde(rename = "startTimeMicros", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "startTimeMicros",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub start_time_micros: Option<u64>,
     pub pid: u64,
     pub ppid: u64,
@@ -771,7 +991,11 @@ pub struct ResourceTelemetryHistoryInput {
     pub window_ms: u64,
     #[serde(rename = "bucketMs")]
     pub bucket_ms: u64,
-    #[serde(rename = "sinceTimestamp", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sinceTimestamp",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub since_timestamp: Option<u64>,
 }
 
@@ -786,9 +1010,17 @@ pub struct ResourceTelemetryProcess {
     pub command: String,
     pub status: String,
     pub category: ResourceTelemetryProcessCategory,
-    #[serde(rename = "electronType", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "electronType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub electron_type: Option<DesktopElectronProcessType>,
-    #[serde(rename = "electronServiceName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "electronServiceName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub electron_service_name: Option<String>,
     #[serde(rename = "cpuPercent")]
     pub cpu_percent: f64,
@@ -810,7 +1042,11 @@ pub struct ResourceTelemetryProcess {
     pub io_write_bytes_per_second: f64,
     #[serde(rename = "ioSemantics")]
     pub io_semantics: ResourceTelemetryIoSemantics,
-    #[serde(rename = "idleWakeupsPerSecond", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "idleWakeupsPerSecond",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub idle_wakeups_per_second: Option<f64>,
     #[serde(rename = "runTimeMs")]
     pub run_time_ms: u64,

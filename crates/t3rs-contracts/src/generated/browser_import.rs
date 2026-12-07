@@ -64,7 +64,11 @@ pub struct BrowserImportResult {
 pub struct BrowserImportSourceProfile {
     pub directory: String,
     pub name: String,
-    #[serde(rename = "cookieCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cookieCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cookie_count: Option<i64>,
 }
 

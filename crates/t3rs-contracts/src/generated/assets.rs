@@ -61,9 +61,17 @@ pub struct AssetResourceAttachment {
     pub mime_type: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disposition: Option<AssetResourceAttachmentDisposition>,
-    #[serde(rename = "renderIntent", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "renderIntent",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub render_intent: Option<McpAppLiteral>,
-    #[serde(rename = "mcpAppDocumentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpAppDocumentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_app_document_id: Option<String>,
 }
 
@@ -192,7 +200,11 @@ pub struct AssetWorkspaceAssetNotFoundError {
     #[serde(rename = "_tag")]
     pub tag: AssetWorkspaceAssetNotFoundErrorLiteral,
     pub resource: AssetResource,
-    #[serde(rename = "checkedPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "checkedPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub checked_path: Option<String>,
 }
 
@@ -284,13 +296,29 @@ pub struct AssetCreateUrlResult {
     pub relative_url: String,
     #[serde(rename = "expiresAt")]
     pub expires_at: f64,
-    #[serde(rename = "sourcePath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourcePath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_path: Option<String>,
-    #[serde(rename = "imageDimensions", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "imageDimensions",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub image_dimensions: Option<AssetImageDimensions>,
-    #[serde(rename = "fileRevision", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fileRevision",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub file_revision: Option<String>,
-    #[serde(rename = "mcpAppDocumentProof", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mcpAppDocumentProof",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mcp_app_document_proof: Option<String>,
 }
 

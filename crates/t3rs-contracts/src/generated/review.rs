@@ -73,7 +73,11 @@ pub struct ReviewDiffFileStat {
     pub path: String,
     #[serde(rename = "previousPath", default)]
     pub previous_path: Option<String>,
-    #[serde(rename = "changeType", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "changeType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub change_type: Option<ReviewDiffChangeType>,
     pub additions: f64,
     pub deletions: f64,
@@ -119,7 +123,11 @@ pub struct ReviewDiffPreviewInputFile {
     pub previous_path: Option<String>,
     #[serde(rename = "sourceKind")]
     pub source_kind: ReviewDiffPreviewInputFileSourceKind,
-    #[serde(rename = "changeType", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "changeType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub change_type: Option<ReviewDiffChangeType>,
 }
 
@@ -132,19 +140,47 @@ pub struct ReviewDiffPreviewInput {
     pub merge_base: Option<String>,
     #[serde(rename = "commitSha", default, skip_serializing_if = "Option::is_none")]
     pub commit_sha: Option<String>,
-    #[serde(rename = "ignoreWhitespace", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ignoreWhitespace",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub ignore_whitespace: Option<bool>,
-    #[serde(rename = "sourceKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_kind: Option<ReviewDiffPreviewInputSourceKind>,
-    #[serde(rename = "trackedOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackedOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tracked_only: Option<bool>,
-    #[serde(rename = "completionToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "completionToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub completion_token: Option<String>,
-    #[serde(rename = "completionDelta", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "completionDelta",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub completion_delta: Option<bool>,
-    #[serde(rename = "includeFileFingerprints", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeFileFingerprints",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_file_fingerprints: Option<bool>,
-    #[serde(rename = "metadataOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "metadataOnly",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub metadata_only: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<ReviewDiffPreviewInputFile>,
@@ -155,7 +191,11 @@ pub struct ReviewDiffPreviewSource {
     pub id: String,
     pub kind: ReviewDiffPreviewSourceKind,
     pub title: String,
-    #[serde(rename = "commitSubject", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commitSubject",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub commit_subject: Option<String>,
     #[serde(rename = "baseRef", default)]
     pub base_ref: Option<String>,
@@ -167,7 +207,11 @@ pub struct ReviewDiffPreviewSource {
     #[serde(rename = "diffHash")]
     pub diff_hash: String,
     pub truncated: bool,
-    #[serde(rename = "patchesDeferred", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "patchesDeferred",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub patches_deferred: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files: Option<Vec<ReviewDiffFileStat>>,
@@ -188,8 +232,16 @@ pub struct ReviewDiffPreviewResult {
     pub sources: Vec<ReviewDiffPreviewSource>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub incomplete: Option<bool>,
-    #[serde(rename = "completionToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "completionToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub completion_token: Option<String>,
-    #[serde(rename = "completionMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "completionMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub completion_mode: Option<ReviewDiffPreviewResultCompletionMode>,
 }

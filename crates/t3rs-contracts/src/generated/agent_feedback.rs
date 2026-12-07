@@ -18,7 +18,11 @@ pub struct AgentFeedbackAnswerInput {
     #[serde(rename = "turnItemId")]
     pub turn_item_id: TurnItemId,
     pub answer: AgentFeedbackAnswerInputAnswer,
-    #[serde(rename = "includeConversation", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "includeConversation",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub include_conversation: Option<bool>,
 }
 

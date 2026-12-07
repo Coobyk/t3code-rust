@@ -57,9 +57,17 @@ pub struct McpCapabilityUnavailableError {
     pub environment_id: EnvironmentId,
     #[serde(rename = "threadId", default, skip_serializing_if = "Option::is_none")]
     pub thread_id: Option<ThreadId>,
-    #[serde(rename = "providerSessionId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerSessionId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_session_id: Option<String>,
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
 }
 
@@ -108,7 +116,11 @@ pub struct PreviewAutomationActInput {
     pub y: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub button: Option<PreviewAutomationActInputButton>,
-    #[serde(rename = "clickCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clickCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub click_count: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
@@ -150,7 +162,11 @@ pub struct PreviewAutomationActionEvent {
     pub status: PreviewAutomationActionEventStatus,
     #[serde(rename = "startedAt")]
     pub started_at: String,
-    #[serde(rename = "completedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "completedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub completed_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -181,7 +197,11 @@ pub struct PreviewAutomationClickInput {
     pub timeout_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub button: Option<PreviewAutomationClickInputButton>,
-    #[serde(rename = "clickCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "clickCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub click_count: Option<u64>,
 }
 
@@ -303,7 +323,11 @@ pub struct PreviewAutomationControlInterruptedError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -328,9 +352,17 @@ pub struct PreviewAutomationDialogInput {
     #[serde(rename = "tabId", default, skip_serializing_if = "Option::is_none")]
     pub tab_id: Option<String>,
     pub accept: bool,
-    #[serde(rename = "promptText", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "promptText",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub prompt_text: Option<String>,
-    #[serde(rename = "authChallengeId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "authChallengeId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auth_challenge_id: Option<String>,
 }
 
@@ -394,9 +426,17 @@ pub struct PreviewAutomationUnavailableError {
     pub environment_id: EnvironmentId,
     #[serde(rename = "threadId", default, skip_serializing_if = "Option::is_none")]
     pub thread_id: Option<ThreadId>,
-    #[serde(rename = "providerSessionId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerSessionId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_session_id: Option<String>,
-    #[serde(rename = "providerInstanceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "providerInstanceId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub provider_instance_id: Option<ProviderInstanceId>,
 }
 
@@ -426,7 +466,11 @@ pub struct PreviewAutomationNoAvailableHostError {
     pub provider_instance_id: ProviderInstanceId,
     #[serde(rename = "clientId", default, skip_serializing_if = "Option::is_none")]
     pub client_id: Option<String>,
-    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "connectionId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub connection_id: Option<String>,
     #[serde(rename = "requestId", default, skip_serializing_if = "Option::is_none")]
     pub request_id: Option<String>,
@@ -436,9 +480,17 @@ pub struct PreviewAutomationNoAvailableHostError {
     pub timeout_ms: Option<u64>,
     #[serde(rename = "remoteTag", default, skip_serializing_if = "Option::is_none")]
     pub remote_tag: Option<String>,
-    #[serde(rename = "remoteMessageLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteMessageLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_message_length: Option<u64>,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationNoAvailableHostErrorRemoteDetailKind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<Json>,
@@ -471,7 +523,11 @@ pub struct PreviewAutomationUnsupportedClientError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
 }
@@ -503,7 +559,11 @@ pub struct PreviewAutomationTabNotFoundError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
 }
@@ -543,13 +603,25 @@ pub struct PreviewAutomationTimeoutError {
     pub timeout_ms: u64,
     #[serde(rename = "remoteTag", default, skip_serializing_if = "Option::is_none")]
     pub remote_tag: Option<String>,
-    #[serde(rename = "remoteMessageLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteMessageLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_message_length: Option<u64>,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationNoAvailableHostErrorRemoteDetailKind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<Json>,
-    #[serde(rename = "pendingStages", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pendingStages",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pending_stages: Option<Vec<PreviewAutomationSnapshotStage>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
@@ -582,7 +654,11 @@ pub struct PreviewAutomationExecutionError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -623,12 +699,24 @@ pub struct PreviewAutomationInvalidSelectorError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
-    #[serde(rename = "selectorKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "selectorKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub selector_kind: Option<PreviewAutomationInvalidSelectorErrorSelectorKind>,
-    #[serde(rename = "selectorLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "selectorLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub selector_length: Option<u64>,
     #[serde(rename = "staleRef", default, skip_serializing_if = "Option::is_none")]
     pub stale_ref: Option<bool>,
@@ -669,12 +757,24 @@ pub struct PreviewAutomationTargetNotEditableError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
-    #[serde(rename = "selectorKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "selectorKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub selector_kind: Option<PreviewAutomationTargetNotEditableErrorSelectorKind>,
-    #[serde(rename = "selectorLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "selectorLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub selector_length: Option<u64>,
 }
 
@@ -705,10 +805,18 @@ pub struct PreviewAutomationResultTooLargeError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
-    #[serde(rename = "maximumBytes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maximumBytes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub maximum_bytes: Option<u64>,
 }
 
@@ -764,7 +872,11 @@ pub struct PreviewAutomationRemoteUnavailableError {
     pub remote_tag: String,
     #[serde(rename = "remoteMessageLength")]
     pub remote_message_length: u64,
-    #[serde(rename = "remoteDetailKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteDetailKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_detail_kind: Option<PreviewAutomationControlInterruptedErrorRemoteDetailKind>,
     pub cause: Json,
 }
@@ -822,7 +934,11 @@ pub struct PreviewAutomationEvaluateInput {
     #[serde(rename = "tabId", default, skip_serializing_if = "Option::is_none")]
     pub tab_id: Option<String>,
     pub expression: String,
-    #[serde(rename = "awaitPromise", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "awaitPromise",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub await_promise: Option<bool>,
 }
 
@@ -832,7 +948,11 @@ pub struct PreviewAutomationHost {
     pub client_id: String,
     #[serde(rename = "environmentId")]
     pub environment_id: EnvironmentId,
-    #[serde(rename = "supportedOperations", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportedOperations",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supported_operations: Option<Vec<PreviewAutomationOperation>>,
 }
 
@@ -947,7 +1067,11 @@ pub struct PreviewAutomationOpenInput {
     pub open: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show: Option<bool>,
-    #[serde(rename = "reuseExistingTab", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "reuseExistingTab",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub reuse_existing_tab: Option<bool>,
     /// Profile id or name from preview_status, for a new tab. Default: the user's. A tab keeps its profile.
     #[serde(rename = "profileId", default, skip_serializing_if = "Option::is_none")]
@@ -1002,9 +1126,17 @@ pub struct PreviewAutomationRequest {
     pub thread_id: ThreadId,
     #[serde(rename = "tabId", default, skip_serializing_if = "Option::is_none")]
     pub tab_id: Option<String>,
-    #[serde(rename = "tabIdExplicit", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "tabIdExplicit",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tab_id_explicit: Option<bool>,
-    #[serde(rename = "agentSessionId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "agentSessionId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub agent_session_id: Option<String>,
     pub operation: PreviewAutomationOperation,
     pub input: Json,
@@ -1185,15 +1317,27 @@ pub struct PreviewAutomationSnapshot {
     #[serde(rename = "actionTimeline")]
     pub action_timeline: Vec<PreviewAutomationActionEvent>,
     pub screenshot: PreviewAutomationSnapshotScreenshot,
-    #[serde(rename = "fullScreenshot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fullScreenshot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub full_screenshot: Option<PreviewAutomationSnapshotFullScreenshot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct PreviewAutomationSnapshotInput {
-    #[serde(rename = "fullScreenshot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fullScreenshot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub full_screenshot: Option<bool>,
-    #[serde(rename = "pixelsRequired", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "pixelsRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub pixels_required: Option<bool>,
 }
 
@@ -1221,7 +1365,11 @@ pub struct PreviewAutomationSnapshotMetadata {
     #[serde(rename = "actionTimeline")]
     pub action_timeline: Vec<PreviewAutomationActionEvent>,
     pub screenshot: PreviewAutomationSnapshotMetadataScreenshot,
-    #[serde(rename = "fullScreenshot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fullScreenshot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub full_screenshot: Option<PreviewAutomationSnapshotFullScreenshot>,
 }
 
@@ -1247,7 +1395,11 @@ pub struct PreviewAutomationStatusDialog {
     pub message: String,
     #[serde(rename = "defaultValue")]
     pub default_value: String,
-    #[serde(rename = "authChallengeId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "authChallengeId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub auth_challenge_id: Option<String>,
 }
 
@@ -1283,11 +1435,19 @@ pub struct PreviewAutomationStatusTabsItem {
     pub tab_id: String,
     #[serde(default)]
     pub url: Option<String>,
-    #[serde(rename = "openerTabId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "openerTabId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub opener_tab_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<PreviewAutomationStatusTabsItemOwner>,
-    #[serde(rename = "ownedByCaller", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "ownedByCaller",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub owned_by_caller: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visible: Option<bool>,
@@ -1300,9 +1460,17 @@ pub struct PreviewAutomationStatus {
     pub available: bool,
     /// True while a client shows this tab: a streamed live view, or the desktop app's own browser panel.
     pub visible: bool,
-    #[serde(rename = "notVisibleReason", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "notVisibleReason",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub not_visible_reason: Option<String>,
-    #[serde(rename = "profileWarning", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "profileWarning",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub profile_warning: Option<String>,
     #[serde(rename = "tabId", default)]
     pub tab_id: Option<String>,
@@ -1315,13 +1483,26 @@ pub struct PreviewAutomationStatus {
     pub load_error: Option<PreviewAutomationLoadError>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub control: Option<PreviewAutomationStatusControl>,
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub dialog: Option<Option<PreviewAutomationStatusDialog>>,
-    #[serde(rename = "viewportSetting", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "viewportSetting",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub viewport_setting: Option<PreviewSessionSnapshotViewport>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub viewport: Option<PreviewRenderedViewportSize>,
-    #[serde(rename = "fileChooser", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "fileChooser",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub file_chooser: Option<Option<PreviewAutomationStatusFileChooser>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub downloads: Option<Vec<PreviewAutomationStatusDownloadsItem>>,
@@ -1329,7 +1510,11 @@ pub struct PreviewAutomationStatus {
     pub tabs: Option<Vec<PreviewAutomationStatusTabsItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profiles: Option<Vec<PreviewAutomationProfile>>,
-    #[serde(rename = "defaultProfileId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "defaultProfileId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default_profile_id: Option<String>,
 }
 
@@ -1411,7 +1596,11 @@ pub struct PreviewAutomationWaitForInput {
     /// Case counts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
-    #[serde(rename = "urlIncludes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "urlIncludes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub url_includes: Option<String>,
     /// Default 15000.
     #[serde(rename = "timeoutMs", default, skip_serializing_if = "Option::is_none")]

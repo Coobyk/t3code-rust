@@ -11,7 +11,11 @@ pub struct GuestThreadModel {
     pub name: String,
     #[serde(rename = "shortName", default, skip_serializing_if = "Option::is_none")]
     pub short_name: Option<String>,
-    #[serde(rename = "subProvider", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "subProvider",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sub_provider: Option<String>,
 }
 

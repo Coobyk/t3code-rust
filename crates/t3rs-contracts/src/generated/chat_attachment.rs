@@ -18,7 +18,8 @@ pub const PROVIDER_SEND_TURN_MAX_INPUT_CHARS: i64 = 120000;
 
 /// Upstream `PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES`.
 /// JSON encoding of the upstream constant.
-pub const PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES_JSON: &str = r#"["image/gif","image/jpeg","image/png","image/webp"]"#;
+pub const PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES_JSON: &str =
+    r#"["image/gif","image/jpeg","image/png","image/webp"]"#;
 
 /// Upstream `SNAP_SHOT_ACCESSIBILITY_MAX_NODES`.
 pub const SNAP_SHOT_ACCESSIBILITY_MAX_NODES: i64 = 10000;

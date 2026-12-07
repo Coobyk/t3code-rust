@@ -58,7 +58,11 @@ pub struct VcsProcessSpawnError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     pub cause: Json,
 }
@@ -79,18 +83,34 @@ pub struct VcsProcessExitError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     #[serde(rename = "exitCode")]
     pub exit_code: f64,
     pub detail: String,
-    #[serde(rename = "failureKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "failureKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub failure_kind: Option<VcsProcessExitErrorFailureKind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retryable: Option<bool>,
-    #[serde(rename = "stderrLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stderrLength",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stderr_length: Option<u64>,
-    #[serde(rename = "stderrTruncated", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "stderrTruncated",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub stderr_truncated: Option<bool>,
 }
 
@@ -101,7 +121,11 @@ pub struct VcsProcessTimeoutError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     #[serde(rename = "timeoutMs")]
     pub timeout_ms: f64,
@@ -114,7 +138,11 @@ pub struct VcsProcessStdinWriteError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     #[serde(rename = "stdinBytes")]
     pub stdin_bytes: u64,
@@ -136,7 +164,11 @@ pub struct VcsProcessOutputReadError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     pub stream: VcsProcessOutputReadErrorStream,
     pub cause: Json,
@@ -156,7 +188,11 @@ pub struct VcsProcessOutputLimitError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
     pub stream: VcsProcessOutputLimitErrorStream,
     #[serde(rename = "maxBytes")]
@@ -172,7 +208,11 @@ pub struct VcsProcessMissingExitCodeError {
     pub operation: String,
     pub command: String,
     pub cwd: String,
-    #[serde(rename = "argumentCount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "argumentCount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub argument_count: Option<u64>,
 }
 

@@ -10,7 +10,8 @@ pub const CLOUD_SPEECH_LABELS_JSON: &str = r#"{"openai":"OpenAI","xai":"Grok Voi
 
 /// Upstream `CLOUD_SPEECH_PROVIDER_NAMES`.
 /// JSON encoding of the upstream constant.
-pub const CLOUD_SPEECH_PROVIDER_NAMES_JSON: &str = r#"{"openai":"OpenAI","xai":"xAI","openrouter":"OpenRouter","elevenlabs":"ElevenLabs"}"#;
+pub const CLOUD_SPEECH_PROVIDER_NAMES_JSON: &str =
+    r#"{"openai":"OpenAI","xai":"xAI","openrouter":"OpenRouter","elevenlabs":"ElevenLabs"}"#;
 
 /// Upstream `DEFAULT_OPENROUTER_TRANSCRIPTION_MODEL`.
 pub const DEFAULT_OPENROUTER_TRANSCRIPTION_MODEL: &str = r#"openai/whisper-large-v3-turbo"#;
@@ -106,7 +107,11 @@ pub struct EnvironmentSpeechModelBenchmarkAccuracyValue {
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1 {
-    #[serde(default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cpu: Option<Option<f64>>,
     #[serde(default)]
     pub accelerated: Option<f64>,
@@ -116,7 +121,9 @@ pub struct EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1 {
 #[serde(untagged)]
 #[allow(clippy::large_enum_variant)]
 pub enum EnvironmentSpeechModelBenchmarkSecondsPer30s {
-    EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1(EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1),
+    EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1(
+        EnvironmentSpeechModelBenchmarkSecondsPer30sVariant1,
+    ),
     Number(f64),
 }
 
@@ -125,7 +132,12 @@ pub struct EnvironmentSpeechModelBenchmark {
     pub accuracy: BTreeMap<String, EnvironmentSpeechModelBenchmarkAccuracyValue>,
     #[serde(rename = "secondsPer30s", default)]
     pub seconds_per30s: Option<EnvironmentSpeechModelBenchmarkSecondsPer30s>,
-    #[serde(rename = "cpuSecondsPer30s", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "cpuSecondsPer30s",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cpu_seconds_per30s: Option<Option<f64>>,
 }
 
@@ -160,7 +172,11 @@ pub struct EnvironmentSpeechModel {
     pub state: EnvironmentSpeechModelState,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub downloaded: Option<f64>,
-    #[serde(rename = "linkedFrom", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linkedFrom",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linked_from: Option<String>,
 }
 
@@ -198,7 +214,11 @@ pub struct SpeechPostProcessingOptions {
     pub speech_custom_words: Vec<ClientServerSettingsPatchSpeechProjectCustomWordsItem>,
     #[serde(rename = "speechPostProcessingPrompt")]
     pub speech_post_processing_prompt: SpeechPostProcessingPromptSettings,
-    #[serde(rename = "speechCorrectionWord", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speechCorrectionWord",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speech_correction_word: Option<String>,
 }
 
@@ -271,22 +291,42 @@ pub struct EnvironmentSpeechStatusVariant2 {
     pub size: f64,
     #[serde(rename = "supportsStreaming")]
     pub supports_streaming: bool,
-    #[serde(rename = "supportsBufferedStreaming", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsBufferedStreaming",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_buffered_streaming: Option<bool>,
-    #[serde(rename = "supportsModelLinking", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsModelLinking",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_model_linking: Option<bool>,
     #[serde(rename = "supportsTranslation")]
     pub supports_translation: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub languages: Option<Vec<String>>,
-    #[serde(rename = "supportsLanguageDetection", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "supportsLanguageDetection",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub supports_language_detection: Option<bool>,
     pub acceleration: String,
-    #[serde(rename = "benchmarkTier", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "benchmarkTier",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub benchmark_tier: Option<SpeechBenchmarkTier>,
     #[serde(rename = "modelUnloadTimeout")]
     pub model_unload_timeout: SpeechModelUnloadTimeout,
-    #[serde(rename = "modelLoadState", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "modelLoadState",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub model_load_state: Option<EnvironmentSpeechStatusVariant2ModelLoadState>,
     #[serde(rename = "gpuDevices")]
     pub gpu_devices: Vec<SpeechGpuDevice>,
@@ -369,13 +409,25 @@ pub struct SpeechTranscriptionOptions {
     pub speech_translate_to_english: bool,
     #[serde(rename = "speechCustomWords")]
     pub speech_custom_words: Vec<ClientServerSettingsPatchSpeechProjectCustomWordsItem>,
-    #[serde(rename = "speechHints", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speechHints",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speech_hints: Option<Vec<String>>,
     #[serde(rename = "speechRemoveFillerWords")]
     pub speech_remove_filler_words: bool,
-    #[serde(rename = "speechCorrectionWord", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speechCorrectionWord",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speech_correction_word: Option<String>,
-    #[serde(rename = "speechSilenceFiltering", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "speechSilenceFiltering",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub speech_silence_filtering: Option<bool>,
 }
 

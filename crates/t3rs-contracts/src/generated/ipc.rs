@@ -35,7 +35,11 @@ pub struct ContextMenuItemSchema {
     pub icon: Option<String>,
     #[serde(rename = "iconImage", default, skip_serializing_if = "Option::is_none")]
     pub icon_image: Option<String>,
-    #[serde(rename = "separatorBefore", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "separatorBefore",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub separator_before: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked: Option<bool>,
@@ -178,7 +182,11 @@ string_enum!(
 pub struct DesktopCaptureHelperState {
     pub status: DesktopCaptureHelperStateStatus,
     pub message: String,
-    #[serde(rename = "feedbackAvailable", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "feedbackAvailable",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub feedback_available: Option<bool>,
 }
 
@@ -195,7 +203,11 @@ pub struct DesktopCliCommandStateSchema {
     pub installed_path: Option<String>,
     #[serde(rename = "onPath")]
     pub on_path: bool,
-    #[serde(rename = "shadowedBy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shadowedBy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shadowed_by: Option<String>,
     #[serde(rename = "pathSetup", default, skip_serializing_if = "Option::is_none")]
     pub path_setup: Option<DesktopCliCommandStateSchemaPathSetup>,
@@ -225,13 +237,22 @@ pub struct DesktopDiscoveredSshHostSchema {
 pub struct DesktopEnvironmentBootstrapSchema {
     pub id: String,
     pub label: String,
-    #[serde(rename = "runningDistro", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "runningDistro",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub running_distro: Option<Option<String>>,
     #[serde(rename = "httpBaseUrl", default)]
     pub http_base_url: Option<String>,
     #[serde(rename = "wsBaseUrl", default)]
     pub ws_base_url: Option<String>,
-    #[serde(rename = "bootstrapToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "bootstrapToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bootstrap_token: Option<String>,
 }
 
@@ -384,7 +405,11 @@ pub struct DesktopPreviewAnnotationVoiceEventSchema {
     pub session_id: String,
     pub text: String,
     pub cursor: u64,
-    #[serde(rename = "selectionEnd", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "selectionEnd",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub selection_end: Option<u64>,
     pub action: DesktopPreviewAnnotationVoiceEventSchemaAction,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -467,7 +492,11 @@ pub struct DesktopPreviewConfigInputSchema {
     pub environment_id: EnvironmentId,
     #[serde(rename = "profileId", default, skip_serializing_if = "Option::is_none")]
     pub profile_id: Option<String>,
-    #[serde(rename = "tunnelLoopback", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "tunnelLoopback",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tunnel_loopback: Option<bool>,
 }
 
@@ -491,9 +520,17 @@ pub struct DesktopPreviewCreateTabInputSchemaServerTab {
 pub struct DesktopPreviewCreateTabInputSchema {
     #[serde(rename = "tabId")]
     pub tab_id: String,
-    #[serde(rename = "zoomFactor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "zoomFactor",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub zoom_factor: Option<f64>,
-    #[serde(rename = "colorScheme", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "colorScheme",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub color_scheme: Option<DesktopPreviewCreateTabInputSchemaColorScheme>,
     #[serde(rename = "serverTab", default, skip_serializing_if = "Option::is_none")]
     pub server_tab: Option<DesktopPreviewCreateTabInputSchemaServerTab>,
@@ -740,7 +777,11 @@ pub struct DesktopSnapShotAnimationDestinationDetails {
     pub app_name: String,
     #[serde(rename = "windowTitle")]
     pub window_title: String,
-    #[serde(rename = "appIconDataUrl", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "appIconDataUrl",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub app_icon_data_url: Option<String>,
 }
 
@@ -893,38 +934,90 @@ pub struct DesktopSnapShotState {
     pub mode: DesktopSnapShotMode,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub windows: Option<bool>,
-    #[serde(rename = "linuxDesktop", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linuxDesktop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linux_desktop: Option<DesktopSnapShotStateLinuxDesktop>,
-    #[serde(rename = "linuxBackend", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linuxBackend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linux_backend: Option<DesktopSnapShotStateLinuxBackend>,
-    #[serde(rename = "linuxFeedbackAvailable", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "linuxFeedbackAvailable",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub linux_feedback_available: Option<bool>,
     pub shortcut: SnapShotShortcut,
     #[serde(rename = "shortcutRegistered")]
     pub shortcut_registered: bool,
-    #[serde(rename = "shortcutPending", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutPending",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_pending: Option<bool>,
-    #[serde(rename = "shortcutCanRetry", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutCanRetry",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_can_retry: Option<bool>,
-    #[serde(rename = "shortcutLabel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutLabel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_label: Option<String>,
     #[serde(rename = "shortcutMessage", default)]
     pub shortcut_message: Option<String>,
-    #[serde(rename = "shortcutBinding", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutBinding",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_binding: Option<String>,
-    #[serde(rename = "shortcutConfigPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutConfigPath",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_config_path: Option<String>,
-    #[serde(rename = "shortcutActionRegistered", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutActionRegistered",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_action_registered: Option<bool>,
-    #[serde(rename = "gnomeExtension", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gnomeExtension",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub gnome_extension: Option<DesktopCaptureExtensionState>,
     #[serde(rename = "kdeHelper", default, skip_serializing_if = "Option::is_none")]
     pub kde_helper: Option<DesktopCaptureHelperState>,
-    #[serde(rename = "hyprlandHelper", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "hyprlandHelper",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub hyprland_helper: Option<DesktopCaptureHelperState>,
-    #[serde(rename = "macPermissions", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "macPermissions",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub mac_permissions: Option<DesktopSnapShotStateMacPermissions>,
-    #[serde(rename = "shortcutVerified", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "shortcutVerified",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub shortcut_verified: Option<bool>,
     #[serde(default)]
     pub message: Option<String>,
@@ -971,19 +1064,39 @@ pub struct DesktopSshEnvironmentBootstrapSchema {
     pub ws_base_url: String,
     #[serde(rename = "pairingToken", default)]
     pub pairing_token: Option<String>,
-    #[serde(rename = "tunnelClaim", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "tunnelClaim",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub tunnel_claim: Option<String>,
-    #[serde(rename = "remotePort", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remotePort",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_port: Option<f64>,
-    #[serde(rename = "remoteServerKind", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteServerKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_server_kind: Option<DesktopSshEnvironmentBootstrapSchemaRemoteServerKind>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct DesktopSshEnvironmentEnsureOptionsSchema {
-    #[serde(rename = "issuePairingToken", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "issuePairingToken",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub issue_pairing_token: Option<bool>,
-    #[serde(rename = "claimTunnel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "claimTunnel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub claim_tunnel: Option<bool>,
 }
 
@@ -1056,7 +1169,11 @@ pub struct DesktopUpdateReleaseNoteSchema {
     pub items: Vec<String>,
     #[serde(rename = "totalItems")]
     pub total_items: f64,
-    #[serde(rename = "releasedAt", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "releasedAt",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub released_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub intro: Option<String>,
@@ -1111,11 +1228,23 @@ pub struct DesktopUpdateStateSchema {
     pub error_context: Option<DesktopUpdateStateSchemaErrorContext>,
     #[serde(rename = "canRetry")]
     pub can_retry: bool,
-    #[serde(rename = "notAppliedVersion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "notAppliedVersion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub not_applied_version: Option<String>,
-    #[serde(rename = "channelBlockedByPolicy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "channelBlockedByPolicy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub channel_blocked_by_policy: Option<bool>,
-    #[serde(rename = "trackMismatch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackMismatch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub track_mismatch: Option<DesktopUpdateStateSchemaTrackMismatch>,
 }
 
@@ -1172,17 +1301,34 @@ pub struct PersistedSavedEnvironmentRecordSchema {
     pub created_at: String,
     #[serde(rename = "lastConnectedAt", default)]
     pub last_connected_at: Option<String>,
-    #[serde(rename = "desktopSsh", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "desktopSsh",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub desktop_ssh: Option<DesktopSshEnvironmentTargetSchema>,
-    #[serde(rename = "relayManaged", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "relayManaged",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub relay_managed: Option<PersistedSavedEnvironmentRecordSchemaRelayManaged>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct PickFolderOptionsSchema {
-    #[serde(rename = "initialPath", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "initialPath",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub initial_path: Option<Option<String>>,
-    #[serde(rename = "targetEnvironmentId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "targetEnvironmentId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub target_environment_id: Option<String>,
 }
 
@@ -1315,7 +1461,11 @@ string_enum!(
 pub struct PreviewAnnotationSubmissionResultSchema {
     pub annotation: PreviewAnnotationPayloadSchema,
     pub submission: PreviewAnnotationSubmissionSchema,
-    #[serde(rename = "screenshotFailed", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "screenshotFailed",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub screenshot_failed: Option<bool>,
 }
 

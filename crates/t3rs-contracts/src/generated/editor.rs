@@ -10,7 +10,8 @@ pub const EDITORS_JSON: &str = r#"[{"id":"cursor","label":"Cursor","commands":["
 
 /// Upstream `LOCAL_FILE_LINK_SCHEMES`.
 /// JSON encoding of the upstream constant.
-pub const LOCAL_FILE_LINK_SCHEMES_JSON: &str = r#"["cursor","vscode","vscode-insiders","vscodium"]"#;
+pub const LOCAL_FILE_LINK_SCHEMES_JSON: &str =
+    r#"["cursor","vscode","vscode-insiders","vscodium"]"#;
 
 /// Upstream `REMOTE_CAPABLE_EDITOR_IDS`.
 /// JSON encoding of the upstream constant.
@@ -108,7 +109,11 @@ pub struct LaunchEditorInput {
     pub editor: EditorId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub position: Option<LaunchEditorInputPosition>,
-    #[serde(rename = "projectRoot", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "projectRoot",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub project_root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reveal: Option<bool>,

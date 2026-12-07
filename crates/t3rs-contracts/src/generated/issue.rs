@@ -35,7 +35,11 @@ pub struct IssueLabelCandidate {
 pub struct IssueCandidates {
     pub labels: Vec<IssueLabelCandidate>,
     pub assignees: Vec<IssueAssigneeCandidate>,
-    #[serde(rename = "assigneeSearch", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "assigneeSearch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub assignee_search: Option<bool>,
     pub truncated: bool,
 }
@@ -65,7 +69,11 @@ pub struct IssueCapabilities {
     pub linked_pull_requests: bool,
     pub events: bool,
     pub search: bool,
-    #[serde(rename = "internalComments", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "internalComments",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub internal_comments: Option<bool>,
 }
 
@@ -165,7 +173,11 @@ string_enum!(
 pub struct IssueState {
     pub category: IssueStateCategory,
     pub name: String,
-    #[serde(rename = "closeReason", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "closeReason",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub close_reason: Option<String>,
 }
 
@@ -273,11 +285,19 @@ pub struct IssueDetail {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reactions: Option<Vec<PullRequestReaction>>,
     pub comments: Vec<IssueComment>,
-    #[serde(rename = "commentAudiences", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commentAudiences",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub comment_audiences: Option<bool>,
     #[serde(rename = "commentsCursor", default)]
     pub comments_cursor: Option<String>,
-    #[serde(rename = "commentsUnavailable", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "commentsUnavailable",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub comments_unavailable: Option<bool>,
     pub events: Vec<IssueEvent>,
     #[serde(rename = "linkedPullRequests")]
@@ -389,7 +409,11 @@ pub struct IssueListInput {
     pub involvement: Option<IssueListInputInvolvement>,
     #[serde(rename = "projectId", default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
-    #[serde(rename = "excludeProjectIds", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "excludeProjectIds",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub exclude_project_ids: Option<Vec<ProjectId>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
@@ -559,7 +583,11 @@ pub struct IssueTemplate {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct IssueTemplateList {
     pub templates: Vec<IssueTemplate>,
-    #[serde(rename = "externalTemplates", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "externalTemplates",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub external_templates: Option<Vec<IssueExternalTemplate>>,
     #[serde(rename = "blankIssuesEnabled")]
     pub blank_issues_enabled: bool,
@@ -571,7 +599,11 @@ pub struct IssueTrackerProjectBinding {
     #[serde(rename = "accountId", default, skip_serializing_if = "Option::is_none")]
     pub account_id: Option<IssueTrackerAccountId>,
     pub scope: String,
-    #[serde(rename = "additionalScopes", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "additionalScopes",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub additional_scopes: Option<Vec<String>>,
 }
 
@@ -590,7 +622,11 @@ pub struct IssueTrackerConnectInput {
     pub tracker: IssueTrackerKind,
     #[serde(rename = "accountId", default, skip_serializing_if = "Option::is_none")]
     pub account_id: Option<IssueTrackerAccountId>,
-    #[serde(rename = "addAccount", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "addAccount",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub add_account: Option<bool>,
     #[serde(default)]
     pub token: Option<String>,
@@ -669,7 +705,11 @@ pub struct IssueTrackerConnectionList {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accounts: Option<Vec<IssueTrackerConnection>>,
     pub bindings: BTreeMap<ProjectId, IssueTrackerProjectBinding>,
-    #[serde(rename = "accountBindings", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "accountBindings",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub account_bindings: Option<BTreeMap<ProjectId, IssueTrackerProjectBinding>>,
 }
 

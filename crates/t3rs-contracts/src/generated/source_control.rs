@@ -27,17 +27,41 @@ pub struct ChangeRequest {
     pub state: ChangeRequestState,
     #[serde(rename = "isDraft", default, skip_serializing_if = "Option::is_none")]
     pub is_draft: Option<bool>,
-    #[serde(rename = "closedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "closedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub closed_at: Option<Option<String>>,
-    #[serde(rename = "mergedAt", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "mergedAt",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub merged_at: Option<Option<String>>,
     #[serde(rename = "updatedAt")]
     pub updated_at: EffectOption<DateTimeUtc>,
-    #[serde(rename = "isCrossRepository", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "isCrossRepository",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub is_cross_repository: Option<bool>,
-    #[serde(rename = "headRepositoryNameWithOwner", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "headRepositoryNameWithOwner",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub head_repository_name_with_owner: Option<Option<String>>,
-    #[serde(rename = "headRepositoryOwnerLogin", default, with = "double_option", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "headRepositoryOwnerLogin",
+        default,
+        with = "double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub head_repository_owner_login: Option<Option<String>>,
 }
 
@@ -147,7 +171,11 @@ pub struct SourceControlProviderAuthAccountsItem {
     pub authenticated: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
-    #[serde(rename = "environmentVariable", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "environmentVariable",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment_variable: Option<String>,
 }
 
@@ -210,7 +238,11 @@ pub struct SourceControlPublishRepositoryInput {
     pub provider: SourceControlProviderKind,
     pub repository: String,
     pub visibility: SourceControlRepositoryVisibility,
-    #[serde(rename = "remoteName", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "remoteName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub remote_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub protocol: Option<SourceControlCloneRepositoryInputProtocol>,
