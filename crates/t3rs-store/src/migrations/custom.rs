@@ -446,7 +446,7 @@ pub(super) async fn m100(conn: &mut SqliteConnection) -> Result<(), sqlx::Error>
             "CREATE INDEX IF NOT EXISTS orchestration_v2_projection_messages_deferred_command_idx
              ON orchestration_v2_projection_messages(thread_id, created_at, message_id)
              WHERE {}",
-            &*DEFERRED_COMMAND_MESSAGE_CONDITION
+            *DEFERRED_COMMAND_MESSAGE_CONDITION
         ),
     )
     .await?;
@@ -501,7 +501,7 @@ pub(super) async fn m107(conn: &mut SqliteConnection) -> Result<(), sqlx::Error>
             "CREATE INDEX orchestration_v2_projection_messages_deferred_command_idx
              ON orchestration_v2_projection_messages(thread_id, created_at, message_id)
              WHERE {}",
-            &*DEFERRED_COMMAND_MESSAGE_CONDITION
+            *DEFERRED_COMMAND_MESSAGE_CONDITION
         ),
     )
     .await
