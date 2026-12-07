@@ -48,7 +48,10 @@ pub const ACP_RAW_INPUT_PATH_KEYS: [&str; 3] = ["path", "filePath", "file_path"]
 
 fn has_scheme_or_drive_prefix(value: &str) -> bool {
     let mut chars = value.chars();
-    if !chars.next().is_some_and(|first| first.is_ascii_alphabetic()) {
+    if !chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic())
+    {
         return false;
     }
     for character in chars {
@@ -81,9 +84,14 @@ fn checkable_path(value: Option<&Value>) -> Option<&str> {
 }
 
 /// Both sets together; unknown stays unknown.
-pub fn merge_changed_paths(left: Option<&AcpChangedPaths>, right: Option<&AcpChangedPaths>) -> AcpChangedPaths {
+pub fn merge_changed_paths(
+    left: Option<&AcpChangedPaths>,
+    right: Option<&AcpChangedPaths>,
+) -> AcpChangedPaths {
     let (left, right) = match (left, right) {
-        (Some(AcpChangedPaths::Unknown), _) | (_, Some(AcpChangedPaths::Unknown)) => return AcpChangedPaths::Unknown,
+        (Some(AcpChangedPaths::Unknown), _) | (_, Some(AcpChangedPaths::Unknown)) => {
+            return AcpChangedPaths::Unknown
+        }
         (Some(AcpChangedPaths::Known(left)), Some(AcpChangedPaths::Known(right))) => (left, right),
         (Some(AcpChangedPaths::Known(only)), None) | (None, Some(AcpChangedPaths::Known(only))) => {
             return AcpChangedPaths::Known(only.clone());
@@ -102,7 +110,11 @@ pub fn merge_changed_paths(left: Option<&AcpChangedPaths>, right: Option<&AcpCha
             merged.push(path.clone());
         }
     }
-    if merged.len() > MAX_ACP_CHANGED_PATHS { AcpChangedPaths::Unknown } else { AcpChangedPaths::Known(merged) }
+    if merged.len() > MAX_ACP_CHANGED_PATHS {
+        AcpChangedPaths::Unknown
+    } else {
+        AcpChangedPaths::Known(merged)
+    }
 }
 
 /// Which files a tool call changes: its locations, its diffs and the path
@@ -126,7 +138,12 @@ pub fn changed_paths_of_tool_call(
     match locations {
         Some(Value::Array(locations)) => {
             for location in locations {
-                require(location.as_object().and_then(|location| location.get("path")), &mut complete);
+                require(
+                    location
+                        .as_object()
+                        .and_then(|location| location.get("path")),
+                    &mut complete,
+                );
             }
         }
         None | Some(Value::Null) => {}
@@ -136,7 +153,9 @@ pub fn changed_paths_of_tool_call(
         Some(Value::Array(entries)) => {
             for entry in entries {
                 let entry = entry.as_object();
-                let kind = entry.and_then(|entry| entry.get("type")).and_then(Value::as_str);
+                let kind = entry
+                    .and_then(|entry| entry.get("type"))
+                    .and_then(Value::as_str);
                 let Some(entry) = entry.filter(|_| kind == Some("diff")) else {
                     if !matches!(kind, Some("content" | "terminal")) {
                         complete = false;
@@ -152,14 +171,26 @@ pub fn changed_paths_of_tool_call(
                         }
                         for change in changes {
                             let change = change.as_object();
-                            match change.and_then(|change| change.get("operation")).and_then(Value::as_str) {
+                            match change
+                                .and_then(|change| change.get("operation"))
+                                .and_then(Value::as_str)
+                            {
                                 Some("move") => {
-                                    require(change.and_then(|change| change.get("oldPath")), &mut complete);
-                                    require(change.and_then(|change| change.get("path")), &mut complete);
+                                    require(
+                                        change.and_then(|change| change.get("oldPath")),
+                                        &mut complete,
+                                    );
+                                    require(
+                                        change.and_then(|change| change.get("path")),
+                                        &mut complete,
+                                    );
                                 }
                                 // A copy only reads its source.
                                 Some("add" | "delete" | "modify" | "copy") => {
-                                    require(change.and_then(|change| change.get("path")), &mut complete);
+                                    require(
+                                        change.and_then(|change| change.get("path")),
+                                        &mut complete,
+                                    );
                                 }
                                 // An unknown operation may write where its fields do not show.
                                 _ => complete = false,
@@ -188,7 +219,11 @@ pub fn changed_paths_of_tool_call(
 }
 
 pub fn changed_paths_of_tool_call_value(tool_call: &Value) -> AcpChangedPaths {
-    changed_paths_of_tool_call(tool_call.get("locations"), tool_call.get("content"), tool_call.get("rawInput"))
+    changed_paths_of_tool_call(
+        tool_call.get("locations"),
+        tool_call.get("content"),
+        tool_call.get("rawInput"),
+    )
 }
 
 /// The path is joined exactly as written; only the operating system may read it differently.
@@ -201,7 +236,11 @@ fn resolve_permission_path(path: &str, cwd: Option<&str>) -> Option<String> {
     }
     let cwd = cwd.filter(|cwd| !cwd.trim().is_empty())?;
     let separator = std::path::MAIN_SEPARATOR;
-    Some(if cwd.ends_with(separator) { format!("{cwd}{path}") } else { format!("{cwd}{separator}{path}") })
+    Some(if cwd.ends_with(separator) {
+        format!("{cwd}{path}")
+    } else {
+        format!("{cwd}{separator}{path}")
+    })
 }
 
 fn lexically_normalize(path: &Path) -> PathBuf {
@@ -256,7 +295,11 @@ fn canonical_path_for_containment(path: &str) -> Option<PathBuf> {
             return None;
         }
         missing_suffix.push(name);
-        candidate = if parent.as_os_str().is_empty() { PathBuf::from(".") } else { parent };
+        candidate = if parent.as_os_str().is_empty() {
+            PathBuf::from(".")
+        } else {
+            parent
+        };
     }
 }
 
@@ -314,7 +357,9 @@ fn mutation_stays_in_workspace(
     if changed_paths.is_empty() {
         return false;
     }
-    let process_cwd = std::env::current_dir().ok().and_then(|cwd| cwd.to_str().map(str::to_owned));
+    let process_cwd = std::env::current_dir()
+        .ok()
+        .and_then(|cwd| cwd.to_str().map(str::to_owned));
     let cwd = policy
         .cwd
         .as_deref()
@@ -324,7 +369,11 @@ fn mutation_stays_in_workspace(
     if let Some(cwd) = &cwd {
         roots.extend(canonical_path_for_containment(cwd));
     }
-    let sandbox_roots = sandbox_writable_roots.and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
+    let sandbox_roots = sandbox_writable_roots
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str);
     for root in sandbox_roots.chain(policy.extra_roots.iter().map(String::as_str)) {
         if let Some(resolved) = resolve_permission_path(root, cwd.as_deref()) {
             roots.extend(canonical_path_for_containment(&resolved));
@@ -336,7 +385,11 @@ fn mutation_stays_in_workspace(
     changed_paths.iter().all(|changed| {
         resolve_permission_path(changed, cwd.as_deref())
             .and_then(|resolved| canonical_path_for_containment(&resolved))
-            .is_some_and(|canonical| roots.iter().any(|root| path_is_within_root(&canonical, root)))
+            .is_some_and(|canonical| {
+                roots
+                    .iter()
+                    .any(|root| path_is_within_root(&canonical, root))
+            })
     })
 }
 
@@ -356,8 +409,13 @@ fn operation_disposition(
     match sandbox_type(policy) {
         Ok(Some("readOnly")) => Deny,
         Ok(Some("workspaceWrite")) => {
-            let writable_roots = policy.sandbox_policy.as_ref().and_then(|sandbox| sandbox.get("writableRoots"));
-            if is_mutation_kind(kind) && mutation_stays_in_workspace(policy, writable_roots, changed_paths) {
+            let writable_roots = policy
+                .sandbox_policy
+                .as_ref()
+                .and_then(|sandbox| sandbox.get("writableRoots"));
+            if is_mutation_kind(kind)
+                && mutation_stays_in_workspace(policy, writable_roots, changed_paths)
+            {
                 Allow
             } else {
                 Deny
@@ -370,7 +428,9 @@ fn operation_disposition(
             }
             if policy.runtime_mode == "auto-accept-edits" && policy.approval_policy.is_none() {
                 // Auto-accept covers file changes in the thread's own folders; the user decides the rest.
-                return if is_mutation_kind(kind) && mutation_stays_in_workspace(policy, None, changed_paths) {
+                return if is_mutation_kind(kind)
+                    && mutation_stays_in_workspace(policy, None, changed_paths)
+                {
                     Allow
                 } else {
                     Ask
@@ -383,7 +443,10 @@ fn operation_disposition(
 }
 
 /// How a `session/request_permission` request is answered without the user, if it can be.
-pub fn permission_disposition(policy: &AcpRuntimePolicy, request: &Value) -> AcpPermissionDisposition {
+pub fn permission_disposition(
+    policy: &AcpRuntimePolicy,
+    request: &Value,
+) -> AcpPermissionDisposition {
     let tool_call = request.get("toolCall").unwrap_or(&Value::Null);
     operation_disposition(
         policy,
@@ -399,14 +462,20 @@ pub fn mcp_tool_approval_elicitation_disposition(
     native_request_id: Option<&str>,
 ) -> Option<AcpPermissionDisposition> {
     let is_form = request.get("mode").and_then(Value::as_str) == Some("form");
-    let is_mcp_approval = request.pointer("/_meta/codex_approval_kind").and_then(Value::as_str)
+    let is_mcp_approval = request
+        .pointer("/_meta/codex_approval_kind")
+        .and_then(Value::as_str)
         == Some("mcp_tool_call")
         || native_request_id.is_some_and(|id| id.starts_with("mcp_tool_call_approval_"));
     if !is_form || !is_mcp_approval {
         return None;
     }
     // The authenticated MCP endpoint enforces scope; only explicit approval mode needs a prompt.
-    Some(if policy_requires_approval(policy) { AcpPermissionDisposition::Ask } else { AcpPermissionDisposition::Allow })
+    Some(if policy_requires_approval(policy) {
+        AcpPermissionDisposition::Ask
+    } else {
+        AcpPermissionDisposition::Allow
+    })
 }
 
 pub fn client_execute_disposition(policy: &AcpRuntimePolicy) -> AcpPermissionDisposition {
@@ -455,7 +524,11 @@ mod tests {
     use AcpPermissionDisposition::{Allow, Ask, Deny};
 
     fn policy(mode: &str, cwd: &Path) -> AcpRuntimePolicy {
-        AcpRuntimePolicy { runtime_mode: mode.to_owned(), cwd: cwd.to_str().map(str::to_owned), ..Default::default() }
+        AcpRuntimePolicy {
+            runtime_mode: mode.to_owned(),
+            cwd: cwd.to_str().map(str::to_owned),
+            ..Default::default()
+        }
     }
 
     fn edit(path: &str) -> Value {
@@ -475,7 +548,10 @@ mod tests {
     #[test]
     fn approval_required_asks_for_mutations() {
         let dir = tempfile::tempdir().unwrap();
-        assert_eq!(permission_disposition(&policy("approval-required", dir.path()), &edit("a.txt")), Ask);
+        assert_eq!(
+            permission_disposition(&policy("approval-required", dir.path()), &edit("a.txt")),
+            Ask
+        );
         let mut never = policy("approval-required", dir.path());
         never.approval_policy = Some(json!("never"));
         assert_eq!(permission_disposition(&never, &edit("a.txt")), Deny);
@@ -488,17 +564,35 @@ mod tests {
         let mut policy = policy("full-access", dir.path());
         policy.approval_policy = Some(json!("never"));
         policy.sandbox_policy = Some(json!({"type": "workspaceWrite"}));
-        assert_eq!(permission_disposition(&policy, &edit("new/file.txt")), Allow);
-        assert_eq!(permission_disposition(&policy, &edit("../escape.txt")), Deny);
+        assert_eq!(
+            permission_disposition(&policy, &edit("new/file.txt")),
+            Allow
+        );
+        assert_eq!(
+            permission_disposition(&policy, &edit("../escape.txt")),
+            Deny
+        );
         let outside_file = outside.path().join("x.txt");
-        assert_eq!(permission_disposition(&policy, &edit(outside_file.to_str().unwrap())), Deny);
+        assert_eq!(
+            permission_disposition(&policy, &edit(outside_file.to_str().unwrap())),
+            Deny
+        );
         // Unknown paths and non-mutations fail closed.
-        assert_eq!(permission_disposition(&policy, &json!({"toolCall": {"kind": "edit"}})), Deny);
+        assert_eq!(
+            permission_disposition(&policy, &json!({"toolCall": {"kind": "edit"}})),
+            Deny
+        );
         assert_eq!(permission_disposition(&policy, &edit("~/x")), Deny);
-        assert_eq!(permission_disposition(&policy, &json!({"toolCall": {"kind": "execute"}})), Deny);
+        assert_eq!(
+            permission_disposition(&policy, &json!({"toolCall": {"kind": "execute"}})),
+            Deny
+        );
         // A writable root or extra root widens the workspace.
         policy.extra_roots = vec![outside.path().to_str().unwrap().to_owned()];
-        assert_eq!(permission_disposition(&policy, &edit(outside_file.to_str().unwrap())), Allow);
+        assert_eq!(
+            permission_disposition(&policy, &edit(outside_file.to_str().unwrap())),
+            Allow
+        );
     }
 
     #[cfg(unix)]
@@ -507,7 +601,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let outside = tempfile::tempdir().unwrap();
         std::os::unix::fs::symlink(outside.path(), dir.path().join("link")).unwrap();
-        std::os::unix::fs::symlink(dir.path().join("missing-target"), dir.path().join("dangling")).unwrap();
+        std::os::unix::fs::symlink(
+            dir.path().join("missing-target"),
+            dir.path().join("dangling"),
+        )
+        .unwrap();
         let mut policy = policy("full-access", dir.path());
         policy.approval_policy = Some(json!("never"));
         policy.sandbox_policy = Some(json!({"type": "workspaceWrite"}));
@@ -522,7 +620,10 @@ mod tests {
         assert_eq!(permission_disposition(&policy, &edit("a.txt")), Allow);
         assert_eq!(permission_disposition(&policy, &edit("/etc/passwd")), Ask);
         assert_eq!(client_execute_disposition(&policy), Ask);
-        assert_eq!(client_execute_disposition(&self::policy("full-access", dir.path())), Allow);
+        assert_eq!(
+            client_execute_disposition(&self::policy("full-access", dir.path())),
+            Allow
+        );
     }
 
     #[test]
@@ -536,7 +637,10 @@ mod tests {
             ],
             "rawInput": {"file_path": "a", "filePath": null},
         }));
-        assert_eq!(known, AcpChangedPaths::Known(["a", "b", "c", "d", "e"].map(String::from).to_vec()));
+        assert_eq!(
+            known,
+            AcpChangedPaths::Known(["a", "b", "c", "d", "e"].map(String::from).to_vec())
+        );
         for unknown in [
             json!({"locations": "x"}),
             json!({"content": [{"type": "image"}]}),
@@ -545,7 +649,11 @@ mod tests {
             json!({"rawInput": {"path": "a\\b"}}),
             json!({"locations": [{}]}),
         ] {
-            assert_eq!(changed_paths_of_tool_call_value(&unknown), AcpChangedPaths::Unknown, "{unknown}");
+            assert_eq!(
+                changed_paths_of_tool_call_value(&unknown),
+                AcpChangedPaths::Unknown,
+                "{unknown}"
+            );
         }
     }
 
@@ -554,10 +662,19 @@ mod tests {
         let a = AcpChangedPaths::Known(vec!["a".into()]);
         let b = AcpChangedPaths::Known(vec!["a".into(), "b".into()]);
         assert_eq!(merge_changed_paths(Some(&a), Some(&b)), b);
-        assert_eq!(merge_changed_paths(Some(&a), Some(&AcpChangedPaths::Unknown)), AcpChangedPaths::Unknown);
-        assert_eq!(merge_changed_paths(None, None), AcpChangedPaths::Known(vec![]));
+        assert_eq!(
+            merge_changed_paths(Some(&a), Some(&AcpChangedPaths::Unknown)),
+            AcpChangedPaths::Unknown
+        );
+        assert_eq!(
+            merge_changed_paths(None, None),
+            AcpChangedPaths::Known(vec![])
+        );
         let many = AcpChangedPaths::Known((0..256).map(|n| n.to_string()).collect());
-        assert_eq!(merge_changed_paths(Some(&a), Some(&many)), AcpChangedPaths::Unknown);
+        assert_eq!(
+            merge_changed_paths(Some(&a), Some(&many)),
+            AcpChangedPaths::Unknown
+        );
     }
 
     #[test]
@@ -577,11 +694,36 @@ mod tests {
     fn mcp_elicitation_disposition() {
         let dir = tempfile::tempdir().unwrap();
         let request = json!({"mode": "form", "_meta": {"codex_approval_kind": "mcp_tool_call"}});
-        assert_eq!(mcp_tool_approval_elicitation_disposition(&policy("approval-required", dir.path()), &request, None), Some(Ask));
-        assert_eq!(mcp_tool_approval_elicitation_disposition(&policy("full-access", dir.path()), &request, None), Some(Allow));
-        assert_eq!(mcp_tool_approval_elicitation_disposition(&policy("full-access", dir.path()), &json!({"mode": "form"}), Some("x")), None);
         assert_eq!(
-            mcp_tool_approval_elicitation_disposition(&policy("full-access", dir.path()), &json!({"mode": "form"}), Some("mcp_tool_call_approval_1")),
+            mcp_tool_approval_elicitation_disposition(
+                &policy("approval-required", dir.path()),
+                &request,
+                None
+            ),
+            Some(Ask)
+        );
+        assert_eq!(
+            mcp_tool_approval_elicitation_disposition(
+                &policy("full-access", dir.path()),
+                &request,
+                None
+            ),
+            Some(Allow)
+        );
+        assert_eq!(
+            mcp_tool_approval_elicitation_disposition(
+                &policy("full-access", dir.path()),
+                &json!({"mode": "form"}),
+                Some("x")
+            ),
+            None
+        );
+        assert_eq!(
+            mcp_tool_approval_elicitation_disposition(
+                &policy("full-access", dir.path()),
+                &json!({"mode": "form"}),
+                Some("mcp_tool_call_approval_1")
+            ),
             Some(Allow)
         );
     }

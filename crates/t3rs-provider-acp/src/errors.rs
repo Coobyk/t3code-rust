@@ -3,7 +3,7 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 /// JSON-RPC request identifier: a string or a number.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -70,7 +70,12 @@ pub struct AcpRequestError {
 
 impl AcpRequestError {
     pub fn new(code: i64, message: impl Into<String>) -> Self {
-        Self { code, message: message.into(), data: None, method: None }
+        Self {
+            code,
+            message: message.into(),
+            data: None,
+            method: None,
+        }
     }
 
     pub fn with_data(mut self, data: Value) -> Self {
@@ -140,7 +145,10 @@ impl AcpRequestError {
 #[derive(Debug, Clone, thiserror::Error)]
 pub enum AcpError {
     #[error("Failed to spawn ACP process{}: {cause}", command.as_ref().map(|c| format!(" '{c}'")).unwrap_or_default())]
-    Spawn { command: Option<String>, cause: String },
+    Spawn {
+        command: Option<String>,
+        cause: String,
+    },
     #[error("{}", process_exited_message(*code, signal.as_deref(), stderr.as_deref()))]
     ProcessExited {
         code: Option<i32>,
@@ -176,7 +184,11 @@ fn process_exited_message(code: Option<i32>, signal: Option<&str>, stderr: Optio
 
 impl AcpError {
     pub fn transport(detail: impl Into<String>) -> Self {
-        Self::Transport { operation: None, method: None, detail: detail.into() }
+        Self::Transport {
+            operation: None,
+            method: None,
+            detail: detail.into(),
+        }
     }
 
     pub fn call_rpc(method: &str, detail: impl Into<String>) -> Self {
@@ -199,11 +211,13 @@ impl AcpError {
     }
 
     pub fn is_auth_required(&self) -> bool {
-        self.as_request().is_some_and(|error| error.code == AUTH_REQUIRED)
+        self.as_request()
+            .is_some_and(|error| error.code == AUTH_REQUIRED)
     }
 
     pub fn is_method_not_found(&self) -> bool {
-        self.as_request().is_some_and(|error| error.code == METHOD_NOT_FOUND)
+        self.as_request()
+            .is_some_and(|error| error.code == METHOD_NOT_FOUND)
     }
 
     /// The error a handler failure is reported as to the peer. Only request

@@ -10,7 +10,7 @@ use std::pin::Pin;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::sync::{mpsc, oneshot, watch};
 
@@ -135,10 +135,22 @@ impl AcpConnection {
             }
             state.pending.insert(identity.clone(), response_tx);
         }
-        let guard = PendingGuard { inner: &self.inner, identity: Some(identity) };
-        let line = encode(json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }));
+        let guard = PendingGuard {
+            inner: &self.inner,
+            identity: Some(identity),
+        };
+        let line =
+            encode(json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }));
         let (written_tx, written_rx) = oneshot::channel();
-        if self.inner.outgoing.send(Outgoing { line, written: Some(written_tx) }).is_err() {
+        if self
+            .inner
+            .outgoing
+            .send(Outgoing {
+                line,
+                written: Some(written_tx),
+            })
+            .is_err()
+        {
             return Err(self.inner.termination_error());
         }
         match written_rx.await {
@@ -171,10 +183,20 @@ impl AcpConnection {
         }
         let line = encode(json!({ "jsonrpc": "2.0", "method": method, "params": params }));
         let (written_tx, written_rx) = oneshot::channel();
-        if self.inner.outgoing.send(Outgoing { line, written: Some(written_tx) }).is_err() {
+        if self
+            .inner
+            .outgoing
+            .send(Outgoing {
+                line,
+                written: Some(written_tx),
+            })
+            .is_err()
+        {
             return Err(self.inner.termination_error());
         }
-        written_rx.await.unwrap_or_else(|_| Err(self.inner.termination_error()))
+        written_rx
+            .await
+            .unwrap_or_else(|_| Err(self.inner.termination_error()))
     }
 
     pub fn set_request_handler(&self, handler: RequestHandler) {
@@ -279,7 +301,10 @@ impl Inner {
                 "error": error.to_request_error().to_wire(),
             }),
         };
-        let _ = self.outgoing.send(Outgoing { line: encode(message), written: None });
+        let _ = self.outgoing.send(Outgoing {
+            line: encode(message),
+            written: None,
+        });
     }
 }
 
@@ -290,8 +315,11 @@ fn encode(message: Value) -> String {
     line
 }
 
-async fn write_loop<W>(inner: Arc<Inner>, mut writer: W, mut queue: mpsc::UnboundedReceiver<Outgoing>)
-where
+async fn write_loop<W>(
+    inner: Arc<Inner>,
+    mut writer: W,
+    mut queue: mpsc::UnboundedReceiver<Outgoing>,
+) where
     W: AsyncWrite + Unpin + Send + 'static,
 {
     let mut terminated = inner.terminated.subscribe();
@@ -385,12 +413,15 @@ where
             Ok(Value::Object(message)) => message,
             Ok(_) => {
                 inner.terminate(AcpError::ProtocolParse {
-                    detail: "ACP agent wrote a JSON value that is not a JSON-RPC message".to_owned(),
+                    detail: "ACP agent wrote a JSON value that is not a JSON-RPC message"
+                        .to_owned(),
                 });
                 return;
             }
             Err(cause) => {
-                inner.terminate(AcpError::ProtocolParse { detail: cause.to_string() });
+                inner.terminate(AcpError::ProtocolParse {
+                    detail: cause.to_string(),
+                });
                 return;
             }
         };
@@ -411,7 +442,14 @@ async fn dispatch(inner: &Arc<Inner>, mut message: Map<String, Value>, json_leng
             let inner = inner.clone();
             tokio::spawn(async move {
                 let result = match handler {
-                    Some(handler) => handler(IncomingRequest { id: id.clone(), method, params }).await,
+                    Some(handler) => {
+                        handler(IncomingRequest {
+                            id: id.clone(),
+                            method,
+                            params,
+                        })
+                        .await
+                    }
                     None => Err(AcpRequestError::method_not_found(&method).into()),
                 };
                 inner.send_response(&id, result);
@@ -455,7 +493,10 @@ async fn dispatch(inner: &Arc<Inner>, mut message: Map<String, Value>, json_leng
 
 /// Keeps the newest notifications that fit both limits, always including the latest.
 fn buffer_notification(state: &mut State, notification: IncomingNotification, json_length: usize) {
-    state.buffered.push_back(BufferedNotification { notification, json_length });
+    state.buffered.push_back(BufferedNotification {
+        notification,
+        json_length,
+    });
     state.buffered_length += json_length;
     while state.buffered.len() > 1
         && (state.buffered.len() > MAX_BUFFERED_RAW_NOTIFICATIONS
@@ -470,7 +511,7 @@ fn buffer_notification(state: &mut State, notification: IncomingNotification, js
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::io::{AsyncReadExt, DuplexStream, duplex, split};
+    use tokio::io::{duplex, split, AsyncReadExt, DuplexStream};
 
     struct Peer {
         reader: BufReader<tokio::io::ReadHalf<DuplexStream>>,
@@ -485,7 +526,10 @@ mod tests {
         }
 
         async fn write(&mut self, value: Value) {
-            self.writer.write_all(format!("{value}\n").as_bytes()).await.unwrap();
+            self.writer
+                .write_all(format!("{value}\n").as_bytes())
+                .await
+                .unwrap();
         }
     }
 
@@ -493,8 +537,15 @@ mod tests {
         let (client, agent) = duplex(1 << 20);
         let (client_read, client_write) = split(client);
         let (agent_read, agent_write) = split(agent);
-        let connection = AcpConnection::spawn(client_read, client_write, ConnectionOptions::default());
-        (connection, Peer { reader: BufReader::new(agent_read), writer: agent_write })
+        let connection =
+            AcpConnection::spawn(client_read, client_write, ConnectionOptions::default());
+        (
+            connection,
+            Peer {
+                reader: BufReader::new(agent_read),
+                writer: agent_write,
+            },
+        )
     }
 
     #[tokio::test]
@@ -502,12 +553,17 @@ mod tests {
         let (connection, mut peer) = connect();
         let call = tokio::spawn({
             let connection = connection.clone();
-            async move { connection.request("initialize", json!({"protocolVersion": 2})).await }
+            async move {
+                connection
+                    .request("initialize", json!({"protocolVersion": 2}))
+                    .await
+            }
         });
         let request = peer.read().await;
         assert_eq!(request["method"], "initialize");
         assert_eq!(request["id"], json!(RPC_REQUEST_ID_START));
-        peer.write(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"ok": true}})).await;
+        peer.write(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"ok": true}}))
+            .await;
         assert_eq!(call.await.unwrap().unwrap(), json!({"ok": true}));
     }
 
@@ -523,7 +579,10 @@ mod tests {
             .await;
         let error = call.await.unwrap().unwrap_err();
         assert!(error.is_auth_required());
-        assert_eq!(error.as_request().unwrap().method.as_deref(), Some("session/new"));
+        assert_eq!(
+            error.as_request().unwrap().method.as_deref(),
+            Some("session/new")
+        );
     }
 
     #[tokio::test]
@@ -534,7 +593,10 @@ mod tests {
             async move { connection.request("session/prompt", json!({})).await }
         });
         let request = peer.read().await;
-        connection.notify("session/cancel", json!({"sessionId": "s"})).await.unwrap();
+        connection
+            .notify("session/cancel", json!({"sessionId": "s"}))
+            .await
+            .unwrap();
         let cancel = peer.read().await;
         assert_eq!(request["method"], "session/prompt");
         assert_eq!(cancel["method"], "session/cancel");
@@ -554,12 +616,21 @@ mod tests {
                 }
             })
         }));
-        peer.write(json!({"jsonrpc": "2.0", "id": "a", "method": "ok", "params": [1]})).await;
-        assert_eq!(peer.read().await, json!({"jsonrpc": "2.0", "id": "a", "result": {"echo": [1]}}));
-        peer.write(json!({"jsonrpc": "2.0", "id": 7, "method": "leak"})).await;
+        peer.write(json!({"jsonrpc": "2.0", "id": "a", "method": "ok", "params": [1]}))
+            .await;
+        assert_eq!(
+            peer.read().await,
+            json!({"jsonrpc": "2.0", "id": "a", "result": {"echo": [1]}})
+        );
+        peer.write(json!({"jsonrpc": "2.0", "id": 7, "method": "leak"}))
+            .await;
         let response = peer.read().await;
-        assert_eq!(response["error"], json!({"code": -32603, "message": "Internal error"}));
-        peer.write(json!({"jsonrpc": "2.0", "id": 8, "method": "nope"})).await;
+        assert_eq!(
+            response["error"],
+            json!({"code": -32603, "message": "Internal error"})
+        );
+        peer.write(json!({"jsonrpc": "2.0", "id": 8, "method": "nope"}))
+            .await;
         assert_eq!(peer.read().await["error"]["code"], -32601);
     }
 
@@ -567,11 +638,15 @@ mod tests {
     async fn buffered_notifications_are_bounded_and_flushed_in_order() {
         let (connection, mut peer) = connect();
         for index in 0..40 {
-            peer.write(json!({"jsonrpc": "2.0", "method": "session/update", "params": {"n": index}})).await;
+            peer.write(
+                json!({"jsonrpc": "2.0", "method": "session/update", "params": {"n": index}}),
+            )
+            .await;
         }
         // A request round trip proves the reader has consumed every notification.
         connection.set_request_handler(Arc::new(|_| Box::pin(async { Ok(Value::Null) })));
-        peer.write(json!({"jsonrpc": "2.0", "id": 1, "method": "sync"})).await;
+        peer.write(json!({"jsonrpc": "2.0", "id": 1, "method": "sync"}))
+            .await;
         peer.read().await;
         let seen = Arc::new(Mutex::new(Vec::new()));
         let sink = seen.clone();
@@ -579,7 +654,9 @@ mod tests {
             .set_notification_handler(Arc::new(move |notification| {
                 let sink = sink.clone();
                 Box::pin(async move {
-                    sink.lock().unwrap().push(notification.params["n"].as_u64().unwrap());
+                    sink.lock()
+                        .unwrap()
+                        .push(notification.params["n"].as_u64().unwrap());
                 })
             }))
             .await;
@@ -595,8 +672,14 @@ mod tests {
         });
         peer.read().await;
         peer.writer.write_all(b"not json\n").await.unwrap();
-        assert!(matches!(call.await.unwrap(), Err(AcpError::ProtocolParse { .. })));
-        assert!(matches!(connection.terminated().await, AcpError::ProtocolParse { .. }));
+        assert!(matches!(
+            call.await.unwrap(),
+            Err(AcpError::ProtocolParse { .. })
+        ));
+        assert!(matches!(
+            connection.terminated().await,
+            AcpError::ProtocolParse { .. }
+        ));
         assert!(connection.notify("x", Value::Null).await.is_err());
     }
 
@@ -604,8 +687,14 @@ mod tests {
     async fn end_of_input_terminates() {
         let (connection, peer) = connect();
         drop(peer);
-        assert!(matches!(connection.terminated().await, AcpError::InputStreamEnded));
-        assert!(matches!(connection.request("x", Value::Null).await, Err(AcpError::InputStreamEnded)));
+        assert!(matches!(
+            connection.terminated().await,
+            AcpError::InputStreamEnded
+        ));
+        assert!(matches!(
+            connection.request("x", Value::Null).await,
+            Err(AcpError::InputStreamEnded)
+        ));
     }
 
     #[tokio::test]
@@ -618,8 +707,10 @@ mod tests {
         let request = peer.read().await;
         let id = request["id"].as_u64().unwrap();
         // A string response with the same digits is not this request's response.
-        peer.write(json!({"jsonrpc": "2.0", "id": id.to_string(), "result": "wrong"})).await;
-        peer.write(json!({"jsonrpc": "2.0", "id": id, "result": "right"})).await;
+        peer.write(json!({"jsonrpc": "2.0", "id": id.to_string(), "result": "wrong"}))
+            .await;
+        peer.write(json!({"jsonrpc": "2.0", "id": id, "result": "right"}))
+            .await;
         assert_eq!(call.await.unwrap().unwrap(), json!("right"));
         let mut rest = Vec::new();
         connection.close(AcpError::transport("done"));

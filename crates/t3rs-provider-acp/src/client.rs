@@ -7,7 +7,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::oneshot;
 
@@ -162,7 +162,8 @@ impl AcpClient {
             async move {
                 let error = connection.terminated().await;
                 if let Some(inner) = weak.upgrade() {
-                    let completions = std::mem::take(&mut inner.state.lock().unwrap().prompt_completions);
+                    let completions =
+                        std::mem::take(&mut inner.state.lock().unwrap().prompt_completions);
                     for (_, (_, sender)) in completions {
                         let _ = sender.send(Err(error.clone()));
                     }
@@ -195,7 +196,11 @@ impl AcpClient {
         let request = compat::to_negotiating_initialize_request(&payload);
         let response = self.call(methods::INITIALIZE, request).await?;
         let is_v2 = compat::is_v2_initialize_response(&response);
-        let normalized = if is_v2 { compat::normalize_initialize_response(&response) } else { response };
+        let normalized = if is_v2 {
+            compat::normalize_initialize_response(&response)
+        } else {
+            response
+        };
         let mut state = self.inner.state.lock().unwrap();
         state.generation = Some(if is_v2 { 2 } else { 1 });
         state.session_delete_supported =
@@ -204,12 +209,20 @@ impl AcpClient {
     }
 
     pub async fn authenticate(&self, payload: Value) -> AcpResult<Value> {
-        let method = if self.is_v1() { methods::V1_AUTHENTICATE } else { methods::AUTH_LOGIN };
+        let method = if self.is_v1() {
+            methods::V1_AUTHENTICATE
+        } else {
+            methods::AUTH_LOGIN
+        };
         self.call(method, payload).await
     }
 
     pub async fn logout(&self, payload: Value) -> AcpResult<Value> {
-        let method = if self.is_v1() { methods::V1_LOGOUT } else { methods::AUTH_LOGOUT };
+        let method = if self.is_v1() {
+            methods::V1_LOGOUT
+        } else {
+            methods::AUTH_LOGOUT
+        };
         self.call(method, payload).await
     }
 
@@ -217,7 +230,12 @@ impl AcpClient {
         if self.is_v1() {
             return self.call(methods::SESSION_NEW, payload).await;
         }
-        let response = self.call(methods::SESSION_NEW, compat::to_v2_session_request(&payload)).await?;
+        let response = self
+            .call(
+                methods::SESSION_NEW,
+                compat::to_v2_session_request(&payload),
+            )
+            .await?;
         Ok(compat::normalize_v2_session_setup_response(&response))
     }
 
@@ -246,7 +264,12 @@ impl AcpClient {
         if self.is_v1() {
             return self.call(methods::SESSION_FORK, payload).await;
         }
-        let response = self.call(methods::SESSION_FORK, compat::to_v2_session_request(&payload)).await?;
+        let response = self
+            .call(
+                methods::SESSION_FORK,
+                compat::to_v2_session_request(&payload),
+            )
+            .await?;
         Ok(compat::normalize_v2_session_setup_response(&response))
     }
 
@@ -305,9 +328,15 @@ impl AcpClient {
             return self.call(methods::SESSION_SET_CONFIG_OPTION, payload).await;
         }
         let mut request = payload;
-        let kind = if request.get("type").and_then(Value::as_str) == Some("boolean") { "boolean" } else { "id" };
+        let kind = if request.get("type").and_then(Value::as_str) == Some("boolean") {
+            "boolean"
+        } else {
+            "id"
+        };
         request["type"] = json!(kind);
-        let response = self.call(methods::SESSION_SET_CONFIG_OPTION, request).await?;
+        let response = self
+            .call(methods::SESSION_SET_CONFIG_OPTION, request)
+            .await?;
         Ok(json!({
             "configOptions": compat::normalize_config_options(response.get("configOptions")).unwrap_or(json!([])),
         }))
@@ -316,11 +345,23 @@ impl AcpClient {
     /// Sends a prompt and waits for the turn to end. On v2 the RPC only
     /// acknowledges the prompt; the turn ends with an idle `state_update`.
     /// `queued` settles when the prompt has been handed to the agent.
-    pub async fn prompt(&self, payload: Value, queued: Option<oneshot::Sender<()>>) -> AcpResult<Value> {
+    pub async fn prompt(
+        &self,
+        payload: Value,
+        queued: Option<oneshot::Sender<()>>,
+    ) -> AcpResult<Value> {
         if self.is_v1() {
-            return self.inner.connection.request_with_queued(methods::SESSION_PROMPT, payload, queued).await;
+            return self
+                .inner
+                .connection
+                .request_with_queued(methods::SESSION_PROMPT, payload, queued)
+                .await;
         }
-        let session_id = payload.get("sessionId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let session_id = payload
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
         let (sender, receiver) = oneshot::channel();
         let token = {
             let mut state = self.inner.state.lock().unwrap();
@@ -332,11 +373,20 @@ impl AcpClient {
             }
             state.next_prompt_token += 1;
             let token = state.next_prompt_token;
-            state.prompt_completions.insert(session_id.clone(), (token, sender));
+            state
+                .prompt_completions
+                .insert(session_id.clone(), (token, sender));
             token
         };
-        let _cleanup = PromptCleanup { inner: &self.inner, session_id: &session_id, token };
-        self.inner.connection.request_with_queued(methods::SESSION_PROMPT, payload, queued).await?;
+        let _cleanup = PromptCleanup {
+            inner: &self.inner,
+            session_id: &session_id,
+            token,
+        };
+        self.inner
+            .connection
+            .request_with_queued(methods::SESSION_PROMPT, payload, queued)
+            .await?;
         match receiver.await {
             Ok(result) => result,
             Err(_) => Err(self
@@ -348,7 +398,10 @@ impl AcpClient {
     }
 
     pub async fn cancel(&self, payload: Value) -> AcpResult<()> {
-        self.inner.connection.notify(methods::SESSION_CANCEL, payload).await
+        self.inner
+            .connection
+            .notify(methods::SESSION_CANCEL, payload)
+            .await
     }
 
     // --- raw access ----------------------------------------------------
@@ -364,15 +417,22 @@ impl AcpClient {
     // --- handler registration ------------------------------------------
 
     pub fn handle(&self, request: ClientRequest, handler: ClientRequestHandler) {
-        self.inner.state.lock().unwrap().core_handlers.insert(request, handler);
+        self.inner
+            .state
+            .lock()
+            .unwrap()
+            .core_handlers
+            .insert(request, handler);
     }
 
     pub async fn handle_session_update(&self, handler: ClientNotificationHandler) {
-        self.register_buffered(handler, |state| &mut state.session_update).await;
+        self.register_buffered(handler, |state| &mut state.session_update)
+            .await;
     }
 
     pub async fn handle_elicitation_complete(&self, handler: ClientNotificationHandler) {
-        self.register_buffered(handler, |state| &mut state.elicitation_complete).await;
+        self.register_buffered(handler, |state| &mut state.elicitation_complete)
+            .await;
     }
 
     async fn register_buffered(
@@ -385,7 +445,10 @@ impl AcpClient {
             let mut state = self.inner.state.lock().unwrap();
             let buffered = select(&mut state);
             buffered.handlers.push(handler);
-            (buffered.handlers.clone(), buffered.pending.drain(..).collect::<Vec<_>>())
+            (
+                buffered.handlers.clone(),
+                buffered.pending.drain(..).collect::<Vec<_>>(),
+            )
         };
         for notification in pending {
             run_notification_handlers(&handlers, notification).await;
@@ -397,11 +460,21 @@ impl AcpClient {
     }
 
     pub fn handle_ext_request(&self, method: &str, handler: ClientRequestHandler) {
-        self.inner.state.lock().unwrap().ext_request_handlers.insert(method.to_owned(), handler);
+        self.inner
+            .state
+            .lock()
+            .unwrap()
+            .ext_request_handlers
+            .insert(method.to_owned(), handler);
     }
 
     pub fn handle_ext_notification(&self, method: &str, handler: ClientNotificationHandler) {
-        self.inner.state.lock().unwrap().ext_notification_handlers.insert(method.to_owned(), handler);
+        self.inner
+            .state
+            .lock()
+            .unwrap()
+            .ext_notification_handlers
+            .insert(method.to_owned(), handler);
     }
 
     pub fn handle_unknown_ext_request(&self, handler: UnknownExtRequestHandler) {
@@ -422,7 +495,11 @@ struct PromptCleanup<'a> {
 impl Drop for PromptCleanup<'_> {
     fn drop(&mut self) {
         let mut state = self.inner.state.lock().unwrap();
-        if state.prompt_completions.get(self.session_id).is_some_and(|(token, _)| *token == self.token) {
+        if state
+            .prompt_completions
+            .get(self.session_id)
+            .is_some_and(|(token, _)| *token == self.token)
+        {
             state.prompt_completions.remove(self.session_id);
         }
     }
@@ -439,11 +516,17 @@ async fn run_notification_handlers(handlers: &[ClientNotificationHandler], notif
 
 impl Inner {
     async fn handle_request(&self, request: IncomingRequest) -> AcpResult<Value> {
-        let context = RequestContext { request_id: request.id.identity(), method: request.method.clone() };
+        let context = RequestContext {
+            request_id: request.id.identity(),
+            method: request.method.clone(),
+        };
         let Some(kind) = ClientRequest::from_method(&request.method) else {
             let (handler, unknown) = {
                 let state = self.state.lock().unwrap();
-                (state.ext_request_handlers.get(&request.method).cloned(), state.unknown_ext_request.clone())
+                (
+                    state.ext_request_handlers.get(&request.method).cloned(),
+                    state.unknown_ext_request.clone(),
+                )
             };
             return match (handler, unknown) {
                 (Some(handler), _) => handler(request.params, context).await,
@@ -476,7 +559,9 @@ impl Inner {
                 }
                 response
             }
-            ClientRequest::WriteTextFile | ClientRequest::TerminalKill | ClientRequest::TerminalRelease
+            ClientRequest::WriteTextFile
+            | ClientRequest::TerminalKill
+            | ClientRequest::TerminalRelease
                 if result.is_null() =>
             {
                 json!({})
@@ -511,11 +596,16 @@ impl Inner {
             method => {
                 let (handler, unknown) = {
                     let state = self.state.lock().unwrap();
-                    (state.ext_notification_handlers.get(method).cloned(), state.unknown_ext_notification.clone())
+                    (
+                        state.ext_notification_handlers.get(method).cloned(),
+                        state.unknown_ext_notification.clone(),
+                    )
                 };
                 let result = match (handler, unknown) {
                     (Some(handler), _) => handler(notification.params).await,
-                    (None, Some(unknown)) => unknown(notification.method.clone(), notification.params).await,
+                    (None, Some(unknown)) => {
+                        unknown(notification.method.clone(), notification.params).await
+                    }
                     (None, None) => Ok(()),
                 };
                 if let Err(error) = result {
@@ -545,10 +635,14 @@ impl Inner {
         let handlers = {
             let mut state = self.state.lock().unwrap();
             if is_idle {
-                let session_id = normalized.get("sessionId").and_then(Value::as_str).unwrap_or_default();
+                let session_id = normalized
+                    .get("sessionId")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
                 if let Some((_, completion)) = state.prompt_completions.remove(session_id) {
                     let stop_reason = update.get("stopReason").filter(|reason| !reason.is_null());
-                    let mut response = json!({ "stopReason": stop_reason.cloned().unwrap_or(json!("end_turn")) });
+                    let mut response =
+                        json!({ "stopReason": stop_reason.cloned().unwrap_or(json!("end_turn")) });
                     for key in ["usage", "error", "_meta"] {
                         if let Some(value) = update.get(key) {
                             response[key] = value.clone();

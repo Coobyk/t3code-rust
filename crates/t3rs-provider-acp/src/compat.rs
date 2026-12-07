@@ -5,7 +5,7 @@
 //! into v2 wire payloads. Payloads stay `serde_json::Value` so fields this
 //! client does not know survive untouched.
 
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 
 pub const PROTOCOL_VERSION: u64 = 2;
 
@@ -102,15 +102,25 @@ pub fn normalize_tool_call_update(update: &Value) -> Value {
     let Some(source) = object(update) else {
         return Value::Object(normalized);
     };
-    copy_if_present(source, &mut normalized, &["toolCallId", "name", "title", "kind", "status"]);
+    copy_if_present(
+        source,
+        &mut normalized,
+        &["toolCallId", "name", "title", "kind", "status"],
+    );
     if let Some(content) = source.get("content") {
         let content = match content.as_array() {
-            Some(entries) => Value::Array(entries.iter().map(normalize_tool_call_content).collect()),
+            Some(entries) => {
+                Value::Array(entries.iter().map(normalize_tool_call_content).collect())
+            }
             None => Value::Null,
         };
         normalized.insert("content".to_owned(), content);
     }
-    copy_if_present(source, &mut normalized, &["locations", "rawInput", "rawOutput", "_meta"]);
+    copy_if_present(
+        source,
+        &mut normalized,
+        &["locations", "rawInput", "rawOutput", "_meta"],
+    );
     Value::Object(normalized)
 }
 
@@ -124,18 +134,27 @@ pub fn normalize_config_option(option: &Value) -> Option<Value> {
     }
     let mut normalized = Map::new();
     normalized.insert("type".to_owned(), json!(kind));
-    normalized.insert("id".to_owned(), source.get("configId").cloned().unwrap_or(Value::Null));
+    normalized.insert(
+        "id".to_owned(),
+        source.get("configId").cloned().unwrap_or(Value::Null),
+    );
     copy_if_present(source, &mut normalized, &["name", "currentValue"]);
     if kind == "select" {
         copy_if_present(source, &mut normalized, &["options"]);
     }
-    copy_if_present(source, &mut normalized, &["description", "category", "_meta"]);
+    copy_if_present(
+        source,
+        &mut normalized,
+        &["description", "category", "_meta"],
+    );
     Some(Value::Object(normalized))
 }
 
 pub fn normalize_config_options(options: Option<&Value>) -> Option<Value> {
     let options = options?.as_array()?;
-    Some(Value::Array(options.iter().filter_map(normalize_config_option).collect()))
+    Some(Value::Array(
+        options.iter().filter_map(normalize_config_option).collect(),
+    ))
 }
 
 /// A notice is only a notice when it is well formed.
@@ -145,7 +164,10 @@ fn decode_notice_update(update: &Value) -> Option<Value> {
         return None;
     }
     let severity = source.get("severity")?.as_str()?;
-    let title = source.get("title")?.as_str().filter(|title| !title.is_empty())?;
+    let title = source
+        .get("title")?
+        .as_str()
+        .filter(|title| !title.is_empty())?;
     let mut notice = Map::new();
     notice.insert("sessionUpdate".to_owned(), json!("notice"));
     notice.insert("severity".to_owned(), json!(severity));
@@ -188,18 +210,25 @@ fn with_update(mut base: Map<String, Value>, update: Value) -> Value {
 pub fn normalize_session_update(notification: &Value) -> Value {
     let base = notification_base(notification);
     let update = notification.get("update").cloned().unwrap_or(Value::Null);
-    let kind = update.get("sessionUpdate").and_then(Value::as_str).unwrap_or("").to_owned();
+    let kind = update
+        .get("sessionUpdate")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
     match kind.as_str() {
         "user_message_chunk" | "agent_message_chunk" | "agent_thought_chunk" => {
             let mut known = update.clone();
-            known["content"] = normalize_content_block(update.get("content").unwrap_or(&Value::Null));
+            known["content"] =
+                normalize_content_block(update.get("content").unwrap_or(&Value::Null));
             with_update(base, known)
         }
         "user_message" | "agent_message" | "agent_thought" => {
             let mut known = update.clone();
             if let Some(content) = update.get("content") {
                 known["content"] = match content.as_array() {
-                    Some(blocks) => Value::Array(blocks.iter().map(normalize_content_block).collect()),
+                    Some(blocks) => {
+                        Value::Array(blocks.iter().map(normalize_content_block).collect())
+                    }
                     None => Value::Null,
                 };
             }
@@ -231,10 +260,15 @@ pub fn normalize_session_update(notification: &Value) -> Value {
             }
             with_update(base, normalized)
         }
-        "state_update" | "terminal_update" | "terminal_output_chunk" | "plan_update" | "plan_removed"
-        | "session_info_update" | "usage_update" | "compaction_update" | "compaction_summary_chunk" => {
-            with_update(base, update)
-        }
+        "state_update"
+        | "terminal_update"
+        | "terminal_output_chunk"
+        | "plan_update"
+        | "plan_removed"
+        | "session_info_update"
+        | "usage_update"
+        | "compaction_update"
+        | "compaction_summary_chunk" => with_update(base, update),
         "available_commands_update" => {
             let mut known = update.clone();
             let commands = update
@@ -274,7 +308,10 @@ pub fn normalize_v1_session_update(notification: &Value) -> Value {
     let Some(update) = notification.get("update") else {
         return normalized;
     };
-    let kind = update.get("sessionUpdate").and_then(Value::as_str).unwrap_or("");
+    let kind = update
+        .get("sessionUpdate")
+        .and_then(Value::as_str)
+        .unwrap_or("");
     match kind {
         // v1 passes unknown updates through raw, so a malformed notice must not reach consumers as one.
         "notice" => {
@@ -302,7 +339,10 @@ pub fn normalize_v1_session_update(notification: &Value) -> Value {
                             match fields.remove("input") {
                                 Some(input) if !input.is_null() => {
                                     let hint = input.get("hint").cloned().unwrap_or(Value::Null);
-                                    fields.insert("input".to_owned(), json!({ "type": "text", "hint": hint }));
+                                    fields.insert(
+                                        "input".to_owned(),
+                                        json!({ "type": "text", "hint": hint }),
+                                    );
                                 }
                                 _ => {}
                             }
@@ -325,7 +365,11 @@ pub fn to_v2_mcp_server(server: &Value) -> Value {
     let mut stdio = Map::new();
     stdio.insert("type".to_owned(), json!("stdio"));
     if let Some(source) = object(server) {
-        copy_if_present(source, &mut stdio, &["name", "command", "args", "env", "_meta"]);
+        copy_if_present(
+            source,
+            &mut stdio,
+            &["name", "command", "args", "env", "_meta"],
+        );
     }
     Value::Object(stdio)
 }
@@ -362,10 +406,17 @@ pub fn to_v2_session_request(request: &Value) -> Value {
 pub fn to_negotiating_initialize_request(request: &Value) -> Value {
     let capabilities = request.get("clientCapabilities");
     let mut v2_capabilities = Map::new();
-    if capabilities.and_then(|c| c.pointer("/auth/terminal")).and_then(Value::as_bool) == Some(true) {
+    if capabilities
+        .and_then(|c| c.pointer("/auth/terminal"))
+        .and_then(Value::as_bool)
+        == Some(true)
+    {
         v2_capabilities.insert("auth".to_owned(), json!({ "terminal": {} }));
     }
-    if let Some(elicitation) = capabilities.and_then(|c| c.get("elicitation")).filter(|v| !v.is_null()) {
+    if let Some(elicitation) = capabilities
+        .and_then(|c| c.get("elicitation"))
+        .filter(|v| !v.is_null())
+    {
         v2_capabilities.insert("elicitation".to_owned(), elicitation.clone());
     }
     if let Some(meta) = capabilities.and_then(|c| c.get("_meta")) {
@@ -396,7 +447,10 @@ pub fn is_v2_initialize_response(response: &Value) -> bool {
 fn normalize_auth_method(method: &Value) -> Option<Value> {
     let source = object(method)?;
     let mut base = Map::new();
-    base.insert("id".to_owned(), source.get("methodId").cloned().unwrap_or(Value::Null));
+    base.insert(
+        "id".to_owned(),
+        source.get("methodId").cloned().unwrap_or(Value::Null),
+    );
     copy_if_present(source, &mut base, &["name", "description", "_meta"]);
     match source.get("type").and_then(Value::as_str) {
         Some("env_var") => {
@@ -428,14 +482,21 @@ fn normalize_auth_method(method: &Value) -> Option<Value> {
         Some("terminal") => {
             base.insert("type".to_owned(), json!("terminal"));
             if let Some(args) = source.get("args").and_then(Value::as_array) {
-                let args = args.iter().filter(|argument| argument.is_string()).cloned().collect();
+                let args = args
+                    .iter()
+                    .filter(|argument| argument.is_string())
+                    .cloned()
+                    .collect();
                 base.insert("args".to_owned(), Value::Array(args));
             }
             if let Some(env) = source.get("env").and_then(Value::as_array) {
                 let mut variables = Map::new();
                 for variable in env {
                     if let Some(name) = variable.get("name").and_then(Value::as_str) {
-                        variables.insert(name.to_owned(), variable.get("value").cloned().unwrap_or(Value::Null));
+                        variables.insert(
+                            name.to_owned(),
+                            variable.get("value").cloned().unwrap_or(Value::Null),
+                        );
                     }
                 }
                 base.insert("env".to_owned(), Value::Object(variables));
@@ -448,10 +509,13 @@ fn normalize_auth_method(method: &Value) -> Option<Value> {
 
 /// Translates a v2 initialize response into the compat capability shape.
 pub fn normalize_initialize_response(response: &Value) -> Value {
-    let session = response.pointer("/capabilities/session").filter(|session| !session.is_null());
+    let session = response
+        .pointer("/capabilities/session")
+        .filter(|session| !session.is_null());
     let prompt = session.and_then(|session| session.get("prompt"));
     let mcp = session.and_then(|session| session.get("mcp"));
-    let has = |parent: Option<&Value>, key: &str| present(parent.and_then(|parent| parent.get(key)));
+    let has =
+        |parent: Option<&Value>, key: &str| present(parent.and_then(|parent| parent.get(key)));
     let mut capabilities = json!({
         "loadSession": session.is_some(),
         "promptCapabilities": {
@@ -487,7 +551,8 @@ pub fn normalize_initialize_response(response: &Value) -> Value {
         "agentCapabilities": capabilities,
     });
     if let Some(methods) = auth_methods {
-        normalized["authMethods"] = Value::Array(methods.iter().filter_map(normalize_auth_method).collect());
+        normalized["authMethods"] =
+            Value::Array(methods.iter().filter_map(normalize_auth_method).collect());
     }
     if let Some(meta) = response.get("_meta") {
         normalized["_meta"] = meta.clone();
@@ -512,8 +577,13 @@ pub fn normalize_v2_session_setup_response(response: &Value) -> Value {
 /// v2 permission requests name a subject; the compat shape always has a tool call.
 pub fn normalize_permission_request(request: &Value, request_identity: &str) -> Value {
     let subject = request.get("subject");
-    let subject_type = subject.and_then(|subject| subject.get("type")).and_then(Value::as_str);
-    let tool_call = match (subject_type, subject.and_then(|subject| subject.get("toolCall"))) {
+    let subject_type = subject
+        .and_then(|subject| subject.get("type"))
+        .and_then(Value::as_str);
+    let tool_call = match (
+        subject_type,
+        subject.and_then(|subject| subject.get("toolCall")),
+    ) {
         (Some("tool_call"), Some(tool_call)) => normalize_tool_call_update(tool_call),
         _ => {
             let command_id = subject
@@ -529,7 +599,11 @@ pub fn normalize_permission_request(request: &Value, request_identity: &str) -> 
     };
     let mut normalized = Map::new();
     if let Some(source) = object(request) {
-        copy_if_present(source, &mut normalized, &["sessionId", "title", "description", "subject"]);
+        copy_if_present(
+            source,
+            &mut normalized,
+            &["sessionId", "title", "description", "subject"],
+        );
         normalized.insert("toolCall".to_owned(), tool_call);
         copy_if_present(source, &mut normalized, &["options", "_meta"]);
     }
@@ -562,9 +636,18 @@ mod tests {
         assert_eq!(normalized["agentInfo"]["name"], "agent");
         let capabilities = &normalized["agentCapabilities"];
         assert_eq!(capabilities["loadSession"], true);
-        assert_eq!(capabilities["promptCapabilities"], json!({"image": true, "audio": false, "embeddedContext": false}));
-        assert_eq!(capabilities["mcpCapabilities"], json!({"stdio": false, "http": true, "acp": false}));
-        assert_eq!(capabilities["sessionCapabilities"], json!({"list": {}, "resume": {}, "close": {}, "fork": {}}));
+        assert_eq!(
+            capabilities["promptCapabilities"],
+            json!({"image": true, "audio": false, "embeddedContext": false})
+        );
+        assert_eq!(
+            capabilities["mcpCapabilities"],
+            json!({"stdio": false, "http": true, "acp": false})
+        );
+        assert_eq!(
+            capabilities["sessionCapabilities"],
+            json!({"list": {}, "resume": {}, "close": {}, "fork": {}})
+        );
         assert_eq!(capabilities["providers"], json!({}));
         assert_eq!(capabilities["auth"], json!({"logout": {}}));
         assert_eq!(
@@ -581,7 +664,9 @@ mod tests {
     fn v2_initialize_without_session_has_no_session_capabilities() {
         let normalized = normalize_initialize_response(&json!({"protocolVersion": 2, "info": {}}));
         assert_eq!(normalized["agentCapabilities"]["loadSession"], false);
-        assert!(normalized["agentCapabilities"].get("sessionCapabilities").is_none());
+        assert!(normalized["agentCapabilities"]
+            .get("sessionCapabilities")
+            .is_none());
         assert!(normalized.get("authMethods").is_none());
     }
 
@@ -595,8 +680,14 @@ mod tests {
         let negotiated = to_negotiating_initialize_request(&request);
         assert_eq!(negotiated["info"], request["clientInfo"]);
         assert_eq!(negotiated["clientInfo"], request["clientInfo"]);
-        assert_eq!(negotiated["capabilities"], json!({"auth": {"terminal": {}}}));
-        assert_eq!(negotiated["clientCapabilities"], request["clientCapabilities"]);
+        assert_eq!(
+            negotiated["capabilities"],
+            json!({"auth": {"terminal": {}}})
+        );
+        assert_eq!(
+            negotiated["clientCapabilities"],
+            request["clientCapabilities"]
+        );
     }
 
     #[test]
@@ -608,27 +699,37 @@ mod tests {
                 { "type": "slider", "configId": "x" },
             ]},
         }));
-        assert_eq!(config["update"]["configOptions"], json!([
-            { "type": "select", "id": "model", "name": "Model", "currentValue": "a", "options": [] },
-        ]));
+        assert_eq!(
+            config["update"]["configOptions"],
+            json!([
+                { "type": "select", "id": "model", "name": "Model", "currentValue": "a", "options": [] },
+            ])
+        );
         let chunk = normalize_session_update(&json!({
             "sessionId": "s",
             "update": { "sessionUpdate": "agent_message_chunk", "content": { "type": "video" } },
         }));
         assert_eq!(chunk["update"]["content"]["type"], "_t3_unknown");
         assert_eq!(chunk["update"]["content"]["originalType"], "video");
-        let unknown = normalize_session_update(&json!({"sessionId": "s", "update": {"sessionUpdate": "future"}}));
+        let unknown = normalize_session_update(
+            &json!({"sessionId": "s", "update": {"sessionUpdate": "future"}}),
+        );
         assert_eq!(unknown["update"]["sessionUpdate"], "_t3_unknown");
         assert_eq!(unknown["update"]["originalSessionUpdate"], "future");
         let notice = normalize_session_update(&json!({
             "sessionId": "s", "update": {"sessionUpdate": "notice", "severity": "warning", "title": "Heads up", "extra": 1},
         }));
-        assert_eq!(notice["update"], json!({"sessionUpdate": "notice", "severity": "warning", "title": "Heads up"}));
+        assert_eq!(
+            notice["update"],
+            json!({"sessionUpdate": "notice", "severity": "warning", "title": "Heads up"})
+        );
     }
 
     #[test]
     fn v1_updates_normalize() {
-        let malformed = normalize_v1_session_update(&json!({"sessionId": "s", "update": {"sessionUpdate": "notice", "title": ""}}));
+        let malformed = normalize_v1_session_update(
+            &json!({"sessionId": "s", "update": {"sessionUpdate": "notice", "title": ""}}),
+        );
         assert_eq!(malformed["update"]["sessionUpdate"], "_t3_unknown");
         let tool = normalize_v1_session_update(&json!({
             "sessionId": "s", "update": {"sessionUpdate": "tool_call", "toolCallId": "t", "name": null, "title": "x"},
@@ -640,9 +741,12 @@ mod tests {
                 {"name": "a", "input": {"hint": "h"}}, {"name": "b", "input": null},
             ]},
         }));
-        assert_eq!(commands["update"]["availableCommands"], json!([
-            {"name": "a", "input": {"type": "text", "hint": "h"}}, {"name": "b"},
-        ]));
+        assert_eq!(
+            commands["update"]["availableCommands"],
+            json!([
+                {"name": "a", "input": {"type": "text", "hint": "h"}}, {"name": "b"},
+            ])
+        );
     }
 
     #[test]
@@ -651,9 +755,18 @@ mod tests {
             &json!({"sessionId": "s", "title": "Run ls", "subject": {"type": "command", "toolCallId": "tc"}, "options": []}),
             "req-1",
         );
-        assert_eq!(command["toolCall"], json!({"toolCallId": "tc", "title": "Run ls", "kind": "execute"}));
-        let other = normalize_permission_request(&json!({"sessionId": "s", "title": "Do it", "options": []}), "req-2");
-        assert_eq!(other["toolCall"], json!({"toolCallId": "req-2", "title": "Do it", "kind": "other"}));
+        assert_eq!(
+            command["toolCall"],
+            json!({"toolCallId": "tc", "title": "Run ls", "kind": "execute"})
+        );
+        let other = normalize_permission_request(
+            &json!({"sessionId": "s", "title": "Do it", "options": []}),
+            "req-2",
+        );
+        assert_eq!(
+            other["toolCall"],
+            json!({"toolCallId": "req-2", "title": "Do it", "kind": "other"})
+        );
     }
 
     #[test]
@@ -662,7 +775,10 @@ mod tests {
             &json!({"sessionId": "s", "cwd": "/w", "mcpServers": [{"name": "a", "command": "x"}, {"type": "http", "name": "b", "url": "u"}]}),
             Some(json!({"type": "start"})),
         );
-        assert_eq!(request["mcpServers"][0], json!({"type": "stdio", "name": "a", "command": "x"}));
+        assert_eq!(
+            request["mcpServers"][0],
+            json!({"type": "stdio", "name": "a", "command": "x"})
+        );
         assert_eq!(request["mcpServers"][1]["type"], "http");
         assert_eq!(request["replayFrom"], json!({"type": "start"}));
     }

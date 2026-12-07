@@ -11,12 +11,23 @@ static REDACTIONS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
         (r"(?i)https?://[^\s]*/pair#[^\s]*", "[pairing-url]"),
         (r"(?i)https?://accounts\.google\.com[^\s]*", "[sign-in-url]"),
         (r"(?i)\bBearer\s+[A-Za-z0-9._\-+=/]+", "Bearer [redacted]"),
-        (r"(?i)\bAuthorization:\s*Basic\s+\S+", "Authorization: Basic [redacted]"),
+        (
+            r"(?i)\bAuthorization:\s*Basic\s+\S+",
+            "Authorization: Basic [redacted]",
+        ),
         (r"(?i)\bx-api-key:\s*\S+", "x-api-key: [redacted]"),
-        (r"\b(?:sk-[A-Za-z0-9][A-Za-z0-9_-]{7,}|ghp_[A-Za-z0-9]+|xox[a-zA-Z]-[A-Za-z0-9-]+)\b", "[redacted]"),
+        (
+            r"\b(?:sk-[A-Za-z0-9][A-Za-z0-9_-]{7,}|ghp_[A-Za-z0-9]+|xox[a-zA-Z]-[A-Za-z0-9-]+)\b",
+            "[redacted]",
+        ),
     ]
     .into_iter()
-    .map(|(pattern, replacement)| (Regex::new(pattern).expect("valid redaction pattern"), replacement))
+    .map(|(pattern, replacement)| {
+        (
+            Regex::new(pattern).expect("valid redaction pattern"),
+            replacement,
+        )
+    })
     .collect()
 });
 
@@ -29,7 +40,9 @@ pub fn append_stderr_tail(current: &str, chunk: &str) -> String {
     if count <= ACP_STDERR_TAIL_MAX_CHARS {
         return next;
     }
-    next.chars().skip(count - ACP_STDERR_TAIL_MAX_CHARS).collect()
+    next.chars()
+        .skip(count - ACP_STDERR_TAIL_MAX_CHARS)
+        .collect()
 }
 
 /// Removes NULs, home directories and credentials from a stderr excerpt.
@@ -50,7 +63,10 @@ pub fn sanitize_stderr_excerpt(text: &str, home_directories: &[String]) -> Strin
 
 /// The home directories worth redacting on this host.
 pub fn host_home_directories() -> Vec<String> {
-    ["HOME", "USERPROFILE"].iter().filter_map(|name| std::env::var(name).ok()).collect()
+    ["HOME", "USERPROFILE"]
+        .iter()
+        .filter_map(|name| std::env::var(name).ok())
+        .collect()
 }
 
 #[cfg(test)]
