@@ -1,5 +1,6 @@
 //! Git worktrees, checkpoints, diffs, review state, and local source control.
 
+pub mod checkpoint;
 pub mod commit;
 pub mod error;
 pub mod git;
