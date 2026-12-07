@@ -1,0 +1,15 @@
+[package]
+name = "t3rs-provider-core"
+description = "Provider adapter traits, capabilities, sessions, and process runtime."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+t3rs-contracts = { path = "../t3rs-contracts" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+async-trait.workspace = true

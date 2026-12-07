@@ -1,0 +1,15 @@
+[package]
+name = "t3rs-store"
+description = "SQLite persistence, event store, projections, settings, and secrets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+t3rs-contracts = { path = "../t3rs-contracts" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+sqlx.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "t3rs-provider-claude"
+description = "Claude Code provider adapter."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+t3rs-contracts = { path = "../t3rs-contracts" }
+t3rs-provider-core = { path = "../t3rs-provider-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true

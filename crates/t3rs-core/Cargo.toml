@@ -1,0 +1,13 @@
+[package]
+name = "t3rs-core"
+description = "Pure orchestration state machines and domain decisions."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+t3rs-contracts = { path = "../t3rs-contracts" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

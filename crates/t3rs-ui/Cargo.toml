@@ -1,0 +1,20 @@
+[package]
+name = "t3rs-ui"
+description = "Rune desktop frontend."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "t3rs-ui"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+t3rs-client = { path = "../t3rs-client" }
+rune.workspace = true
+rune-kit.workspace = true
+tokio.workspace = true
