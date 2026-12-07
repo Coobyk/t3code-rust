@@ -22,3 +22,4 @@ t3rs-client = { path = "../t3rs-client" }
 rune.workspace = true
 rune-kit.workspace = true
 tokio.workspace = true
+uuid.workspace = true
