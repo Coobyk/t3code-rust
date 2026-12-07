@@ -329,14 +329,6 @@ pub fn media_mime_type_from_extension(extension: &str) -> Option<&'static str> {
         .or_else(|| lookup(VIDEO_MIME_TYPE_BY_EXTENSION, &lowered[1..]))
 }
 
-fn office_mime_type(kind: OfficePreviewKind) -> &'static str {
-    OFFICE_MIME_TYPES
-        .iter()
-        .find(|(candidate, _, _)| *candidate == kind)
-        .map(|(_, _, mime)| *mime)
-        .unwrap_or("application/octet-stream")
-}
-
 /// The type the host serves a previewable file under, or `None` when it serves no preview.
 pub fn host_preview_mime_type_from_extension(extension: &str) -> Option<&'static str> {
     if !is_plain_extension(extension, true) {
