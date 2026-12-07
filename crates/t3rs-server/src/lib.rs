@@ -1,6 +1,7 @@
 //! HTTP/WebSocket server, RPC transport, service composition, and CLI host.
 
 pub mod bootstrap;
+pub mod dev;
 pub mod host;
 pub mod http;
 pub mod lifecycle;
