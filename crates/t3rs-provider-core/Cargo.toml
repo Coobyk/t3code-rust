@@ -7,9 +7,22 @@ license.workspace = true
 
 [dependencies]
 t3rs-contracts = { path = "../t3rs-contracts" }
+t3rs-core = { path = "../t3rs-core" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 tokio.workspace = true
 async-trait.workspace = true
+futures.workspace = true
+chrono = { workspace = true, features = ["clock"] }
+uuid.workspace = true
+regex = "1"
+fancy-regex = "0.14"
+sha2 = "0.10"
+url = "2"
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }
