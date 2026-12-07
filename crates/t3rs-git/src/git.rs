@@ -1315,7 +1315,7 @@ mod tests {
 
     #[test]
     fn parses_numstat_with_renames_and_binaries() {
-        let parsed = parse_numstat_z("1\t2\ta.txt\0-\t-\tbin\03\t0\t\0old\0new\0");
+        let parsed = parse_numstat_z("1\t2\ta.txt\0-\t-\tbin\x003\t0\t\0old\0new\0");
         assert_eq!(parsed.len(), 3);
         assert_eq!(parsed[0].path, "a.txt");
         assert!(parsed[1].binary);
