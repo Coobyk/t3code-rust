@@ -4619,13 +4619,18 @@ dependencies = [
 name = "t3rs-provider-acp"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "libc",
+ "regex",
  "serde",
  "serde_json",
  "t3rs-contracts",
  "t3rs-provider-core",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "uuid",
 ]
 
 [[package]]
