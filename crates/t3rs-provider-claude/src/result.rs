@@ -15,7 +15,7 @@ use crate::failure::{make_provider_failure, FailureInput};
 use crate::time::format_iso;
 use crate::tools::truncate_utf16;
 
-pub const CLAUDE_CONVERSATION_NOT_FOUND: &str = "No conversation found with session ID";
+pub const CLAUDE_CONVERSATION_NOT_FOUND: &str = "No conversation found with session ID:";
 const CONTEXT_WINDOW_FULL_ERROR: &str =
     "Claude stopped: the prompt exceeds the model's context window. Run /compact or start a new thread.";
 /// Largest instant an ISO timestamp can represent.
