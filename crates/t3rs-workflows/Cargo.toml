@@ -12,3 +12,10 @@ serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 tokio.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+futures.workspace = true
+uuid = { workspace = true, features = ["v5"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "test-util"] }
