@@ -1,0 +1,467 @@
+//! Project filesystem RPC handlers.
+//!
+//! This is the first service-backed slice of the upstream workspace filesystem API. It
+//! preserves the wire shapes and the important safety invariant that writes stay inside the
+//! workspace; indexed search, nested-worktree special cases and symlink-cycle presentation are
+//! still being ported.
+
+use std::cmp::min;
+use std::fs;
+use std::path::{Component, Path, PathBuf};
+
+use ignore::{DirEntry, WalkBuilder};
+use serde_json::{json, Value};
+use t3rs_contracts::{
+    ProjectListEntriesInput, ProjectReadFileInput, ProjectSearchContentsInput,
+    ProjectSearchEntriesInput, ProjectSearchEntriesInputKind, ProjectWriteFileInput,
+};
+
+use crate::rpc::server::{decode_payload, RpcCall, RpcError, RpcReply, RpcRouter};
+
+const READ_FILE_MAX_BYTES: usize = 1024 * 1024;
+const LIST_LIMIT: usize = 2_000;
+const SEARCH_SCAN_LIMIT: usize = 50_000;
+
+fn fail(tag: &str, message: impl Into<String>, extra: Value) -> RpcError {
+    let mut object = serde_json::Map::new();
+    object.insert("_tag".into(), tag.into());
+    object.insert("message".into(), message.into().into());
+    if let Value::Object(extra) = extra {
+        object.extend(extra);
+    }
+    RpcError::fail(Value::Object(object))
+}
+
+fn workspace_error(tag: &str, cwd: &str, message: impl Into<String>) -> RpcError {
+    fail(
+        tag,
+        message,
+        json!({"cwd": cwd, "failure": "operation_failed"}),
+    )
+}
+
+fn root(cwd: &str, tag: &str) -> Result<PathBuf, RpcError> {
+    let path = Path::new(cwd);
+    let root = path.canonicalize().map_err(|error| {
+        workspace_error(
+            tag,
+            cwd,
+            format!("Workspace root '{cwd}' cannot be resolved: {error}"),
+        )
+    })?;
+    if !root.is_dir() {
+        return Err(workspace_error(
+            tag,
+            cwd,
+            format!("Workspace root '{cwd}' is not a directory"),
+        ));
+    }
+    Ok(root)
+}
+
+fn clean_relative(relative: &str, tag: &str, cwd: &str) -> Result<PathBuf, RpcError> {
+    let mut out = PathBuf::new();
+    for component in Path::new(relative).components() {
+        match component {
+            Component::Normal(part) => out.push(part),
+            Component::CurDir => {}
+            _ => {
+                return Err(fail(
+                    tag,
+                    format!("Path '{relative}' escapes the workspace root"),
+                    json!({"cwd": cwd, "relativePath": relative, "failure": "workspace_path_outside_root"}),
+                ))
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn resolve_existing(
+    root: &Path,
+    relative: &str,
+    tag: &str,
+    cwd: &str,
+) -> Result<(PathBuf, String), RpcError> {
+    let clean = clean_relative(relative, tag, cwd)?;
+    let target = root.join(&clean).canonicalize().map_err(|error| {
+        workspace_error(
+            tag,
+            cwd,
+            format!("Path '{relative}' cannot be resolved: {error}"),
+        )
+    })?;
+    if !target.starts_with(root) {
+        return Err(fail(
+            tag,
+            format!("Path '{relative}' resolves outside the workspace root"),
+            json!({"cwd": cwd, "relativePath": relative, "failure": "resolved_path_outside_root"}),
+        ));
+    }
+    Ok((target, clean.to_string_lossy().replace('\\', "/")))
+}
+
+fn resolve_write(root: &Path, relative: &str, cwd: &str) -> Result<(PathBuf, String), RpcError> {
+    let tag = "ProjectWriteFileError";
+    let clean = clean_relative(relative, tag, cwd)?;
+    if clean.as_os_str().is_empty() {
+        return Err(workspace_error(tag, cwd, "Cannot write the workspace root"));
+    }
+    let target = root.join(&clean);
+    // Find the nearest existing ancestor. Missing descendants may be created, but every
+    // existing ancestor must canonicalize inside the workspace so symlinks cannot escape it.
+    let mut ancestor = target.parent().unwrap_or(root).to_path_buf();
+    let canonical_parent = loop {
+        match ancestor.canonicalize() {
+            Ok(canonical) => break canonical,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                if !ancestor.pop() {
+                    return Err(workspace_error(
+                        tag,
+                        cwd,
+                        format!("Parent directory cannot be resolved: {error}"),
+                    ));
+                }
+            }
+            Err(error) => {
+                return Err(workspace_error(
+                    tag,
+                    cwd,
+                    format!("Parent directory cannot be resolved: {error}"),
+                ))
+            }
+        }
+    };
+    if !canonical_parent.starts_with(root) {
+        return Err(fail(
+            tag,
+            format!("Path '{relative}' resolves outside the workspace root"),
+            json!({"cwd": cwd, "relativePath": relative, "failure": "resolved_path_outside_root"}),
+        ));
+    }
+    Ok((target, clean.to_string_lossy().replace('\\', "/")))
+}
+
+fn entry_kind(entry: &DirEntry) -> Option<&'static str> {
+    let ty = entry.file_type()?;
+    if ty.is_file() {
+        Some("file")
+    } else if ty.is_dir() {
+        Some("directory")
+    } else {
+        None
+    }
+}
+
+fn read_file(input: ProjectReadFileInput) -> Result<RpcReply, RpcError> {
+    let tag = "ProjectReadFileError";
+    let root = root(&input.cwd, tag)?;
+    let (path, relative) = resolve_existing(&root, &input.relative_path, tag, &input.cwd)?;
+    if !path.is_file() {
+        if input.allow_missing == Some(true) {
+            return RpcReply::value(json!({
+                "relativePath": relative,
+                "contents": "",
+                "byteLength": 0,
+                "truncated": false,
+                "exists": false,
+            }))
+            .map_err(|error| error);
+        }
+        return Err(fail(
+            tag,
+            format!("Path '{}' is not a file", input.relative_path),
+            json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "path_not_file"}),
+        ));
+    }
+    let bytes = fs::read(&path).map_err(|error| {
+        workspace_error(
+            tag,
+            &input.cwd,
+            format!("Failed to read '{}': {error}", input.relative_path),
+        )
+    })?;
+    let truncated = bytes.len() > READ_FILE_MAX_BYTES;
+    let bytes = &bytes[..min(bytes.len(), READ_FILE_MAX_BYTES)];
+    if bytes.contains(&0) {
+        return Err(fail(
+            tag,
+            format!(
+                "Workspace file '{}' is binary and cannot be previewed as text",
+                input.relative_path
+            ),
+            json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "binary_file"}),
+        ));
+    }
+    let contents = std::str::from_utf8(bytes).map_err(|_| {
+        fail(
+            tag,
+            format!("Workspace file '{}' is not valid UTF-8", input.relative_path),
+            json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "binary_file"}),
+        )
+    })?;
+    RpcReply::value(json!({
+        "relativePath": relative,
+        "contents": contents,
+        "byteLength": if truncated { fs::metadata(&path).map(|m| m.len()).unwrap_or(bytes.len() as u64) } else { bytes.len() as u64 },
+        "truncated": truncated,
+    }))
+}
+
+fn write_file(input: ProjectWriteFileInput) -> Result<RpcReply, RpcError> {
+    let tag = "ProjectWriteFileError";
+    let root = root(&input.cwd, tag)?;
+    let (path, relative) = resolve_write(&root, &input.relative_path, &input.cwd)?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|error| {
+            workspace_error(
+                tag,
+                &input.cwd,
+                format!("Failed to create parent directories: {error}"),
+            )
+        })?;
+    }
+    fs::write(&path, input.contents.as_bytes()).map_err(|error| {
+        workspace_error(
+            tag,
+            &input.cwd,
+            format!("Failed to write '{}': {error}", input.relative_path),
+        )
+    })?;
+    RpcReply::value(json!({"relativePath": relative}))
+}
+
+fn list_entries(input: ProjectListEntriesInput) -> Result<RpcReply, RpcError> {
+    let tag = "ProjectListEntriesError";
+    let root = root(&input.cwd, tag)?;
+    let directory = input.directory_path.unwrap_or_default();
+    let (directory, base) = if directory.is_empty() {
+        (root.clone(), String::new())
+    } else {
+        resolve_existing(&root, &directory, tag, &input.cwd)?
+    };
+    if !directory.is_dir() {
+        return Err(workspace_error(
+            tag,
+            &input.cwd,
+            format!("'{}' is not a directory", directory.display()),
+        ));
+    }
+    let mut entries = Vec::new();
+    let children = fs::read_dir(&directory).map_err(|error| {
+        workspace_error(
+            tag,
+            &input.cwd,
+            format!("Failed to list directory: {error}"),
+        )
+    })?;
+    for child in children.flatten() {
+        if child.file_name() == ".git" {
+            continue;
+        }
+        let file_type = child.file_type().ok();
+        let kind = if file_type.is_some_and(|ty| ty.is_dir()) {
+            "directory"
+        } else if file_type.is_some_and(|ty| ty.is_file()) {
+            "file"
+        } else {
+            continue;
+        };
+        let path = if base.is_empty() {
+            child.file_name().to_string_lossy().into_owned()
+        } else {
+            format!("{base}/{}", child.file_name().to_string_lossy())
+        };
+        entries.push(json!({"path": path, "kind": kind}));
+        if entries.len() >= LIST_LIMIT {
+            return RpcReply::value(json!({"entries": entries, "truncated": true}));
+        }
+    }
+    entries.sort_by_key(|entry| entry["path"].as_str().unwrap_or_default().to_owned());
+    RpcReply::value(json!({"entries": entries, "truncated": false}))
+}
+
+fn walk_entries(cwd: &str) -> Result<Vec<(String, &'static str, bool)>, RpcError> {
+    let root = root(cwd, "ProjectSearchEntriesError")?;
+    let mut output = Vec::new();
+    let mut walker = WalkBuilder::new(&root);
+    walker
+        .hidden(false)
+        .git_ignore(true)
+        .git_exclude(true)
+        .git_global(true)
+        .follow_links(false);
+    for item in walker.build().flatten() {
+        if item.path() == root {
+            continue;
+        }
+        let Some(kind) = entry_kind(&item) else {
+            continue;
+        };
+        let Ok(relative) = item.path().strip_prefix(&root) else {
+            continue;
+        };
+        output.push((
+            relative.to_string_lossy().replace('\\', "/"),
+            kind,
+            item.path().is_symlink(),
+        ));
+        if output.len() >= SEARCH_SCAN_LIMIT {
+            break;
+        }
+    }
+    Ok(output)
+}
+
+fn search_entries(input: ProjectSearchEntriesInput) -> Result<RpcReply, RpcError> {
+    let query = input.query.trim().replace('\\', "/");
+    let query_lower = query.trim_start_matches("./").to_lowercase();
+    let wanted = walk_entries(&input.cwd)?;
+    let mut entries = Vec::new();
+    for (path, kind, _) in wanted {
+        if query_lower.is_empty() || path.to_lowercase().contains(&query_lower) {
+            if input.kind.as_ref().is_some_and(|wanted| {
+                (matches!(wanted, ProjectSearchEntriesInputKind::File) && kind != "file")
+                    || (matches!(wanted, ProjectSearchEntriesInputKind::Directory)
+                        && kind != "directory")
+            }) {
+                continue;
+            }
+            if input.image_only == Some(true)
+                && !matches!(
+                    Path::new(&path)
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .map(|e| e.to_lowercase())
+                        .as_deref(),
+                    Some("png" | "jpg" | "jpeg" | "gif" | "webp" | "avif" | "svg" | "bmp" | "ico")
+                )
+            {
+                continue;
+            }
+            entries.push(json!({"path": path, "kind": kind, "ignored": false}));
+            if entries.len() as u64 >= input.limit {
+                return RpcReply::value(json!({"entries": entries, "truncated": true}));
+            }
+        }
+    }
+    RpcReply::value(json!({"entries": entries, "truncated": false}))
+}
+
+fn search_contents(input: ProjectSearchContentsInput) -> Result<RpcReply, RpcError> {
+    let mut matches = Vec::new();
+    let mut regex_fallback_error = None;
+    let regex = if input.use_regex {
+        match regex::RegexBuilder::new(&input.query)
+            .case_insensitive(!input.case_sensitive)
+            .build()
+        {
+            Ok(regex) => Some(regex),
+            Err(error) => {
+                regex_fallback_error = Some(error.to_string());
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let needle = if input.case_sensitive {
+        input.query.clone()
+    } else {
+        input.query.to_lowercase()
+    };
+    for (path, kind, _) in walk_entries(&input.cwd)? {
+        if kind != "file" {
+            continue;
+        }
+        let Ok(bytes) = fs::read(Path::new(&input.cwd).join(&path)) else {
+            continue;
+        };
+        if bytes.contains(&0) || bytes.len() > READ_FILE_MAX_BYTES {
+            continue;
+        }
+        let Ok(text) = String::from_utf8(bytes) else {
+            continue;
+        };
+        for (line_index, line) in text.lines().enumerate() {
+            let ranges = if let Some(regex) = &regex {
+                regex
+                    .find_iter(line)
+                    .map(|m| json!({"start": m.start(), "end": m.end()}))
+                    .collect::<Vec<_>>()
+            } else {
+                let haystack = if input.case_sensitive {
+                    line.to_owned()
+                } else {
+                    line.to_lowercase()
+                };
+                let mut ranges = Vec::new();
+                let mut offset = 0;
+                while let Some(found) = haystack[offset..].find(&needle) {
+                    let start = offset + found;
+                    let end = start + needle.len();
+                    let whole_word = |position: isize| {
+                        position < 0
+                            || !haystack
+                                .as_bytes()
+                                .get(position as usize)
+                                .is_some_and(u8::is_ascii_alphanumeric)
+                    };
+                    if !input.whole_word
+                        || (whole_word(start as isize - 1) && whole_word(end as isize))
+                    {
+                        ranges.push(json!({"start": start, "end": end}));
+                    }
+                    offset = end.max(start + 1);
+                }
+                ranges
+            };
+            if !ranges.is_empty() {
+                matches.push(json!({"path": path, "lineNumber": line_index + 1, "lineContent": line, "matchRanges": ranges}));
+                if matches.len() as u64 >= input.limit {
+                    return RpcReply::value(
+                        json!({"matches": matches, "truncated": true, "regexFallbackError": regex_fallback_error}),
+                    );
+                }
+            }
+        }
+    }
+    RpcReply::value(
+        json!({"matches": matches, "truncated": false, "regexFallbackError": regex_fallback_error}),
+    )
+}
+
+fn json_payload<T: serde::de::DeserializeOwned>(payload: Value) -> Result<T, RpcError> {
+    decode_payload(payload)
+}
+
+/// Registers the project filesystem methods implemented so far.
+pub fn register(router: &mut RpcRouter<()>) {
+    macro_rules! method {
+        ($name:literal, $input:ty, $handler:expr) => {
+            router
+                .register($name, |_call: RpcCall<()>, payload: Value| async move {
+                    let input = json_payload::<$input>(payload)?;
+                    $handler(input)
+                })
+                .expect(concat!($name, " is a declared RPC"));
+        };
+    }
+    method!("projects.readFile", ProjectReadFileInput, read_file);
+    method!("projects.writeFile", ProjectWriteFileInput, write_file);
+    method!(
+        "projects.listEntries",
+        ProjectListEntriesInput,
+        list_entries
+    );
+    method!(
+        "projects.searchEntries",
+        ProjectSearchEntriesInput,
+        search_entries
+    );
+    method!(
+        "projects.searchContents",
+        ProjectSearchContentsInput,
+        search_contents
+    );
+}

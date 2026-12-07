@@ -27,6 +27,8 @@ t3rs-terminal = { path = "../t3rs-terminal" }
 t3rs-remote = { path = "../t3rs-remote" }
 t3rs-workflows = { path = "../t3rs-workflows" }
 t3rs-assets = { path = "../t3rs-assets" }
+ignore = "0.4"
+regex = "1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
