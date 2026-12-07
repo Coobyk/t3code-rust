@@ -77,7 +77,10 @@ pub enum CloseReason {
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum JsonRpcError {
     #[error("{method} failed with code {}.", .error.code)]
-    Rpc { method: String, error: RpcErrorObject },
+    Rpc {
+        method: String,
+        error: RpcErrorObject,
+    },
     #[error("{method} got no answer within {} ms.", .timeout.as_millis())]
     Timeout { method: String, timeout: Duration },
     #[error("The connection closed before {method} was answered.")]
@@ -106,7 +109,10 @@ impl JsonRpcError {
 /// A message the other side started.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Incoming {
-    Notification { method: String, params: Value },
+    Notification {
+        method: String,
+        params: Value,
+    },
     /// Must be answered with [`JsonRpcPeer::respond`] using the same `id`.
     Request {
         id: Value,
@@ -155,7 +161,11 @@ struct PendingGuard<'a> {
 
 impl Drop for PendingGuard<'_> {
     fn drop(&mut self) {
-        self.inner.pending.lock().expect("pending lock").remove(&self.id);
+        self.inner
+            .pending
+            .lock()
+            .expect("pending lock")
+            .remove(&self.id);
     }
 }
 
@@ -443,7 +453,11 @@ mod tests {
         let (left_read, left_write) = split(left);
         let (right_read, right_write) = split(right);
         (
-            JsonRpcPeer::connect(BufReader::new(left_read), left_write, JsonRpcOptions::default()),
+            JsonRpcPeer::connect(
+                BufReader::new(left_read),
+                left_write,
+                JsonRpcOptions::default(),
+            ),
             JsonRpcPeer::connect(
                 BufReader::new(right_read),
                 right_write,
@@ -557,9 +571,11 @@ mod tests {
                 incoming_capacity: 4,
             },
         );
-        raw.write_all(b"Welcome to the CLI!\n\n[1,2]\n{\"jsonrpc\":\"2.0\",\"method\":\"ready\"}\n")
-            .await
-            .unwrap();
+        raw.write_all(
+            b"Welcome to the CLI!\n\n[1,2]\n{\"jsonrpc\":\"2.0\",\"method\":\"ready\"}\n",
+        )
+        .await
+        .unwrap();
         assert_eq!(
             incoming.recv().await,
             Some(Incoming::Notification {

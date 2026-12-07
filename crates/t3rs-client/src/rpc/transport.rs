@@ -33,11 +33,14 @@ impl SocketConnector for WebSocketConnector {
         url: &str,
         headers: &BTreeMap<String, String>,
     ) -> Result<(FrameSink, FrameStream), String> {
-        let mut request = url.into_client_request().map_err(|error| error.to_string())?;
+        let mut request = url
+            .into_client_request()
+            .map_err(|error| error.to_string())?;
         for (name, value) in headers {
             request.headers_mut().insert(
                 HeaderName::from_bytes(name.as_bytes()).map_err(|error| error.to_string())?,
-                HeaderValue::from_str(value).map_err(|_| format!("invalid value for header {name}"))?,
+                HeaderValue::from_str(value)
+                    .map_err(|_| format!("invalid value for header {name}"))?,
             );
         }
         let (socket, _) = tokio_tungstenite::connect_async(request)
@@ -45,7 +48,9 @@ impl SocketConnector for WebSocketConnector {
             .map_err(|error| error.to_string())?;
         let (sink, stream) = socket.split();
         let sink = sink
-            .with(|frame: String| async move { Ok::<_, tokio_tungstenite::tungstenite::Error>(Message::text(frame)) })
+            .with(|frame: String| async move {
+                Ok::<_, tokio_tungstenite::tungstenite::Error>(Message::text(frame))
+            })
             .sink_map_err(|error| error.to_string());
         let stream = stream
             .take_while(|message| futures::future::ready(!matches!(message, Ok(Message::Close(_)))))

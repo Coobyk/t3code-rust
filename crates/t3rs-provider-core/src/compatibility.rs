@@ -20,7 +20,11 @@ pub trait ProviderCompatibilityLookup: Send + Sync {
 pub struct NoCompatibilityPolicy;
 
 impl ProviderCompatibilityLookup for NoCompatibilityPolicy {
-    fn lookup(&self, _: &ProviderDriverKind, _: &str) -> Option<ServerProviderCompatibilityAdvisory> {
+    fn lookup(
+        &self,
+        _: &ProviderDriverKind,
+        _: &str,
+    ) -> Option<ServerProviderCompatibilityAdvisory> {
         None
     }
 }

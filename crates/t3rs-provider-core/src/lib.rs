@@ -11,9 +11,9 @@ pub mod ids;
 pub mod orchestration;
 pub mod process;
 pub mod process_group;
+pub mod protocol_logging;
 pub mod testing;
 pub mod text_generation;
-pub mod protocol_logging;
 pub mod time;
 pub mod usage_limits;
 

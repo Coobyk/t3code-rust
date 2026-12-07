@@ -346,7 +346,10 @@ mod tests {
                 "connectionId": "c1"
             })
         );
-        assert_eq!(serde_json::from_value::<ConnectionTarget>(json).unwrap(), target);
+        assert_eq!(
+            serde_json::from_value::<ConnectionTarget>(json).unwrap(),
+            target
+        );
         assert_eq!(
             serde_json::to_value(ConnectionTransientReason::EndpointUnavailable).unwrap(),
             "endpoint-unavailable"
@@ -355,8 +358,9 @@ mod tests {
 
     #[test]
     fn credential_refusal_needs_the_server_hop() {
-        let refused = ConnectionAttemptError::blocked(ConnectionBlockedReason::Authentication, "no")
-            .at(ConnectionHop::Server, None);
+        let refused =
+            ConnectionAttemptError::blocked(ConnectionBlockedReason::Authentication, "no")
+                .at(ConnectionHop::Server, None);
         assert!(refused.is_host_credential_refusal());
         let relay = ConnectionAttemptError::blocked(ConnectionBlockedReason::Authentication, "no")
             .at(ConnectionHop::Relay, None);

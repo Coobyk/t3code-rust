@@ -15,8 +15,8 @@ use super::model::{
     PreparedConnection,
 };
 use super::routes::{
-    connection_routes, route_entry, route_http_base_url, route_keeps_its_host, sends_token_in_clear,
-    usable_routes,
+    connection_routes, route_entry, route_http_base_url, route_keeps_its_host,
+    sends_token_in_clear, usable_routes,
 };
 
 /// What the supervisor needs from a live session.
@@ -103,7 +103,11 @@ pub trait ConnectionDriver: Send + Sync + 'static {
         report_progress: ProgressReporter<Self::Session>,
     ) -> Result<EnvironmentConnectionLease<Self::Session>, ConnectionAttemptError>;
 
-    async fn preflight(&self, entry: &ConnectionCatalogEntry, route: &ConnectionRoute) -> RoutePreflight;
+    async fn preflight(
+        &self,
+        entry: &ConnectionCatalogEntry,
+        route: &ConnectionRoute,
+    ) -> RoutePreflight;
 
     /// Asks the host behind a live session to answer a fresh request on the session's own origin.
     async fn check_host(&self, prepared: &PreparedConnection) -> RouteCheck;
@@ -131,7 +135,10 @@ impl RouteFailures {
         if !failure.is_blocked() {
             self.transient.get_or_insert_with(|| failure.clone());
             self.first_transient.get_or_insert_with(|| failure.clone());
-        } else if matches!(failure.hop(), Some(ConnectionHop::Relay | ConnectionHop::Tunnel)) {
+        } else if matches!(
+            failure.hop(),
+            Some(ConnectionHop::Relay | ConnectionHop::Tunnel)
+        ) {
             // A T3 Connect refusal cannot explain why a direct route failed.
             self.relay_refused.get_or_insert_with(|| failure.clone());
         } else {
@@ -231,7 +238,8 @@ where
         }
     }
     while !silent.is_empty() {
-        let (check, position, _) = select_all(silent.iter().map(|index| checks[*index].clone())).await;
+        let (check, position, _) =
+            select_all(silent.iter().map(|index| checks[*index].clone())).await;
         let index = silent.remove(position);
         if check == RouteCheck::Silent {
             still_silent.push(index);
@@ -267,7 +275,10 @@ where
         .unwrap_or_else(|| {
             ConnectionAttemptError::transient(
                 ConnectionTransientReason::EndpointUnavailable,
-                format!("{} did not answer on any saved route.", entry.target.label()),
+                format!(
+                    "{} did not answer on any saved route.",
+                    entry.target.label()
+                ),
             )
         }))
 }
@@ -420,7 +431,11 @@ where
         .await
     }
 
-    async fn preflight(&self, entry: &ConnectionCatalogEntry, route: &ConnectionRoute) -> RoutePreflight {
+    async fn preflight(
+        &self,
+        entry: &ConnectionCatalogEntry,
+        route: &ConnectionRoute,
+    ) -> RoutePreflight {
         let check = if sends_token_in_clear(&connection_routes(entry), route, None) {
             RouteCheck::Silent
         } else {
@@ -582,7 +597,10 @@ mod tests {
     async fn answering_route_connects_in_saved_order() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 100), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 100),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Ok(())), ("relay", Ok(()))],
             RouteOrder::Responsive,
         )
@@ -595,7 +613,10 @@ mod tests {
     async fn slow_direct_route_loses_its_head_start_to_relay() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 2_000), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 2_000),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Ok(())), ("relay", Ok(()))],
             RouteOrder::Responsive,
         )
@@ -608,7 +629,10 @@ mod tests {
     async fn saved_order_waits_for_each_check() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 2_000), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 2_000),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Ok(())), ("relay", Ok(()))],
             RouteOrder::Saved,
         )
@@ -621,7 +645,10 @@ mod tests {
     async fn late_answer_is_tried_after_relay_fails() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 2_000), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 2_000),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Ok(())), ("relay", Err(transient("relay down")))],
             RouteOrder::Responsive,
         )
@@ -634,7 +661,10 @@ mod tests {
     async fn silent_route_is_skipped_once_another_failure_retries() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Silent, 100), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Silent, 100),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Ok(())), ("relay", Err(transient("relay down")))],
             RouteOrder::Responsive,
         )
@@ -647,7 +677,10 @@ mod tests {
     async fn refusal_is_reported_with_the_route_that_connected() {
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 0), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 0),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Err(refused())), ("relay", Ok(()))],
             RouteOrder::Responsive,
         )
@@ -662,7 +695,10 @@ mod tests {
     async fn silent_route_cannot_hide_a_refusal() {
         let (result, tried) = run(
             vec![lan(), bearer_route("pub", "https://example.com/")],
-            vec![("lan", RouteCheck::Answered, 0), ("pub", RouteCheck::Silent, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 0),
+                ("pub", RouteCheck::Silent, 0),
+            ],
             vec![("lan", Err(refused())), ("pub", Err(transient("silent")))],
             RouteOrder::Responsive,
         )
@@ -677,7 +713,10 @@ mod tests {
             ConnectionAttemptError::blocked(ConnectionBlockedReason::Unsupported, "too old");
         let (result, tried) = run(
             vec![lan(), relay_route()],
-            vec![("lan", RouteCheck::Answered, 0), ("relay", RouteCheck::Unchecked, 0)],
+            vec![
+                ("lan", RouteCheck::Answered, 0),
+                ("relay", RouteCheck::Unchecked, 0),
+            ],
             vec![("lan", Err(unsupported.clone())), ("relay", Ok(()))],
             RouteOrder::Responsive,
         )

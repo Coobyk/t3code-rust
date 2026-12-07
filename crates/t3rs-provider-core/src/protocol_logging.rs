@@ -6,7 +6,9 @@ use serde_json::{json, Value};
 fn is_structural(value: &str) -> bool {
     let mut chars = value.chars();
     value.len() <= 128
-        && chars.next().is_some_and(|first| first.is_ascii_alphabetic())
+        && chars
+            .next()
+            .is_some_and(|first| first.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '/' | '-'))
 }
 

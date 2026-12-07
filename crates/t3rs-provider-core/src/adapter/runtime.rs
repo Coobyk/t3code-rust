@@ -259,7 +259,10 @@ pub trait ProviderSessionRuntime: Send + Sync {
 
     async fn interrupt_turn(&self, input: InterruptInput) -> AdapterResult<()>;
 
-    async fn stop_subagent(&self, _input: StopSubagentInput) -> AdapterResult<Option<SubagentOutcome>> {
+    async fn stop_subagent(
+        &self,
+        _input: StopSubagentInput,
+    ) -> AdapterResult<Option<SubagentOutcome>> {
         unsupported(self.driver(), "stopSubagent")
     }
 

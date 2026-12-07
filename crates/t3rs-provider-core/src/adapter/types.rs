@@ -2,13 +2,12 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use t3rs_contracts::{
-    AgentFeedbackMode, ChatAttachment, CheckpointId, Json, MessageId, NodeId,
-    OrchestrationV2Actor, OrchestrationV2AppThread, OrchestrationV2ConversationMessage,
-    OrchestrationV2CreationSource, OrchestrationV2HistoricalMessage,
-    OrchestrationV2ProviderSession, OrchestrationV2ProviderThread, OrchestrationV2ProviderTurn,
-    OrchestrationV2RuntimeRequest, OrchestrationV2Subagent, ProviderApprovalDecision,
-    ProviderInteractionMode, ProviderSessionId, ProviderTurnId, RunAttemptId, RunId, RuntimeMode,
-    RuntimeRequestId, ScheduledTaskId, ThreadId,
+    AgentFeedbackMode, ChatAttachment, CheckpointId, Json, MessageId, NodeId, OrchestrationV2Actor,
+    OrchestrationV2AppThread, OrchestrationV2ConversationMessage, OrchestrationV2CreationSource,
+    OrchestrationV2HistoricalMessage, OrchestrationV2ProviderSession,
+    OrchestrationV2ProviderThread, OrchestrationV2ProviderTurn, OrchestrationV2RuntimeRequest,
+    OrchestrationV2Subagent, ProviderApprovalDecision, ProviderInteractionMode, ProviderSessionId,
+    ProviderTurnId, RunAttemptId, RunId, RuntimeMode, RuntimeRequestId, ScheduledTaskId, ThreadId,
 };
 
 /// Upstream `ModelSelection`.

@@ -76,7 +76,8 @@ pub fn is_unborn_head_stderr(stderr: &str) -> bool {
 /// Git reports missing worktree registrations and registered-but-deleted paths differently.
 pub fn is_missing_worktree_stderr(stderr: &str) -> bool {
     let normalized = stderr.to_lowercase();
-    normalized.contains("is not a working tree") || normalized.contains("cannot remove working tree")
+    normalized.contains("is not a working tree")
+        || normalized.contains("cannot remove working tree")
 }
 
 /// Checkout stderr lists the blocking file paths, so only this fixed diagnosis
@@ -113,7 +114,9 @@ pub fn classify_git_failure(stderr: &str) -> Option<GitCommandErrorReason> {
     let diagnostics: Vec<&str> = stderr
         .split('\n')
         .map(|line| line.strip_suffix('\r').unwrap_or(line))
-        .filter(|line| diagnostic.is_match(line) || (!line.starts_with("remote:") && ssh.is_match(line)))
+        .filter(|line| {
+            diagnostic.is_match(line) || (!line.starts_with("remote:") && ssh.is_match(line))
+        })
         .collect();
     let diagnostics = diagnostics.join("\n");
     if diagnostics.is_empty() {
@@ -174,7 +177,12 @@ pub fn git_error(operation: &str, cwd: &str, detail: impl Into<String>) -> GitCo
 }
 
 /// Wraps a process-level failure. The cause keeps the structured VCS error.
-pub fn git_error_from_vcs(operation: &str, cwd: &str, args_len: usize, error: &VcsError) -> GitCommandError {
+pub fn git_error_from_vcs(
+    operation: &str,
+    cwd: &str,
+    args_len: usize,
+    error: &VcsError,
+) -> GitCommandError {
     let mut out = git_error(operation, cwd, vcs_error_message(error));
     out.argument_count = Some(args_len as f64);
     out.cause = serde_json::to_value(error).ok();
@@ -200,7 +208,10 @@ mod tests {
             classify_git_failure("fatal: a branch named 'x' already exists"),
             Some(R::BranchAlreadyExists)
         );
-        assert_eq!(classify_git_failure("hook says: fatal a branch named x already exists"), None);
+        assert_eq!(
+            classify_git_failure("hook says: fatal a branch named x already exists"),
+            None
+        );
         assert_eq!(
             classify_git_failure("remote: Permission denied (publickey)"),
             None
@@ -210,7 +221,9 @@ mod tests {
             Some(R::AuthenticationFailed)
         );
         assert_eq!(
-            classify_git_failure("fatal: not a git repository (or any of the parent directories): .git"),
+            classify_git_failure(
+                "fatal: not a git repository (or any of the parent directories): .git"
+            ),
             Some(R::NotARepository)
         );
     }
@@ -218,7 +231,10 @@ mod tests {
     #[test]
     fn distinguishes_push_rejections_and_non_commits() {
         let rejected = " ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to 'x'";
-        assert_eq!(classify_git_failure(rejected), Some(R::PushRejectedNonFastForward));
+        assert_eq!(
+            classify_git_failure(rejected),
+            Some(R::PushRejectedNonFastForward)
+        );
         assert_eq!(
             classify_git_failure(" ! [rejected]        main -> origin/main  (non-fast-forward)"),
             None
@@ -228,9 +244,14 @@ mod tests {
             Some(R::PushRejectedByRemote)
         );
         assert_eq!(
-            classify_git_failure("error: object abc is a tree, not a commit\nfatal: not a valid object name"),
+            classify_git_failure(
+                "error: object abc is a tree, not a commit\nfatal: not a valid object name"
+            ),
             None
         );
-        assert_eq!(classify_git_failure("fatal: bad revision 'nope'"), Some(R::RefNotFound));
+        assert_eq!(
+            classify_git_failure("fatal: bad revision 'nope'"),
+            Some(R::RefNotFound)
+        );
     }
 }

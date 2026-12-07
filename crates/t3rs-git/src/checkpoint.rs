@@ -45,7 +45,12 @@ const INDEX_CONFIG: [&str; 10] = [
 
 // Git's defaults can leave empty refs after a crash; flush objects and refs before publication.
 fn durable_write() -> Vec<&'static str> {
-    let mut args = vec!["-c", "core.fsync=objects,reference", "-c", "core.fsyncMethod=fsync"];
+    let mut args = vec![
+        "-c",
+        "core.fsync=objects,reference",
+        "-c",
+        "core.fsyncMethod=fsync",
+    ];
     if cfg!(any(target_os = "macos", windows)) {
         args.extend(["-c", "core.fsyncMethod=batch"]);
     }
@@ -71,7 +76,12 @@ pub enum CheckpointError {
     #[error("{}", .0.detail)]
     Git(GitCommandError),
     #[error("checkpoint object storage failed during {stage:?}: {cause}")]
-    Storage { operation: String, cwd: String, stage: StorageStage, cause: String },
+    Storage {
+        operation: String,
+        cwd: String,
+        stage: StorageStage,
+        cause: String,
+    },
     #[error("{detail}")]
     Unsupported { operation: String, detail: String },
 }
@@ -87,7 +97,10 @@ pub type CheckpointResult<T> = Result<T, CheckpointError>;
 /// `refs/t3/orchestration-v2/checkpoints/<scope key>/<name>`. The key is the
 /// base64url of the first 32 hex characters of the scope id's SHA-256.
 pub fn scope_ref(scope_id: &str, name: &str) -> String {
-    let hex: String = Sha256::digest(scope_id.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+    let hex: String = Sha256::digest(scope_id.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     let key = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&hex.as_bytes()[..32]);
     format!("{CHECKPOINT_REFS_PREFIX}/{key}/{name}")
 }
@@ -166,7 +179,11 @@ fn parse_head_moves(stdout: &str) -> Vec<HeadMove> {
                 && to.bytes().all(|b| b.is_ascii_hexdigit())
                 && !at.is_empty()
                 && at.bytes().all(|b| b.is_ascii_digit());
-            valid.then(|| HeadMove { to: to.into(), at: at.into(), reason: reason.into() })
+            valid.then(|| HeadMove {
+                to: to.into(),
+                at: at.into(),
+                reason: reason.into(),
+            })
         })
         .collect()
 }
@@ -174,8 +191,13 @@ fn parse_head_moves(stdout: &str) -> Vec<HeadMove> {
 // Moves share a second, so the mark also counts how many of that second it has seen.
 fn head_mark(moves: &[HeadMove], head: Option<&str>) -> Option<String> {
     let last = moves.first()?;
-    (Some(last.to.as_str()) == head)
-        .then(|| format!("{} {}", last.at, moves.iter().filter(|m| m.at == last.at).count()))
+    (Some(last.to.as_str()) == head).then(|| {
+        format!(
+            "{} {}",
+            last.at,
+            moves.iter().filter(|m| m.at == last.at).count()
+        )
+    })
 }
 
 fn parse_head_mark_trailer(message: &str) -> Option<(String, usize)> {
@@ -188,7 +210,11 @@ fn parse_head_mark_trailer(message: &str) -> Option<(String, usize)> {
 }
 
 /// The branch switches since the previous checkpoint, oldest first, as `(from, to)` commits.
-fn branch_switches(moves: &[HeadMove], previous_message: &str, previous_head: &str) -> Vec<(String, String)> {
+fn branch_switches(
+    moves: &[HeadMove],
+    previous_message: &str,
+    previous_head: &str,
+) -> Vec<(String, String)> {
     let Some((marked_at, marked_count)) = parse_head_mark_trailer(previous_message) else {
         return Vec::new();
     };
@@ -208,7 +234,8 @@ fn branch_switches(moves: &[HeadMove], previous_message: &str, previous_head: &s
         .enumerate()
         .filter_map(|(index, m)| {
             let from = &moves[index + 1].to;
-            (m.reason.starts_with("checkout: moving from ") && from != &m.to).then(|| (from.clone(), m.to.clone()))
+            (m.reason.starts_with("checkout: moving from ") && from != &m.to)
+                .then(|| (from.clone(), m.to.clone()))
         })
         .collect();
     switches.reverse();
@@ -221,7 +248,9 @@ fn raw_diff_to_index_info(line: &str) -> Option<String> {
     let rest = line.strip_prefix(':')?;
     let (meta, path) = rest.split_once('\t')?;
     let fields: Vec<&str> = meta.split(' ').collect();
-    let [old_mode, new_mode, _old, new, _status] = fields[..] else { return None };
+    let [old_mode, new_mode, _old, new, _status] = fields[..] else {
+        return None;
+    };
     // A switch leaves a submodule's own checkout where it was.
     if old_mode == "160000" || new_mode == "160000" {
         return None;
@@ -230,7 +259,10 @@ fn raw_diff_to_index_info(line: &str) -> Option<String> {
 }
 
 fn excluded_pathspecs(paths: &[String]) -> Vec<String> {
-    paths.iter().map(|p| format!(":(exclude,literal){p}")).collect()
+    paths
+        .iter()
+        .map(|p| format!(":(exclude,literal){p}"))
+        .collect()
 }
 
 fn c_quote(path: &str) -> String {
@@ -281,7 +313,10 @@ fn publish_objects(private: &Path, shared: &Path) -> std::io::Result<()> {
                     {
                         use std::os::unix::fs::PermissionsExt;
                         let mode = std::fs::metadata(&source)?.permissions().mode() & 0o7777;
-                        std::fs::set_permissions(&destination, std::fs::Permissions::from_mode(mode))?;
+                        std::fs::set_permissions(
+                            &destination,
+                            std::fs::Permissions::from_mode(mode),
+                        )?;
                     }
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -298,8 +333,12 @@ fn publish_objects(private: &Path, shared: &Path) -> std::io::Result<()> {
             continue;
         }
         for name in &names {
-            let Some(base) = name.strip_suffix(".pack") else { continue };
-            let valid = base.strip_prefix("pack-").is_some_and(|hash| is_hex_name(hash, &[40, 64]));
+            let Some(base) = name.strip_suffix(".pack") else {
+                continue;
+            };
+            let valid = base
+                .strip_prefix("pack-")
+                .is_some_and(|hash| is_hex_name(hash, &[40, 64]));
             if !valid || !names.contains(&format!("{base}.idx")) {
                 continue;
             }
@@ -338,20 +377,34 @@ struct CaptureRepository {
 type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
 impl Git {
-    async fn capture_run(&self, cwd: &str, args: &[&str], options: GitOptions) -> GitResult<crate::process::ProcessOutput> {
-        self.run(CHECKPOINT_CAPTURE_OPERATION, cwd, args, options).await
+    async fn capture_run(
+        &self,
+        cwd: &str,
+        args: &[&str],
+        options: GitOptions,
+    ) -> GitResult<crate::process::ProcessOutput> {
+        self.run(CHECKPOINT_CAPTURE_OPERATION, cwd, args, options)
+            .await
     }
 
     async fn resolve_capture_repository(&self, cwd: &str) -> GitResult<CaptureRepository> {
         let git_common_dir = self.resolve_git_common_dir(cwd).await?;
-        let prefix = self.capture_run(cwd, &["rev-parse", "--show-prefix"], GitOptions::default()).await?;
+        let prefix = self
+            .capture_run(cwd, &["rev-parse", "--show-prefix"], GitOptions::default())
+            .await?;
         let head = self
-            .capture_run(cwd, &["rev-parse", "--verify", "--quiet", "HEAD"], GitOptions::allow_fail())
+            .capture_run(
+                cwd,
+                &["rev-parse", "--verify", "--quiet", "HEAD"],
+                GitOptions::allow_fail(),
+            )
             .await?;
         Ok(CaptureRepository {
             git_common_dir,
             prefix: chomp(&prefix.stdout).to_string(),
-            head: (head.exit_code == 0).then(|| chomp(&head.stdout).to_string()).filter(|h| !h.is_empty()),
+            head: (head.exit_code == 0)
+                .then(|| chomp(&head.stdout).to_string())
+                .filter(|h| !h.is_empty()),
         })
     }
 
@@ -359,8 +412,16 @@ impl Git {
     async fn read_head_moves(&self, cwd: &str) -> Vec<HeadMove> {
         let limit = HEAD_MOVES_SCAN_LIMIT.to_string();
         let args = [
-            "-c", "log.showSignature=false", "log", "--walk-reflogs", "-n", &limit, "--date=unix",
-            "--format=%H %gd %gs", "HEAD", "--",
+            "-c",
+            "log.showSignature=false",
+            "log",
+            "--walk-reflogs",
+            "-n",
+            &limit,
+            "--date=unix",
+            "--format=%H %gd %gs",
+            "HEAD",
+            "--",
         ];
         match self.capture_run(cwd, &args, GitOptions::allow_fail()).await {
             Ok(result) if result.exit_code == 0 => parse_head_moves(&result.stdout),
@@ -374,7 +435,13 @@ impl Git {
             .run(
                 "GitVcsDriver.checkpoints.listSubmodules",
                 cwd,
-                &["submodule", "foreach", "--quiet", "--recursive", r#"printf "%s\0" "$displaypath""#],
+                &[
+                    "submodule",
+                    "foreach",
+                    "--quiet",
+                    "--recursive",
+                    r#"printf "%s\0" "$displaypath""#,
+                ],
                 GitOptions::default(),
             )
             .await?;
@@ -390,14 +457,26 @@ impl Git {
     // The working-tree root is never ignored. Probe a subdirectory without the trailing slash
     // Git adds to ".", which a blank ignore line matches as an empty pattern.
     async fn is_workspace_ignored(&self, cwd: &str, prefix: &str) -> GitResult<bool> {
-        let Some(name) = prefix.trim_end_matches('/').rsplit('/').next().filter(|n| !n.is_empty()) else {
+        let Some(name) = prefix
+            .trim_end_matches('/')
+            .rsplit('/')
+            .next()
+            .filter(|n| !n.is_empty())
+        else {
             return Ok(false);
         };
-        Ok(self.filter_ignored_paths(cwd, vec![format!("../{name}")]).await?.is_empty())
+        Ok(self
+            .filter_ignored_paths(cwd, vec![format!("../{name}")])
+            .await?
+            .is_empty())
     }
 
     /// The commit a checkpoint ref points at, or `None` when the ref is absent.
-    pub async fn resolve_checkpoint_commit(&self, cwd: &str, checkpoint_ref: &str) -> GitResult<Option<String>> {
+    pub async fn resolve_checkpoint_commit(
+        &self,
+        cwd: &str,
+        checkpoint_ref: &str,
+    ) -> GitResult<Option<String>> {
         const OP: &str = "GitVcsDriver.checkpoints.resolveCheckpointCommit";
         let spec = format!("{checkpoint_ref}^{{commit}}");
         let result = self
@@ -410,7 +489,10 @@ impl Git {
             .await?;
         // --quiet reports an absent ref as exit 1 with no error; an unreadable object also
         // exits 1 but reports an error line.
-        let reported = result.stderr.lines().any(|l| l.starts_with("error:") || l.starts_with("fatal:"));
+        let reported = result
+            .stderr
+            .lines()
+            .any(|l| l.starts_with("error:") || l.starts_with("fatal:"));
         if result.exit_code == 1 && !reported {
             return Ok(None);
         }
@@ -424,21 +506,32 @@ impl Git {
     }
 
     pub async fn has_checkpoint_ref(&self, cwd: &str, checkpoint_ref: &str) -> GitResult<bool> {
-        Ok(self.resolve_checkpoint_commit(cwd, checkpoint_ref).await?.is_some())
+        Ok(self
+            .resolve_checkpoint_commit(cwd, checkpoint_ref)
+            .await?
+            .is_some())
     }
 
     /// Snapshots the working tree under `checkpoint_ref`, with each submodule under the same
     /// ref in its own repository. Returns the range since `previous_checkpoint_ref` if given.
-    pub fn capture_checkpoint(&self, input: CaptureCheckpointInput) -> BoxFuture<'_, CheckpointResult<Option<CheckpointRange>>> {
+    pub fn capture_checkpoint(
+        &self,
+        input: CaptureCheckpointInput,
+    ) -> BoxFuture<'_, CheckpointResult<Option<CheckpointRange>>> {
         Box::pin(async move {
             let range = self.capture_checkpoint_root(&input).await?;
             let top_level = self
-                .try_line(CHECKPOINT_CAPTURE_OPERATION, &input.cwd, &["rev-parse", "--show-toplevel"])
+                .try_line(
+                    CHECKPOINT_CAPTURE_OPERATION,
+                    &input.cwd,
+                    &["rev-parse", "--show-toplevel"],
+                )
                 .await
                 .ok()
                 .flatten();
             // The tree records only each submodule's HEAD, so submodules keep their own ref.
-            let has_submodules = top_level.is_none_or(|top| Path::new(&top).join(".gitmodules").exists());
+            let has_submodules =
+                top_level.is_none_or(|top| Path::new(&top).join(".gitmodules").exists());
             if !has_submodules {
                 return Ok(range);
             }
@@ -453,11 +546,18 @@ impl Git {
                         // A submodule that cannot be captured drops its ref, so restore leaves it alone.
                         if let Err(error) = self.capture_checkpoint(nested).await {
                             tracing::warn!(%cwd, %error, "submodule checkpoint capture failed");
-                            let _ = self.delete_checkpoint_refs(&cwd, std::slice::from_ref(&input.checkpoint_ref)).await;
+                            let _ = self
+                                .delete_checkpoint_refs(
+                                    &cwd,
+                                    std::slice::from_ref(&input.checkpoint_ref),
+                                )
+                                .await;
                         }
                     }
                 }
-                Err(error) => tracing::warn!(cwd = %input.cwd, detail = %error.detail, "submodule checkpoint capture failed"),
+                Err(error) => {
+                    tracing::warn!(cwd = %input.cwd, detail = %error.detail, "submodule checkpoint capture failed")
+                }
             }
             Ok(range)
         })
@@ -468,7 +568,12 @@ impl Git {
             .run(
                 "GitVcsDriver.checkpoints.listSubmodules",
                 cwd,
-                &["submodule", "foreach", "--quiet", r#"printf "%s\0" "$displaypath""#],
+                &[
+                    "submodule",
+                    "foreach",
+                    "--quiet",
+                    r#"printf "%s\0" "$displaypath""#,
+                ],
                 GitOptions::default(),
             )
             .await?;
@@ -480,16 +585,27 @@ impl Git {
             .collect())
     }
 
-    async fn capture_checkpoint_root(&self, input: &CaptureCheckpointInput) -> CheckpointResult<Option<CheckpointRange>> {
+    async fn capture_checkpoint_root(
+        &self,
+        input: &CaptureCheckpointInput,
+    ) -> CheckpointResult<Option<CheckpointRange>> {
         const OP: &str = CHECKPOINT_CAPTURE_OPERATION;
         let cwd = input.cwd.as_str();
         // git add rejects a pathspec naming an ignored folder, and skips that folder anyway.
-        let exclusions = excluded_pathspecs(&self.filter_ignored_paths(cwd, input.exclude_paths.clone()).await?);
+        let exclusions = excluded_pathspecs(
+            &self
+                .filter_ignored_paths(cwd, input.exclude_paths.clone())
+                .await?,
+        );
         let repository = self.resolve_capture_repository(cwd).await?;
         let head = repository.head.clone();
         // Read before the snapshot and pinned to the same HEAD: a switch that lands while files
         // are being staged then belongs to the next checkpoint instead of this one.
-        let head_moves = if head.is_some() { self.read_head_moves(cwd).await } else { Vec::new() };
+        let head_moves = if head.is_some() {
+            self.read_head_moves(cwd).await
+        } else {
+            Vec::new()
+        };
         let workspace_ignored = self.is_workspace_ignored(cwd, &repository.prefix).await?;
         let mark = head_mark(&head_moves, head.as_deref());
 
@@ -519,7 +635,10 @@ impl Git {
             // A filter must not publish refs that depend on our disposable store.
             set("GIT_QUARANTINE_PATH", private.clone()),
             // Git accepts C-quoted alternate paths, including path-list separators.
-            set("GIT_ALTERNATE_OBJECT_DIRECTORIES", c_quote(&shared_objects.to_string_lossy())),
+            set(
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                c_quote(&shared_objects.to_string_lossy()),
+            ),
             set("GIT_AUTHOR_NAME", IDENTITY_NAME.into()),
             set("GIT_AUTHOR_EMAIL", IDENTITY_EMAIL.into()),
             set("GIT_COMMITTER_NAME", IDENTITY_NAME.into()),
@@ -528,9 +647,14 @@ impl Git {
         // git-lfs's clean filter strands temp copies when killed; keep them in the disposable store.
         let host: std::collections::HashMap<String, String> = std::env::vars().collect();
         env.extend(
-            crate::process::git_config_env(&host, "lfs.storage", &format!("{private}/lfs"), cfg!(windows))
-                .into_iter()
-                .map(|(key, value)| (key, Some(value))),
+            crate::process::git_config_env(
+                &host,
+                "lfs.storage",
+                &format!("{private}/lfs"),
+                cfg!(windows),
+            )
+            .into_iter()
+            .map(|(key, value)| (key, Some(value))),
         );
         let with_env = || GitOptions::default().env(env.clone());
         fn config<'a>(extra: &[&'a str]) -> Vec<&'a str> {
@@ -539,21 +663,37 @@ impl Git {
             args
         }
 
-        let sparse = self.capture_run(cwd, &["config", "--bool", "core.sparseCheckout"], GitOptions::allow_fail()).await?;
+        let sparse = self
+            .capture_run(
+                cwd,
+                &["config", "--bool", "core.sparseCheckout"],
+                GitOptions::allow_fail(),
+            )
+            .await?;
         let sparse_checkout = sparse.stdout.trim() == "true";
         if head.is_some() {
             if sparse_checkout {
                 let cone = self
-                    .capture_run(cwd, &["config", "--bool", "core.sparseCheckoutCone"], GitOptions::allow_fail())
+                    .capture_run(
+                        cwd,
+                        &["config", "--bool", "core.sparseCheckoutCone"],
+                        GitOptions::allow_fail(),
+                    )
                     .await?;
                 // Rebuilding a non-cone index loses exclusions; do not publish false deletions.
                 if cone.stdout.trim() != "true" {
-                    return Err(git_error(OP, cwd, "Cannot rebuild a checkpoint index for non-cone sparse checkout.").into());
+                    return Err(git_error(
+                        OP,
+                        cwd,
+                        "Cannot rebuild a checkpoint index for non-cone sparse checkout.",
+                    )
+                    .into());
                 }
                 let args = config(&["-c", "index.sparse=true", "read-tree", "--reset", "HEAD"]);
                 self.capture_run(cwd, &args, with_env()).await?;
             } else {
-                self.capture_run(cwd, &config(&["read-tree", "HEAD"]), with_env()).await?;
+                self.capture_run(cwd, &config(&["read-tree", "HEAD"]), with_env())
+                    .await?;
             }
         }
 
@@ -563,14 +703,34 @@ impl Git {
                 .capture_run(
                     cwd,
                     &[
-                        "-c", "core.quotePath=true", "diff", "--cached", "--raw", "--no-abbrev", "--no-renames",
-                        "--no-relative", "--ignore-submodules=none", "--no-color", "--no-ext-diff", "--no-textconv",
-                        "--ita-visible-in-index", "--diff-filter=A", "--", ".",
+                        "-c",
+                        "core.quotePath=true",
+                        "diff",
+                        "--cached",
+                        "--raw",
+                        "--no-abbrev",
+                        "--no-renames",
+                        "--no-relative",
+                        "--ignore-submodules=none",
+                        "--no-color",
+                        "--no-ext-diff",
+                        "--no-textconv",
+                        "--ita-visible-in-index",
+                        "--diff-filter=A",
+                        "--",
+                        ".",
                     ],
-                    GitOptions { output_mode: OutputMode::Error, ..GitOptions::default().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES) },
+                    GitOptions {
+                        output_mode: OutputMode::Error,
+                        ..GitOptions::default().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES)
+                    },
                 )
                 .await?;
-            let records: Vec<String> = additions.stdout.lines().filter_map(raw_diff_to_index_info).collect();
+            let records: Vec<String> = additions
+                .stdout
+                .lines()
+                .filter_map(raw_diff_to_index_info)
+                .collect();
             if !records.is_empty() {
                 self.capture_run(
                     cwd,
@@ -580,7 +740,11 @@ impl Git {
                 .await?;
             }
             let tracked = self
-                .capture_run(cwd, &config(&["ls-files", "--cached", "-z", "--", "."]), with_env().max_output(1))
+                .capture_run(
+                    cwd,
+                    &config(&["ls-files", "--cached", "-z", "--", "."]),
+                    with_env().max_output(1),
+                )
                 .await?;
             if tracked.stdout.is_empty() {
                 return Err(CheckpointError::Unsupported {
@@ -611,7 +775,16 @@ impl Git {
             let options = with_env();
             async move {
                 let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-                let result = self.capture_run(cwd, &refs, GitOptions { allow_non_zero_exit: ignore_errors, ..options }).await?;
+                let result = self
+                    .capture_run(
+                        cwd,
+                        &refs,
+                        GitOptions {
+                            allow_non_zero_exit: ignore_errors,
+                            ..options
+                        },
+                    )
+                    .await?;
                 // With --ignore-errors, exit 1 only reports the files it skipped.
                 if result.exit_code > 1 {
                     return Err(git_error(OP, cwd, "git add failed"));
@@ -622,12 +795,29 @@ impl Git {
         if let Err(error) = stage(Vec::new(), false).await {
             // Git cannot stage uncommitted embedded repos; scan for them only after staging fails.
             let mut args = long_paths().to_vec();
-            args.extend(["ls-files", "--others", "--exclude-standard", "-z", "--", "."]);
-            let untracked = self.capture_run(cwd, &args, with_env().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES)).await?;
+            args.extend([
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "-z",
+                "--",
+                ".",
+            ]);
+            let untracked = self
+                .capture_run(
+                    cwd,
+                    &args,
+                    with_env().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES),
+                )
+                .await?;
             if untracked.stdout_truncated {
                 return Err(error.into());
             }
-            let candidates: Vec<&str> = untracked.stdout.split('\0').filter(|e| e.ends_with('/')).collect();
+            let candidates: Vec<&str> = untracked
+                .stdout
+                .split('\0')
+                .filter(|e| e.ends_with('/'))
+                .collect();
             if candidates.len() > CHECKPOINT_RECOVERY_MAX_CANDIDATES {
                 return Err(error.into());
             }
@@ -656,7 +846,12 @@ impl Git {
         let mut write_tree = config(&[]);
         write_tree.extend(durable_write());
         write_tree.push("write-tree");
-        let tree = self.capture_run(cwd, &write_tree, with_env()).await?.stdout.trim().to_string();
+        let tree = self
+            .capture_run(cwd, &write_tree, with_env())
+            .await?
+            .stdout
+            .trim()
+            .to_string();
         if tree.is_empty() {
             return Err(git_error(OP, cwd, "git write-tree returned an empty tree oid.").into());
         }
@@ -676,7 +871,14 @@ impl Git {
                 let result = self
                     .capture_run(
                         cwd,
-                        &["-c", "log.showSignature=false", "log", "--no-walk", "--format=%H %T %ct %P%n%B", &spec],
+                        &[
+                            "-c",
+                            "log.showSignature=false",
+                            "log",
+                            "--no-walk",
+                            "--format=%H %T %ct %P%n%B",
+                            &spec,
+                        ],
                         GitOptions::allow_fail(),
                     )
                     .await;
@@ -688,8 +890,13 @@ impl Git {
                         let tree = fields.next().unwrap_or("").to_string();
                         let captured_at = fields.next().unwrap_or("").to_string();
                         let head = fields.next().unwrap_or("").to_string();
-                        (!commit.is_empty() && !tree.is_empty())
-                            .then_some(Previous { commit, tree, captured_at, head, message: result.stdout })
+                        (!commit.is_empty() && !tree.is_empty()).then_some(Previous {
+                            commit,
+                            tree,
+                            captured_at,
+                            head,
+                            message: result.stdout,
+                        })
                     }
                     _ => None,
                 }
@@ -703,51 +910,98 @@ impl Git {
             let switches = branch_switches(&head_moves, &previous.message, &previous.head);
             if let Some((_, landed_on)) = switches.last().cloned() {
                 let attempt: GitResult<Option<(String, String, String)>> = async {
-                    let update = config(&["-c", "index.sparse=false", "update-index", "--index-info"]);
-                    self.capture_run(cwd, &config(&["-c", "index.sparse=false", "read-tree", &previous.tree]), with_env())
-                        .await?;
+                    let update =
+                        config(&["-c", "index.sparse=false", "update-index", "--index-info"]);
+                    self.capture_run(
+                        cwd,
+                        &config(&["-c", "index.sparse=false", "read-tree", &previous.tree]),
+                        with_env(),
+                    )
+                    .await?;
                     for (from, to) in &switches {
                         let changes = self
                             .capture_run(
                                 cwd,
-                                &["-c", "core.quotePath=true", "diff-tree", "-r", "--no-renames", from, to],
+                                &[
+                                    "-c",
+                                    "core.quotePath=true",
+                                    "diff-tree",
+                                    "-r",
+                                    "--no-renames",
+                                    from,
+                                    to,
+                                ],
                                 GitOptions {
                                     output_mode: OutputMode::Error,
-                                    ..GitOptions::default().max_output(CHECKPOINT_DIFF_MAX_OUTPUT_BYTES)
+                                    ..GitOptions::default()
+                                        .max_output(CHECKPOINT_DIFF_MAX_OUTPUT_BYTES)
                                 },
                             )
                             .await?;
                         // A switch succeeds only where the files it replaces were unmodified, so
                         // each changed path takes the destination's version.
-                        let entries: Vec<String> = changes.stdout.lines().filter_map(raw_diff_to_index_info).collect();
+                        let entries: Vec<String> = changes
+                            .stdout
+                            .lines()
+                            .filter_map(raw_diff_to_index_info)
+                            .collect();
                         if !entries.is_empty() {
-                            self.capture_run(cwd, &update, with_env().stdin(format!("{}\n", entries.join("\n")))).await?;
+                            self.capture_run(
+                                cwd,
+                                &update,
+                                with_env().stdin(format!("{}\n", entries.join("\n"))),
+                            )
+                            .await?;
                         }
                     }
-                    let start_tree = self.capture_run(cwd, &write_tree, with_env()).await?.stdout.trim().to_string();
+                    let start_tree = self
+                        .capture_run(cwd, &write_tree, with_env())
+                        .await?
+                        .stdout
+                        .trim()
+                        .to_string();
                     if start_tree.is_empty() || start_tree == previous.tree {
                         return Ok(None);
                     }
                     let message = format!("t3 checkpoint turn start ref={}", input.checkpoint_ref);
                     let mut args = durable_write();
-                    args.extend(["commit-tree", &start_tree, "-p", &landed_on, "-p", &previous.commit, "-m", &message]);
+                    args.extend([
+                        "commit-tree",
+                        &start_tree,
+                        "-p",
+                        &landed_on,
+                        "-p",
+                        &previous.commit,
+                        "-m",
+                        &message,
+                    ]);
                     // Authored-path detection reads commits newer than the start as the turn's own.
                     let mut dated = env.clone();
-                    dated.push(set("GIT_COMMITTER_DATE", format!("{} +0000", previous.captured_at)));
-                    let start = self.capture_run(cwd, &args, GitOptions::default().env(dated)).await?;
+                    dated.push(set(
+                        "GIT_COMMITTER_DATE",
+                        format!("{} +0000", previous.captured_at),
+                    ));
+                    let start = self
+                        .capture_run(cwd, &args, GitOptions::default().env(dated))
+                        .await?;
                     let start = start.stdout.trim().to_string();
                     Ok((!start.is_empty()).then_some((start, start_tree, landed_on.clone())))
                 }
                 .await;
                 match attempt {
                     Ok(start) => turn_start = start,
-                    Err(error) => tracing::warn!(%cwd, detail = %error.detail, "checkpoint branch switch turn start failed"),
+                    Err(error) => {
+                        tracing::warn!(%cwd, detail = %error.detail, "checkpoint branch switch turn start failed")
+                    }
                 }
             }
         }
 
         let message = match &mark {
-            Some(mark) => format!("t3 checkpoint ref={}\n\n{HEAD_MARK_TRAILER}: {mark}", input.checkpoint_ref),
+            Some(mark) => format!(
+                "t3 checkpoint ref={}\n\n{HEAD_MARK_TRAILER}: {mark}",
+                input.checkpoint_ref
+            ),
             None => format!("t3 checkpoint ref={}", input.checkpoint_ref),
         };
         let parent_head = head.clone().unwrap_or_default();
@@ -761,7 +1015,12 @@ impl Git {
             commit_args.extend(["-p", start]);
         }
         commit_args.extend(["-m", &message]);
-        let commit = self.capture_run(cwd, &commit_args, with_env()).await?.stdout.trim().to_string();
+        let commit = self
+            .capture_run(cwd, &commit_args, with_env())
+            .await?
+            .stdout
+            .trim()
+            .to_string();
         if commit.is_empty() {
             return Err(git_error(OP, cwd, "git commit-tree returned an empty commit oid.").into());
         }
@@ -771,7 +1030,9 @@ impl Git {
         tokio::task::spawn_blocking(move || {
             let lfs = source.join("lfs/objects");
             if lfs.is_dir() {
-                tracing::warn!("checkpoint captured Git LFS objects that were not published to the LFS store");
+                tracing::warn!(
+                    "checkpoint captured Git LFS objects that were not published to the LFS store"
+                );
             }
             publish_objects(&source, &destination)
         })
@@ -781,9 +1042,12 @@ impl Git {
 
         let mut update_ref = durable_write();
         update_ref.extend(["update-ref", &input.checkpoint_ref, &commit]);
-        self.capture_run(cwd, &update_ref, GitOptions::default()).await?;
+        self.capture_run(cwd, &update_ref, GitOptions::default())
+            .await?;
 
-        let Some(previous) = previous else { return Ok(None) };
+        let Some(previous) = previous else {
+            return Ok(None);
+        };
         let (from, start_tree, start_head) = match turn_start {
             Some((commit, tree, landed_on)) => (commit, tree, landed_on),
             None => (previous.commit, previous.tree, previous.head),
@@ -808,11 +1072,18 @@ impl Git {
                 OP,
                 cwd,
                 &[
-                    "-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--branch",
-                    "--untracked-files=normal", "--ignore-submodules=none",
+                    "-c",
+                    "core.fsmonitor=false",
+                    "status",
+                    "--porcelain=v2",
+                    "--branch",
+                    "--untracked-files=normal",
+                    "--ignore-submodules=none",
                 ],
                 // A status that refreshes the index would take the lock a user's Git command needs.
-                GitOptions::default().env(vec![("GIT_OPTIONAL_LOCKS".into(), Some("0".into()))]).max_output(4_096),
+                GitOptions::default()
+                    .env(vec![("GIT_OPTIONAL_LOCKS".into(), Some("0".into()))])
+                    .max_output(4_096),
             )
             .await?;
         if status.stdout_truncated {
@@ -829,14 +1100,32 @@ impl Git {
             return Ok(None);
         }
         // Assume-unchanged and skip-worktree entries hide edits from status.
-        let flagged = self.run(OP, cwd, &["ls-files", "-v", "-z"], GitOptions::default().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES)).await?;
+        let flagged = self
+            .run(
+                OP,
+                cwd,
+                &["ls-files", "-v", "-z"],
+                GitOptions::default().max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES),
+            )
+            .await?;
         let hidden = flagged.stdout_truncated
-            || flagged.stdout.split('\0').any(|record| record.bytes().next().is_some_and(|tag| tag.is_ascii_lowercase() || tag == b'S'));
+            || flagged.stdout.split('\0').any(|record| {
+                record
+                    .bytes()
+                    .next()
+                    .is_some_and(|tag| tag.is_ascii_lowercase() || tag == b'S')
+            });
         Ok((!hidden).then(|| head.to_string()))
     }
 
     /// Records HEAD's own tree as a checkpoint, for a workspace known to be clean at `head`.
-    pub async fn capture_head_checkpoint(&self, cwd: &str, checkpoint_ref: &str, head: &str, seen_at: Option<u64>) -> GitResult<()> {
+    pub async fn capture_head_checkpoint(
+        &self,
+        cwd: &str,
+        checkpoint_ref: &str,
+        head: &str,
+        seen_at: Option<u64>,
+    ) -> GitResult<()> {
         // Where HEAD's reflog stood when the folder was seen: the next capture needs the mark
         // to tell a branch switch.
         let moves: Vec<HeadMove> = self
@@ -846,7 +1135,9 @@ impl Git {
             .filter(|m| seen_at.is_none_or(|seen| m.at.parse::<u64>().is_ok_and(|at| at <= seen)))
             .collect();
         let message = match head_mark(&moves, Some(head)) {
-            Some(mark) => format!("t3 checkpoint ref={checkpoint_ref}\n\n{HEAD_MARK_TRAILER}: {mark}"),
+            Some(mark) => {
+                format!("t3 checkpoint ref={checkpoint_ref}\n\n{HEAD_MARK_TRAILER}: {mark}")
+            }
             None => format!("t3 checkpoint ref={checkpoint_ref}"),
         };
         let mut env: EnvOverrides = [
@@ -863,10 +1154,14 @@ impl Git {
         let tree = format!("{head}^{{tree}}");
         let mut args = durable_write();
         args.extend(["commit-tree", &tree, "-p", head, "-m", &message]);
-        let commit = self.capture_run(cwd, &args, GitOptions::default().env(env)).await?;
+        let commit = self
+            .capture_run(cwd, &args, GitOptions::default().env(env))
+            .await?;
         let mut update = durable_write();
         update.extend(["update-ref", checkpoint_ref, commit.stdout.trim()]);
-        self.capture_run(cwd, &update, GitOptions::default()).await.map(drop)
+        self.capture_run(cwd, &update, GitOptions::default())
+            .await
+            .map(drop)
     }
 
     /// Points `to` at the commit of `from` unless `to` already exists. Returns false when
@@ -892,34 +1187,63 @@ impl Git {
 
     /// Makes the working tree and index match a checkpoint, removing files it does not hold.
     /// Returns false when the checkpoint (and, if allowed, HEAD) cannot be resolved.
-    pub fn restore_checkpoint(&self, input: RestoreCheckpointInput) -> BoxFuture<'_, GitResult<bool>> {
+    pub fn restore_checkpoint(
+        &self,
+        input: RestoreCheckpointInput,
+    ) -> BoxFuture<'_, GitResult<bool>> {
         Box::pin(async move {
             const OP: &str = "GitVcsDriver.checkpoints.restoreCheckpoint";
             let cwd = input.cwd.as_str();
-            let mut commit = self.resolve_checkpoint_commit(cwd, &input.checkpoint_ref).await?;
+            let mut commit = self
+                .resolve_checkpoint_commit(cwd, &input.checkpoint_ref)
+                .await?;
             if commit.is_none() && input.fallback_to_head {
                 commit = self.resolve_commit(cwd, "HEAD").await?;
             }
-            let Some(commit) = commit else { return Ok(false) };
+            let Some(commit) = commit else {
+                return Ok(false);
+            };
             // Folders with checkpoints of their own are another restore's to change.
             let mut scope = vec![".".to_string()];
             scope.extend(excluded_pathspecs(&input.exclude_paths));
             let scoped = |head: &[&str]| -> Vec<String> {
-                long_paths().iter().chain(head).map(|s| s.to_string()).chain(["--".to_string()]).chain(scope.iter().cloned()).collect()
+                long_paths()
+                    .iter()
+                    .chain(head)
+                    .map(|s| s.to_string())
+                    .chain(["--".to_string()])
+                    .chain(scope.iter().cloned())
+                    .collect()
             };
             let run = |args: Vec<String>, options: GitOptions| async move {
                 let refs: Vec<&str> = args.iter().map(String::as_str).collect();
                 self.run(OP, cwd, &refs, options).await
             };
             let recreate = || {
-                std::fs::create_dir_all(cwd)
-                    .map_err(|e| git_error(OP, cwd, format!("Could not recreate the checkpoint workspace: {}", e.kind())))
+                std::fs::create_dir_all(cwd).map_err(|e| {
+                    git_error(
+                        OP,
+                        cwd,
+                        format!("Could not recreate the checkpoint workspace: {}", e.kind()),
+                    )
+                })
             };
             let with_tree = format!("--with-tree={commit}");
-            let tracked = run(scoped(&["ls-files", "--cached", &with_tree, "-z"]), GitOptions::default().max_output(1)).await?;
+            let tracked = run(
+                scoped(&["ls-files", "--cached", &with_tree, "-z"]),
+                GitOptions::default().max_output(1),
+            )
+            .await?;
             // An empty index and checkpoint have nothing for git restore's pathspec to match.
             if !tracked.stdout.is_empty() {
-                let sparse = self.run(OP, cwd, &["config", "--bool", "core.sparseCheckout"], GitOptions::allow_fail()).await?;
+                let sparse = self
+                    .run(
+                        OP,
+                        cwd,
+                        &["config", "--bool", "core.sparseCheckout"],
+                        GitOptions::allow_fail(),
+                    )
+                    .await?;
                 let sparse_checkout = sparse.stdout.trim() == "true";
                 let mut restore = vec!["restore", "--source", &commit, "--worktree", "--staged"];
                 // restore leaves skip-worktree paths alone. Outside a sparse checkout every such
@@ -931,8 +1255,14 @@ impl Git {
             }
             recreate()?;
             let lc = || vec![("LC_ALL".to_string(), Some("C".to_string()))];
-            let removing = |stdout: &str, prefix: &str| stdout.lines().any(|l| l.starts_with(prefix));
-            let clean = || run(scoped(&["clean", "-fd"]), GitOptions::allow_fail().env(lc()));
+            let removing =
+                |stdout: &str, prefix: &str| stdout.lines().any(|l| l.starts_with(prefix));
+            let clean = || {
+                run(
+                    scoped(&["clean", "-fd"]),
+                    GitOptions::allow_fail().env(lc()),
+                )
+            };
             let mut cleaned = clean().await?;
             // Removing a new .gitignore exposes the files it hid; clean again until nothing is left.
             let mut pass = 1;
@@ -944,14 +1274,21 @@ impl Git {
             let reset = || async {
                 // On Windows clean can remove './' and exit 0.
                 recreate()?;
-                run(scoped(&["reset", "--quiet"]), GitOptions::default()).await.map(drop)
+                run(scoped(&["reset", "--quiet"]), GitOptions::default())
+                    .await
+                    .map(drop)
             };
             if cleaned.exit_code == 0 && removing(&cleaned.stdout, "Removing ") {
                 recreate()?;
-                let remaining = run(scoped(&["clean", "-dn"]), GitOptions::default().env(lc())).await?;
+                let remaining =
+                    run(scoped(&["clean", "-dn"]), GitOptions::default().env(lc())).await?;
                 if removing(&remaining.stdout, "Would remove ") {
                     reset().await?;
-                    return Err(git_error(OP, cwd, "Could not clean the checkpoint workspace: untracked files remain."));
+                    return Err(git_error(
+                        OP,
+                        cwd,
+                        "Could not clean the checkpoint workspace: untracked files remain.",
+                    ));
                 }
             }
             if cleaned.exit_code != 0 {
@@ -988,7 +1325,9 @@ impl Git {
                         }
                     }
                 }
-                Err(error) => tracing::warn!(%cwd, detail = %error.detail, "submodule checkpoint restore failed"),
+                Err(error) => {
+                    tracing::warn!(%cwd, detail = %error.detail, "submodule checkpoint restore failed")
+                }
             }
             Ok(true)
         })
@@ -996,14 +1335,27 @@ impl Git {
 
     // A checkpoint taken after a branch switch has a second parent: the checkpoint before it
     // with the switch applied, which is where that turn started.
-    pub(crate) async fn resolve_turn_start(&self, cwd: &str, from: &str, to: &str) -> GitResult<String> {
+    pub(crate) async fn resolve_turn_start(
+        &self,
+        cwd: &str,
+        from: &str,
+        to: &str,
+    ) -> GitResult<String> {
         let from_spec = format!("{from}^{{commit}}");
         let start_spec = format!("{to}^2");
         let result = self
             .run(
                 "GitVcsDriver.checkpoints.resolveTurnStart",
                 cwd,
-                &["-c", "log.showSignature=false", "log", "--no-walk=unsorted", "--format=%H %P", &from_spec, &start_spec],
+                &[
+                    "-c",
+                    "log.showSignature=false",
+                    "log",
+                    "--no-walk=unsorted",
+                    "--format=%H %P",
+                    &from_spec,
+                    &start_spec,
+                ],
                 GitOptions::allow_fail(),
             )
             .await?;
@@ -1012,11 +1364,14 @@ impl Git {
         let mut start_fields = lines.next().unwrap_or("").split(' ');
         let start = start_fields.next().unwrap_or("");
         let started_from = start_fields.nth(1);
-        Ok(if result.exit_code == 0 && !from_commit.is_empty() && started_from == Some(from_commit) {
-            start.to_string()
-        } else {
-            from.to_string()
-        })
+        Ok(
+            if result.exit_code == 0 && !from_commit.is_empty() && started_from == Some(from_commit)
+            {
+                start.to_string()
+            } else {
+                from.to_string()
+            },
+        )
     }
 
     /// The patch or `--numstat -z` output between two checkpoints.
@@ -1030,23 +1385,54 @@ impl Git {
         let exclusions = excluded_pathspecs(&input.exclude_paths);
         let mut from = match &input.range {
             Some((from, _)) => from.clone(),
-            None => self.resolve_turn_start(cwd, &input.from_checkpoint_ref, &input.to_checkpoint_ref).await?,
+            None => {
+                self.resolve_turn_start(cwd, &input.from_checkpoint_ref, &input.to_checkpoint_ref)
+                    .await?
+            }
         };
         if input.fallback_from_to_head
             && input.range.is_none()
-            && self.resolve_checkpoint_commit(cwd, &input.from_checkpoint_ref).await?.is_none()
+            && self
+                .resolve_checkpoint_commit(cwd, &input.from_checkpoint_ref)
+                .await?
+                .is_none()
         {
-            from = self.resolve_commit(cwd, "HEAD").await?.ok_or_else(|| git_error(OP, cwd, UNAVAILABLE))?;
+            from = self
+                .resolve_commit(cwd, "HEAD")
+                .await?
+                .ok_or_else(|| git_error(OP, cwd, UNAVAILABLE))?;
         }
         let from_spec = format!("{from}^{{commit}}");
-        let to_spec = format!("{}^{{commit}}", input.range.as_ref().map_or(&input.to_checkpoint_ref, |r| &r.1));
+        let to_spec = format!(
+            "{}^{{commit}}",
+            input
+                .range
+                .as_ref()
+                .map_or(&input.to_checkpoint_ref, |r| &r.1)
+        );
         // Not --no-relative, which Git before 2.28 rejects.
-        let mut args: Vec<String> = ["-c", "diff.relative=false", "-c", "diff.suppressBlankEmpty=false", "diff"].map(String::from).to_vec();
+        let mut args: Vec<String> = [
+            "-c",
+            "diff.relative=false",
+            "-c",
+            "diff.suppressBlankEmpty=false",
+            "diff",
+        ]
+        .map(String::from)
+        .to_vec();
         match input.format {
             DiffFormat::Numstat => args.extend(["--numstat", "-z"].map(String::from)),
             DiffFormat::Patch => args.push("--patch".into()),
         }
-        args.extend(["--no-color", "--no-ext-diff", "--no-textconv", "--submodule=short"].map(String::from));
+        args.extend(
+            [
+                "--no-color",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--submodule=short",
+            ]
+            .map(String::from),
+        );
         args.extend(PATCH_RENDER_PREFIX_ARGS.map(String::from));
         if input.ignore_whitespace {
             args.push("--ignore-all-space".into());
@@ -1073,8 +1459,16 @@ impl Git {
                 &refs,
                 GitOptions {
                     allow_non_zero_exit: true,
-                    output_mode: if input.format == DiffFormat::Numstat { OutputMode::Error } else { OutputMode::Truncate },
-                    ..GitOptions::default().max_output(input.max_output_bytes.unwrap_or(CHECKPOINT_DIFF_MAX_OUTPUT_BYTES))
+                    output_mode: if input.format == DiffFormat::Numstat {
+                        OutputMode::Error
+                    } else {
+                        OutputMode::Truncate
+                    },
+                    ..GitOptions::default().max_output(
+                        input
+                            .max_output_bytes
+                            .unwrap_or(CHECKPOINT_DIFF_MAX_OUTPUT_BYTES),
+                    )
                 },
             )
             .await?;
@@ -1087,25 +1481,44 @@ impl Git {
     }
 
     /// Deletes checkpoint refs here and in every submodule. Missing refs are not an error.
-    pub fn delete_checkpoint_refs<'a>(&'a self, cwd: &'a str, checkpoint_refs: &'a [String]) -> BoxFuture<'a, GitResult<()>> {
+    pub fn delete_checkpoint_refs<'a>(
+        &'a self,
+        cwd: &'a str,
+        checkpoint_refs: &'a [String],
+    ) -> BoxFuture<'a, GitResult<()>> {
         Box::pin(async move {
             const OP: &str = "GitVcsDriver.checkpoints.deleteCheckpointRefs";
             for checkpoint_ref in checkpoint_refs {
-                self.run(OP, cwd, &["update-ref", "-d", checkpoint_ref], GitOptions::allow_fail()).await?;
+                self.run(
+                    OP,
+                    cwd,
+                    &["update-ref", "-d", checkpoint_ref],
+                    GitOptions::allow_fail(),
+                )
+                .await?;
             }
             // A populated submodule may still be indexed when .gitmodules is absent from the worktree.
             let has_gitlinks = match self
-                .run("GitVcsDriver.checkpoints.hasGitlinks", cwd, &["ls-files", "--stage", "-z"], GitOptions::default())
+                .run(
+                    "GitVcsDriver.checkpoints.hasGitlinks",
+                    cwd,
+                    &["ls-files", "--stage", "-z"],
+                    GitOptions::default(),
+                )
                 .await
             {
-                Ok(result) => result.stdout_truncated || result.stdout.split('\0').any(|r| r.starts_with("160000 ")),
+                Ok(result) => {
+                    result.stdout_truncated
+                        || result.stdout.split('\0').any(|r| r.starts_with("160000 "))
+                }
                 Err(_) => true,
             };
             if !has_gitlinks {
                 return Ok(());
             }
             for nested in self.list_direct_submodules(cwd).await.unwrap_or_default() {
-                self.delete_checkpoint_refs(&nested, checkpoint_refs).await?;
+                self.delete_checkpoint_refs(&nested, checkpoint_refs)
+                    .await?;
             }
             Ok(())
         })
@@ -1131,7 +1544,11 @@ mod tests {
         let first = checkpoint_ref_for_scope_ordinal("scope-1", 3);
         assert_eq!(first, checkpoint_ref_for_scope_ordinal("scope-1", 3));
         assert_ne!(first, checkpoint_ref_for_scope_ordinal("scope-2", 3));
-        let key = first.strip_prefix("refs/t3/orchestration-v2/checkpoints/").unwrap().strip_suffix("/ordinal/3").unwrap();
+        let key = first
+            .strip_prefix("refs/t3/orchestration-v2/checkpoints/")
+            .unwrap()
+            .strip_suffix("/ordinal/3")
+            .unwrap();
         assert_eq!(key.len(), 43);
         assert!(!key.contains('/') && !key.contains('='));
     }
@@ -1146,7 +1563,10 @@ mod tests {
         assert_eq!(head_mark(&moves[1..], Some("bbb")).as_deref(), Some("20 2"));
         assert_eq!(head_mark(&moves, Some("zzz")), None);
         let message = "t3 checkpoint ref=x\n\nT3-Head-Moved-At: 20 2\n";
-        assert_eq!(branch_switches(&moves, message, "bbb"), vec![("bbb".to_string(), "ccc".to_string())]);
+        assert_eq!(
+            branch_switches(&moves, message, "bbb"),
+            vec![("bbb".to_string(), "ccc".to_string())]
+        );
         // The marked head is not where the reflog stood, so nothing can be placed.
         assert!(branch_switches(&moves, message, "aaa").is_empty());
         assert!(branch_switches(&moves, "t3 checkpoint ref=x", "bbb").is_empty());
@@ -1154,7 +1574,10 @@ mod tests {
             raw_diff_to_index_info(":100644 000000 abc 000 D\ta.txt").as_deref(),
             Some("000000 000\ta.txt")
         );
-        assert_eq!(raw_diff_to_index_info(":160000 160000 abc def M\tsub"), None);
+        assert_eq!(
+            raw_diff_to_index_info(":160000 160000 abc def M\tsub"),
+            None
+        );
     }
 
     #[tokio::test]
@@ -1169,29 +1592,56 @@ mod tests {
         repo.write("README.md", "edited\n");
         let status_before = repo.git(&["status", "--porcelain"]);
         let head_before = repo.git(&["rev-parse", "HEAD"]);
-        assert_eq!(git.capture_checkpoint(capture(&repo, "ordinal/0", None)).await.unwrap(), None);
+        assert_eq!(
+            git.capture_checkpoint(capture(&repo, "ordinal/0", None))
+                .await
+                .unwrap(),
+            None
+        );
         assert_eq!(repo.git(&["status", "--porcelain"]), status_before);
         assert_eq!(repo.git(&["rev-parse", "HEAD"]), head_before);
         assert_eq!(repo.git(&["branch", "--list"]), "* main");
         let reference = scope_ref("scope", "ordinal/0");
-        assert_eq!(repo.git(&["log", "-1", "--format=%an <%ae> %P", &reference]), format!("T3 Code <t3code@users.noreply.github.com> {head_before}"));
+        assert_eq!(
+            repo.git(&["log", "-1", "--format=%an <%ae> %P", &reference]),
+            format!("T3 Code <t3code@users.noreply.github.com> {head_before}")
+        );
         assert_eq!(
             repo.git(&["ls-tree", "-r", "--name-only", &reference]),
             ".gitignore\nREADME.md\nstaged.txt\nuntracked dir/new.txt"
         );
         // No scratch state is left in the repository.
-        let leftovers: Vec<_> = std::fs::read_dir(repo.path().join(".git")).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.starts_with("t3-")).collect();
+        let leftovers: Vec<_> = std::fs::read_dir(repo.path().join(".git"))
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.starts_with("t3-"))
+            .collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
-        assert!(std::fs::read_dir(repo.path().join(".git/objects")).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().starts_with("tmp_objdir")));
+        assert!(std::fs::read_dir(repo.path().join(".git/objects"))
+            .unwrap()
+            .all(|e| !e
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with("tmp_objdir")));
         repo.git(&["fsck", "--no-dangling"]);
 
         repo.write("README.md", "agent edit\n");
         repo.write("agent.txt", "made by the turn\n");
         std::fs::remove_file(repo.path().join("staged.txt")).unwrap();
-        let range = git.capture_checkpoint(capture(&repo, "ordinal/1", Some("ordinal/0"))).await.unwrap().unwrap();
+        let range = git
+            .capture_checkpoint(capture(&repo, "ordinal/1", Some("ordinal/0")))
+            .await
+            .unwrap()
+            .unwrap();
         assert!(!range.unchanged);
         assert_eq!(range.start_head, head_before);
-        let unchanged = git.capture_checkpoint(capture(&repo, "ordinal/2", Some("ordinal/1"))).await.unwrap().unwrap();
+        let unchanged = git
+            .capture_checkpoint(capture(&repo, "ordinal/2", Some("ordinal/1")))
+            .await
+            .unwrap()
+            .unwrap();
         assert!(unchanged.unchanged);
 
         let numstat = git
@@ -1204,7 +1654,10 @@ mod tests {
             })
             .await
             .unwrap();
-        assert_eq!(numstat, "1\t1\tREADME.md\u{0}1\t0\tagent.txt\u{0}0\t1\tstaged.txt\u{0}");
+        assert_eq!(
+            numstat,
+            "1\t1\tREADME.md\u{0}1\t0\tagent.txt\u{0}0\t1\tstaged.txt\u{0}"
+        );
         let patch = git
             .diff_checkpoints(DiffCheckpointsInput {
                 cwd: repo.cwd(),
@@ -1218,7 +1671,11 @@ mod tests {
         assert!(patch.contains("+++ b/agent.txt") && !patch.contains("README.md"));
 
         assert!(git
-            .restore_checkpoint(RestoreCheckpointInput { cwd: repo.cwd(), checkpoint_ref: reference.clone(), ..Default::default() })
+            .restore_checkpoint(RestoreCheckpointInput {
+                cwd: repo.cwd(),
+                checkpoint_ref: reference.clone(),
+                ..Default::default()
+            })
             .await
             .unwrap());
         assert_eq!(repo.read("README.md").as_deref(), Some("edited\n"));
@@ -1235,25 +1692,56 @@ mod tests {
         let git = Git::default();
         let repo = TestRepo::empty();
         repo.write("a.txt", "a\n");
-        git.capture_checkpoint(capture(&repo, "ordinal/0", None)).await.unwrap();
+        git.capture_checkpoint(capture(&repo, "ordinal/0", None))
+            .await
+            .unwrap();
         let reference = scope_ref("scope", "ordinal/0");
-        assert_eq!(repo.git(&["log", "-1", "--format=%P|%s", &reference]), format!("|t3 checkpoint ref={reference}"));
+        assert_eq!(
+            repo.git(&["log", "-1", "--format=%P|%s", &reference]),
+            format!("|t3 checkpoint ref={reference}")
+        );
         let missing = scope_ref("scope", "ordinal/9");
         assert!(!git.has_checkpoint_ref(&repo.cwd(), &missing).await.unwrap());
         assert!(!git
-            .restore_checkpoint(RestoreCheckpointInput { cwd: repo.cwd(), checkpoint_ref: missing.clone(), fallback_to_head: true, ..Default::default() })
+            .restore_checkpoint(RestoreCheckpointInput {
+                cwd: repo.cwd(),
+                checkpoint_ref: missing.clone(),
+                fallback_to_head: true,
+                ..Default::default()
+            })
             .await
             .unwrap());
         let error = git
-            .diff_checkpoints(DiffCheckpointsInput { cwd: repo.cwd(), from_checkpoint_ref: missing.clone(), to_checkpoint_ref: reference.clone(), ..Default::default() })
+            .diff_checkpoints(DiffCheckpointsInput {
+                cwd: repo.cwd(),
+                from_checkpoint_ref: missing.clone(),
+                to_checkpoint_ref: reference.clone(),
+                ..Default::default()
+            })
             .await
             .unwrap_err();
-        assert_eq!(error.detail, "Checkpoint ref is unavailable for diff operation.");
-        assert!(git.copy_checkpoint_ref(&repo.cwd(), &reference, &missing).await.unwrap());
-        assert!(git.copy_checkpoint_ref(&repo.cwd(), &reference, &missing).await.unwrap());
-        git.delete_checkpoint_refs(&repo.cwd(), &[reference.clone(), missing.clone()]).await.unwrap();
-        assert!(!git.has_checkpoint_ref(&repo.cwd(), &reference).await.unwrap());
-        git.delete_checkpoint_refs(&repo.cwd(), &[reference]).await.unwrap();
+        assert_eq!(
+            error.detail,
+            "Checkpoint ref is unavailable for diff operation."
+        );
+        assert!(git
+            .copy_checkpoint_ref(&repo.cwd(), &reference, &missing)
+            .await
+            .unwrap());
+        assert!(git
+            .copy_checkpoint_ref(&repo.cwd(), &reference, &missing)
+            .await
+            .unwrap());
+        git.delete_checkpoint_refs(&repo.cwd(), &[reference.clone(), missing.clone()])
+            .await
+            .unwrap();
+        assert!(!git
+            .has_checkpoint_ref(&repo.cwd(), &reference)
+            .await
+            .unwrap());
+        git.delete_checkpoint_refs(&repo.cwd(), &[reference])
+            .await
+            .unwrap();
     }
 
     #[tokio::test]
@@ -1264,10 +1752,16 @@ mod tests {
         repo.write("feature.txt", "feature\n");
         repo.commit_all("feature work");
         repo.git(&["checkout", "-q", "main"]);
-        git.capture_checkpoint(capture(&repo, "ordinal/0", None)).await.unwrap();
+        git.capture_checkpoint(capture(&repo, "ordinal/0", None))
+            .await
+            .unwrap();
         repo.git(&["checkout", "-q", "feature"]);
         repo.write("turn.txt", "turn\n");
-        let range = git.capture_checkpoint(capture(&repo, "ordinal/1", Some("ordinal/0"))).await.unwrap().unwrap();
+        let range = git
+            .capture_checkpoint(capture(&repo, "ordinal/1", Some("ordinal/0")))
+            .await
+            .unwrap()
+            .unwrap();
         assert_eq!(range.start_head, repo.git(&["rev-parse", "feature"]));
         assert!(!range.unchanged);
         let numstat = git
@@ -1288,10 +1782,21 @@ mod tests {
         let git = Git::default();
         let repo = TestRepo::new();
         let head = repo.git(&["rev-parse", "HEAD"]);
-        assert_eq!(git.resolve_clean_head(&repo.cwd()).await.unwrap().as_deref(), Some(head.as_str()));
+        assert_eq!(
+            git.resolve_clean_head(&repo.cwd())
+                .await
+                .unwrap()
+                .as_deref(),
+            Some(head.as_str())
+        );
         let reference = scope_ref("scope", "head");
-        git.capture_head_checkpoint(&repo.cwd(), &reference, &head, Some(1_700_000_000)).await.unwrap();
-        assert_eq!(repo.git(&["log", "-1", "--format=%ct %T", &reference]), format!("1700000000 {}", repo.git(&["rev-parse", "HEAD^{tree}"])));
+        git.capture_head_checkpoint(&repo.cwd(), &reference, &head, Some(1_700_000_000))
+            .await
+            .unwrap();
+        assert_eq!(
+            repo.git(&["log", "-1", "--format=%ct %T", &reference]),
+            format!("1700000000 {}", repo.git(&["rev-parse", "HEAD^{tree}"]))
+        );
         repo.write("nested/own.txt", "own\n");
         repo.write("kept.txt", "kept\n");
         assert_eq!(git.resolve_clean_head(&repo.cwd()).await.unwrap(), None);
@@ -1299,7 +1804,10 @@ mod tests {
         input.exclude_paths = vec!["nested".into()];
         git.capture_checkpoint(input).await.unwrap();
         let reference = scope_ref("scope", "ordinal/0");
-        assert_eq!(repo.git(&["ls-tree", "-r", "--name-only", &reference]), "README.md\nkept.txt");
+        assert_eq!(
+            repo.git(&["ls-tree", "-r", "--name-only", &reference]),
+            "README.md\nkept.txt"
+        );
         repo.write("nested/later.txt", "later\n");
         repo.write("stray.txt", "stray\n");
         git.restore_checkpoint(RestoreCheckpointInput {

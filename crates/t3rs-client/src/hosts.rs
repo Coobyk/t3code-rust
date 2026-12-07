@@ -186,7 +186,13 @@ mod tests {
         ] {
             assert!(is_private_network_host(host), "{host}");
         }
-        for host in ["8.8.8.8", "example.com", "172.32.0.1", "2001:db8::1", "::ffff:8.8.8.8"] {
+        for host in [
+            "8.8.8.8",
+            "example.com",
+            "172.32.0.1",
+            "2001:db8::1",
+            "::ffff:8.8.8.8",
+        ] {
             assert!(!is_private_network_host(host), "{host}");
         }
     }

@@ -90,7 +90,10 @@ pub fn entry_with_routes(
 }
 
 /// The entry narrowed to one route.
-pub fn route_entry(entry: &ConnectionCatalogEntry, route: &ConnectionRoute) -> ConnectionCatalogEntry {
+pub fn route_entry(
+    entry: &ConnectionCatalogEntry,
+    route: &ConnectionRoute,
+) -> ConnectionCatalogEntry {
     ConnectionCatalogEntry {
         target: route.target.clone(),
         profile: route.profile.clone(),
@@ -298,7 +301,11 @@ pub fn has_saved_bearer_route(entry: &ConnectionCatalogEntry) -> bool {
 }
 
 pub fn has_relay_route(entry: &ConnectionCatalogEntry) -> bool {
-    entry.target.is_relay() || entry.alternate_routes.iter().any(|route| route.target.is_relay())
+    entry.target.is_relay()
+        || entry
+            .alternate_routes
+            .iter()
+            .any(|route| route.target.is_relay())
 }
 
 /// The id of the route whose credential a learned route borrows.
@@ -451,7 +458,9 @@ pub fn merge_learned_routes(
         let url = route_http_base_url(route).map(normalized);
         if !is_learned(route) {
             next.push(match &url {
-                Some(url) if is_reported(url) => with_network(route, tailscale_origins.contains(url)),
+                Some(url) if is_reported(url) => {
+                    with_network(route, tailscale_origins.contains(url))
+                }
                 _ => route.clone(),
             });
             continue;
@@ -480,8 +489,11 @@ pub fn merge_learned_routes(
                 }
             }
         }
-        let connection_id =
-            learned_connection_id(environment_id.as_str(), origin, shared_credential.as_deref());
+        let connection_id = learned_connection_id(
+            environment_id.as_str(),
+            origin,
+            shared_credential.as_deref(),
+        );
         let host = origin.split_once("://").map(|(_, host)| host).unwrap_or("");
         let ws_scheme = if url.scheme() == "https" { "wss" } else { "ws" };
         next = insert_route(
@@ -636,7 +648,11 @@ pub(crate) mod test_support {
 
     pub fn entry(routes: Vec<ConnectionRoute>) -> ConnectionCatalogEntry {
         let first = routes[0].clone();
-        entry_with_routes(&ConnectionCatalogEntry::new(first.target, first.profile), routes).unwrap()
+        entry_with_routes(
+            &ConnectionCatalogEntry::new(first.target, first.profile),
+            routes,
+        )
+        .unwrap()
     }
 }
 
@@ -655,13 +671,22 @@ mod tests {
     #[test]
     fn classifies_route_kinds() {
         let kind = |url: &str| connection_route_kind(&bearer_route("a", url));
-        assert_eq!(kind("http://127.0.0.1:3000/"), ConnectionRouteKind::Loopback);
+        assert_eq!(
+            kind("http://127.0.0.1:3000/"),
+            ConnectionRouteKind::Loopback
+        );
         assert_eq!(kind("http://192.168.1.5:3000/"), ConnectionRouteKind::Lan);
-        assert_eq!(kind("https://box.tail1.ts.net/"), ConnectionRouteKind::Tailnet);
+        assert_eq!(
+            kind("https://box.tail1.ts.net/"),
+            ConnectionRouteKind::Tailnet
+        );
         assert_eq!(kind("http://100.90.1.1:3000/"), ConnectionRouteKind::Vpn);
         assert_eq!(kind("https://example.com/"), ConnectionRouteKind::Public);
         assert_eq!(kind("not a url"), ConnectionRouteKind::Public);
-        assert_eq!(connection_route_kind(&relay_route()), ConnectionRouteKind::Relay);
+        assert_eq!(
+            connection_route_kind(&relay_route()),
+            ConnectionRouteKind::Relay
+        );
     }
 
     #[test]
@@ -675,7 +700,11 @@ mod tests {
             public.iter().map(ConnectionRoute::id).collect::<Vec<_>>(),
             ["lan", "pub", "relay"]
         );
-        let behind = insert_route(&routes, bearer_route("lan2", "http://192.168.1.6:3000/"), false);
+        let behind = insert_route(
+            &routes,
+            bearer_route("lan2", "http://192.168.1.6:3000/"),
+            false,
+        );
         assert_eq!(
             behind.iter().map(ConnectionRoute::id).collect::<Vec<_>>(),
             ["lan", "lan2", "relay"]
@@ -687,7 +716,10 @@ mod tests {
         );
         let replaced = upsert_route(&routes, bearer_route("lan", "http://192.168.1.9:3000/"));
         assert_eq!(replaced.len(), 2);
-        assert_eq!(route_http_base_url(&replaced[0]), Some("http://192.168.1.9:3000/"));
+        assert_eq!(
+            route_http_base_url(&replaced[0]),
+            Some("http://192.168.1.9:3000/")
+        );
     }
 
     #[test]
@@ -718,8 +750,14 @@ mod tests {
         assert_eq!(lan.authorization, Some(ProfileAuthorization::T3Connect));
         assert_eq!(lan.http_base_url, "http://192.168.1.5:3773/");
         assert_eq!(lan.ws_base_url, "ws://192.168.1.5:3773/");
-        assert_eq!(next[1].bearer().unwrap().network, Some(ProfileNetwork::Tailscale));
-        assert_eq!(connection_route_kind(&next[1]), ConnectionRouteKind::Tailnet);
+        assert_eq!(
+            next[1].bearer().unwrap().network,
+            Some(ProfileNetwork::Tailscale)
+        );
+        assert_eq!(
+            connection_route_kind(&next[1]),
+            ConnectionRouteKind::Tailnet
+        );
 
         // The same report again changes nothing.
         let learned = entry(next.clone());
@@ -780,8 +818,9 @@ mod tests {
         )
         .unwrap();
         assert_eq!(next.len(), 3);
-        assert!(next.iter().any(|route| route.id()
-            == "learned:env:http://100.80.1.2:3773@paired"));
+        assert!(next
+            .iter()
+            .any(|route| route.id() == "learned:env:http://100.80.1.2:3773@paired"));
 
         // Paired over plain LAN HTTP: other plain addresses may borrow it.
         let lan = bearer_route("paired", "http://192.168.1.5:3773/");
@@ -807,7 +846,11 @@ mod tests {
             profile.learned = true;
         }
         let saved = entry(vec![borrowed.clone(), https.clone()]);
-        assert!(sends_token_in_clear(&connection_routes(&saved), &borrowed, None));
+        assert!(sends_token_in_clear(
+            &connection_routes(&saved),
+            &borrowed,
+            None
+        ));
         assert_eq!(usable_routes(&saved), vec![https]);
         assert_eq!(credential_connection_id(borrowed.id()), "paired");
         assert_eq!(credential_connection_id("plain@id"), "plain@id");
@@ -820,7 +863,10 @@ mod tests {
             "learned:env:https://alt.example.com@paired",
             "https://alt.example.com/",
         );
-        let mut relay_learned = bearer_route("learned:env:https://r.example.com", "https://r.example.com/");
+        let mut relay_learned = bearer_route(
+            "learned:env:https://r.example.com",
+            "https://r.example.com/",
+        );
         for route in [&mut borrowed, &mut relay_learned] {
             if let Some(ConnectionProfile::Bearer(profile)) = &mut route.profile {
                 profile.learned = true;
@@ -829,10 +875,18 @@ mod tests {
         if let Some(ConnectionProfile::Bearer(profile)) = &mut relay_learned.profile {
             profile.authorization = Some(ProfileAuthorization::T3Connect);
         }
-        let routes = vec![paired.clone(), borrowed.clone(), relay_learned.clone(), relay_route()];
+        let routes = vec![
+            paired.clone(),
+            borrowed.clone(),
+            relay_learned.clone(),
+            relay_route(),
+        ];
         let without_paired = routes_after_removing(&routes, "paired");
         assert_eq!(
-            without_paired.iter().map(ConnectionRoute::id).collect::<Vec<_>>(),
+            without_paired
+                .iter()
+                .map(ConnectionRoute::id)
+                .collect::<Vec<_>>(),
             ["learned:env:https://r.example.com", "relay"]
         );
         let without_relay = routes_after_removing(&routes, RELAY_ROUTE_ID);
@@ -840,7 +894,10 @@ mod tests {
         assert!(can_remove_route(&routes, &paired));
         assert!(!can_remove_route(&routes, &borrowed));
         assert!(!can_remove_route(&[paired.clone()], &paired));
-        assert!(removed_with_relay(&entry(vec![relay_route(), relay_learned])));
+        assert!(removed_with_relay(&entry(vec![
+            relay_route(),
+            relay_learned
+        ])));
     }
 
     #[test]
@@ -856,7 +913,10 @@ mod tests {
 
     #[test]
     fn labels_follow_the_server() {
-        let saved = entry(vec![bearer_route("a", "https://a.example.com/"), relay_route()]);
+        let saved = entry(vec![
+            bearer_route("a", "https://a.example.com/"),
+            relay_route(),
+        ]);
         assert_eq!(entry_with_label(&saved, "Box"), saved);
         let renamed = entry_with_label(&saved, "Studio");
         assert!(connection_routes(&renamed)

@@ -138,7 +138,9 @@ mod tests {
             json!({"_tag": "Request", "id": "7", "tag": "server.probe", "payload": {}, "headers": []})
         );
         assert_eq!(
-            encode(&FromClient::Ack { request_id: "7".into() }),
+            encode(&FromClient::Ack {
+                request_id: "7".into()
+            }),
             r#"{"_tag":"Ack","requestId":"7"}"#
         );
         assert_eq!(encode(&FromClient::Ping), CLIENT_PING_FRAME);
@@ -146,7 +148,10 @@ mod tests {
 
     #[test]
     fn decodes_single_and_batched_frames() {
-        assert_eq!(decode_frame(r#"{"_tag":"Pong"}"#).unwrap(), vec![FromServer::Pong]);
+        assert_eq!(
+            decode_frame(r#"{"_tag":"Pong"}"#).unwrap(),
+            vec![FromServer::Pong]
+        );
         let batch = decode_frame(
             r#"[{"_tag":"Chunk","requestId":"1","values":[1,2]},{"_tag":"Exit","requestId":"1","exit":{"_tag":"Success"}}]"#,
         )
@@ -165,9 +170,11 @@ mod tests {
         .unwrap();
         assert_eq!(RawExit::from(exit), RawExit::Fail(json!({"_tag": "E"})));
         let exit: ExitEncoded =
-            serde_json::from_value(json!({"_tag": "Failure", "cause": [{"_tag": "Interrupt"}]})).unwrap();
+            serde_json::from_value(json!({"_tag": "Failure", "cause": [{"_tag": "Interrupt"}]}))
+                .unwrap();
         assert_eq!(RawExit::from(exit), RawExit::Interrupted);
-        let exit: ExitEncoded = serde_json::from_value(json!({"_tag": "Failure", "cause": []})).unwrap();
+        let exit: ExitEncoded =
+            serde_json::from_value(json!({"_tag": "Failure", "cause": []})).unwrap();
         assert_eq!(RawExit::from(exit), RawExit::Interrupted);
     }
 }

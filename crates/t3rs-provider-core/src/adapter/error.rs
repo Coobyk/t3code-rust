@@ -356,6 +356,9 @@ mod tests {
             cause: Some(in_use.to_cause()),
         };
         assert!(wrapped.is_thread_in_use());
-        assert_eq!(wrapped.to_cause().tag(), Some("ProviderAdapterResumeThreadError"));
+        assert_eq!(
+            wrapped.to_cause().tag(),
+            Some("ProviderAdapterResumeThreadError")
+        );
     }
 }

@@ -138,7 +138,11 @@ impl ConnectionDriver for FakeDriver {
         }
     }
 
-    async fn preflight(&self, _entry: &ConnectionCatalogEntry, _route: &ConnectionRoute) -> RoutePreflight {
+    async fn preflight(
+        &self,
+        _entry: &ConnectionCatalogEntry,
+        _route: &ConnectionRoute,
+    ) -> RoutePreflight {
         *self.preflight.lock().unwrap()
     }
 
@@ -184,15 +188,21 @@ async fn wait_for(
     predicate: impl Fn(&SupervisorConnectionState) -> bool,
 ) -> SupervisorConnectionState {
     let mut state = supervisor.state();
-    let found = tokio::time::timeout(Duration::from_secs(3_600), state.wait_for(|state| predicate(state)))
-        .await
-        .expect("state not reached")
-        .unwrap()
-        .clone();
+    let found = tokio::time::timeout(
+        Duration::from_secs(3_600),
+        state.wait_for(|state| predicate(state)),
+    )
+    .await
+    .expect("state not reached")
+    .unwrap()
+    .clone();
     found
 }
 
-async fn wait_for_phase(supervisor: &Supervisor, phase: SupervisorPhase) -> SupervisorConnectionState {
+async fn wait_for_phase(
+    supervisor: &Supervisor,
+    phase: SupervisorPhase,
+) -> SupervisorConnectionState {
     wait_for(supervisor, |state| state.phase == phase).await
 }
 
@@ -226,7 +236,10 @@ async fn stays_available_until_asked_to_connect() {
         },
     );
     settle().await;
-    assert_eq!(supervisor.state().borrow().phase, SupervisorPhase::Available);
+    assert_eq!(
+        supervisor.state().borrow().phase,
+        SupervisorPhase::Available
+    );
     assert_eq!(driver.attempts(), 0);
 
     supervisor.connect();
@@ -320,8 +333,9 @@ async fn a_stable_session_resets_the_ladder() {
 
 #[tokio::test(start_paused = true)]
 async fn blocked_failures_wait_for_a_signal() {
-    let blocked = ConnectionAttemptError::blocked(ConnectionBlockedReason::Authentication, "pair again")
-        .at(ConnectionHop::Server, None);
+    let blocked =
+        ConnectionAttemptError::blocked(ConnectionBlockedReason::Authentication, "pair again")
+            .at(ConnectionHop::Server, None);
     let driver = FakeDriver::new(vec![
         Step::Fail(blocked.clone()),
         Step::Connect(FakeSession::new()),
@@ -338,7 +352,8 @@ async fn blocked_failures_wait_for_a_signal() {
 
 #[tokio::test(start_paused = true)]
 async fn approval_pending_retries_every_four_seconds_without_backing_off() {
-    let pending = ConnectionAttemptError::transient(ConnectionTransientReason::ApprovalPending, "waiting");
+    let pending =
+        ConnectionAttemptError::transient(ConnectionTransientReason::ApprovalPending, "waiting");
     let mut steps: Vec<Step> = (0..5).map(|_| Step::Fail(pending.clone())).collect();
     steps.push(Step::Fail(transport("down")));
     let driver = FakeDriver::new(steps);
@@ -348,7 +363,10 @@ async fn approval_pending_retries_every_four_seconds_without_backing_off() {
             state.phase == SupervisorPhase::Backoff && state.attempt == attempt
         })
         .await;
-        assert_eq!(state.retry_at, Some(1_000_000 + APPROVAL_PENDING_RETRY_DELAY_MS));
+        assert_eq!(
+            state.retry_at,
+            Some(1_000_000 + APPROVAL_PENDING_RETRY_DELAY_MS)
+        );
     }
     // The outage after the approval waits starts at the bottom of the ladder.
     let state = wait_for(&supervisor, |state| {
@@ -526,7 +544,10 @@ async fn unanswered_request_probes_the_socket() {
     session.awaiting.store(true, Ordering::SeqCst);
     tokio::time::sleep(UNANSWERED_REQUEST_CHECK_EVERY * 2 + Duration::from_millis(10)).await;
     assert_eq!(session.probes.load(Ordering::SeqCst), 1);
-    assert_eq!(supervisor.state().borrow().phase, SupervisorPhase::Connected);
+    assert_eq!(
+        supervisor.state().borrow().phase,
+        SupervisorPhase::Connected
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -537,7 +558,9 @@ async fn establishment_times_out() {
     let state = wait_for_phase(&supervisor, SupervisorPhase::Backoff).await;
     assert_eq!(started.elapsed(), CONNECTION_ESTABLISHMENT_TIMEOUT);
     assert_eq!(
-        state.last_failure.and_then(|failure| failure.transient_reason()),
+        state
+            .last_failure
+            .and_then(|failure| failure.transient_reason()),
         Some(ConnectionTransientReason::Timeout)
     );
 }
@@ -551,7 +574,10 @@ async fn wakeup_cuts_backoff_short_and_resets_the_ladder() {
         Step::Fail(transport("four")),
     ]);
     let supervisor = Supervisor::spawn(remote_entry(), driver.clone(), options());
-    wait_for(&supervisor, |state| state.phase == SupervisorPhase::Backoff && state.attempt == 3).await;
+    wait_for(&supervisor, |state| {
+        state.phase == SupervisorPhase::Backoff && state.attempt == 3
+    })
+    .await;
     supervisor.wakeup(ConnectionWakeup::NetworkChanged);
     let state = wait_for(&supervisor, |state| {
         state.phase == SupervisorPhase::Backoff && state.attempt == 1
@@ -563,7 +589,10 @@ async fn wakeup_cuts_backoff_short_and_resets_the_ladder() {
 
 #[tokio::test(start_paused = true)]
 async fn switches_to_a_better_route_that_became_ready() {
-    let saved = entry(vec![bearer_route("lan", "http://192.168.1.5:3773/"), relay_route()]);
+    let saved = entry(vec![
+        bearer_route("lan", "http://192.168.1.5:3773/"),
+        relay_route(),
+    ]);
     let relay_session = FakeSession::new();
     let driver = FakeDriver::new(vec![
         Step::Connect(relay_session.clone()),

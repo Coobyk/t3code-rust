@@ -57,14 +57,16 @@ pub const BETTER_ROUTE_COOLDOWN_MS: u64 = 300_000;
 /// Full-jitter-on-the-upper-half exponential backoff. `random` is in `[0, 1)`.
 pub fn retry_delay_ms(failure_count: u32, random: f64) -> u64 {
     let exponent = failure_count.saturating_add(1).min(32);
-    let ceiling = RETRY_MAX_DELAY_MS.min(RETRY_BASE_DELAY_MS.saturating_mul(1u64 << exponent)) as f64;
+    let ceiling =
+        RETRY_MAX_DELAY_MS.min(RETRY_BASE_DELAY_MS.saturating_mul(1u64 << exponent)) as f64;
     (ceiling / 2.0 + (ceiling / 2.0) * random).round() as u64
 }
 
 fn silent_route_backoff(failures: u32) -> Duration {
     let exponent = failures.min(32);
     Duration::from_millis(
-        SILENT_ROUTE_BACKOFF_MAX_MS.min(BETTER_ROUTE_CHECK_INTERVAL_MS.saturating_mul(1u64 << exponent)),
+        SILENT_ROUTE_BACKOFF_MAX_MS
+            .min(BETTER_ROUTE_CHECK_INTERVAL_MS.saturating_mul(1u64 << exponent)),
     )
 }
 
@@ -215,7 +217,12 @@ impl<D: ConnectionDriver> Shared<D> {
         });
     }
 
-    fn base_state(&self, intent: Intent, phase: SupervisorPhase, generation: u64) -> SupervisorConnectionState {
+    fn base_state(
+        &self,
+        intent: Intent,
+        phase: SupervisorPhase,
+        generation: u64,
+    ) -> SupervisorConnectionState {
         SupervisorConnectionState {
             desired: intent.desired,
             network: intent.network,
@@ -295,7 +302,8 @@ impl<D: ConnectionDriver> Shared<D> {
     fn route_index(&self, lease: &Lease<D>) -> Option<usize> {
         let routes = self.current_routes();
         let active_id = connection_route_id(&lease.prepared.target);
-        let position = |routes: &[ConnectionRoute]| routes.iter().position(|route| route.id() == active_id);
+        let position =
+            |routes: &[ConnectionRoute]| routes.iter().position(|route| route.id() == active_id);
         position(&routes).or_else(|| {
             let active = lease.active_route.clone()?;
             position(&insert_route(&routes, active, false))
@@ -388,21 +396,33 @@ async fn check_better_routes<D: ConnectionDriver>(shared: Arc<Shared<D>>, lease:
             .take(current)
             .filter(|route| {
                 cooldowns.get(route.id()).is_none_or(|until| *until <= now)
-                    && silent.routes.get(route.id()).is_none_or(|(_, until)| *until <= now)
+                    && silent
+                        .routes
+                        .get(route.id())
+                        .is_none_or(|(_, until)| *until <= now)
             })
             .collect()
     };
-    let results =
-        futures::future::join_all(better.iter().map(|route| shared.driver.preflight(&latest, route))).await;
+    let results = futures::future::join_all(
+        better
+            .iter()
+            .map(|route| shared.driver.preflight(&latest, route)),
+    )
+    .await;
     {
         let mut silent = shared.silent_routes.lock().unwrap();
         if silent.generation == silent_generation {
             for (route, result) in better.iter().zip(&results) {
                 if *result == RoutePreflight::Silent {
-                    let failures = silent.routes.get(route.id()).map_or(0, |(failures, _)| *failures) + 1;
-                    silent
+                    let failures = silent
                         .routes
-                        .insert(route.id().to_string(), (failures, now + silent_route_backoff(failures)));
+                        .get(route.id())
+                        .map_or(0, |(failures, _)| *failures)
+                        + 1;
+                    silent.routes.insert(
+                        route.id().to_string(),
+                        (failures, now + silent_route_backoff(failures)),
+                    );
                 } else {
                     silent.routes.remove(route.id());
                 }
@@ -413,7 +433,10 @@ async fn check_better_routes<D: ConnectionDriver>(shared: Arc<Shared<D>>, lease:
         return;
     }
     shared.record_refused_routes(&lease, &better, &results);
-    if let Some(index) = results.iter().position(|result| *result == RoutePreflight::Ready) {
+    if let Some(index) = results
+        .iter()
+        .position(|result| *result == RoutePreflight::Ready)
+    {
         shared.signal(Signal::BetterRouteAvailable(better[index].id().to_string()));
     }
 }
@@ -423,14 +446,19 @@ fn request_better_route_check<D: ConnectionDriver>(shared: &Arc<Shared<D>>, leas
     if !shared.route_index(lease).is_some_and(|index| index > 0) {
         return;
     }
-    if shared.better_route_check_running.swap(true, Ordering::SeqCst) {
+    if shared
+        .better_route_check_running
+        .swap(true, Ordering::SeqCst)
+    {
         return;
     }
     let shared = shared.clone();
     let lease = lease.clone();
     tokio::spawn(async move {
         check_better_routes(shared.clone(), lease).await;
-        shared.better_route_check_running.store(false, Ordering::SeqCst);
+        shared
+            .better_route_check_running
+            .store(false, Ordering::SeqCst);
     });
 }
 
@@ -512,7 +540,10 @@ fn is_foreground_probe(signal: &LeaseSignal) -> bool {
     )
 }
 
-fn probe_timeout_for(signal: &LeaseSignal, route_kind: Option<ConnectionRouteKind>) -> Option<Duration> {
+fn probe_timeout_for(
+    signal: &LeaseSignal,
+    route_kind: Option<ConnectionRouteKind>,
+) -> Option<Duration> {
     let quick_route = route_kind.is_some_and(ConnectionRouteKind::answers_quickly);
     match signal {
         LeaseSignal::RequestUnanswered => Some(CONNECTION_PROBE_TIMEOUT),
@@ -536,7 +567,9 @@ fn probe_timeout_for(signal: &LeaseSignal, route_kind: Option<ConnectionRouteKin
             ConnectionWakeup::ApplicationFocused | ConnectionWakeup::CredentialsChanged => None,
         },
         LeaseSignal::Signal(
-            Signal::ConnectRequested | Signal::DisconnectRequested | Signal::BetterRouteAvailable(_),
+            Signal::ConnectRequested
+            | Signal::DisconnectRequested
+            | Signal::BetterRouteAvailable(_),
         ) => None,
     }
 }
@@ -658,7 +691,9 @@ impl<D: ConnectionDriver> Runner<D> {
                         return true;
                     }
                     if reason == ConnectionWakeup::CredentialsChanged && shared.uses_relay {
-                        tracing::info!("Managed relay account changed; restarting the environment connection.");
+                        tracing::info!(
+                            "Managed relay account changed; restarting the environment connection."
+                        );
                         return false;
                     }
                 }
@@ -683,7 +718,9 @@ impl<D: ConnectionDriver> Runner<D> {
             LeaseSignal::Signal(Signal::Wakeup(ConnectionWakeup::CredentialsChanged))
                 if lease.prepared.target.is_relay() =>
             {
-                tracing::info!("Managed relay account changed; restarting the environment connection.");
+                tracing::info!(
+                    "Managed relay account changed; restarting the environment connection."
+                );
                 Some(LeaseEnd::End)
             }
             _ => None,
@@ -702,7 +739,10 @@ impl<D: ConnectionDriver> Runner<D> {
 
     /// Watches a live session. `Ok(reset)` ends the lease on request;
     /// `Err` ends it because its probe went unanswered.
-    async fn monitor_connected_lease(&mut self, lease: &Lease<D>) -> Result<bool, ConnectionAttemptError> {
+    async fn monitor_connected_lease(
+        &mut self,
+        lease: &Lease<D>,
+    ) -> Result<bool, ConnectionAttemptError> {
         let shared = self.shared.clone();
         let route_kind = shared.lease_route_kind(lease);
         // Ticks always run: the check skips the preferred route itself, and
@@ -754,7 +794,10 @@ impl<D: ConnectionDriver> Runner<D> {
             let Some(probe_timeout) = probe_timeout_for(&next, route_kind) else {
                 continue;
             };
-            if let Some(reset) = self.probe_lease(lease, route_kind, next, probe_timeout).await? {
+            if let Some(reset) = self
+                .probe_lease(lease, route_kind, next, probe_timeout)
+                .await?
+            {
                 return Ok(reset);
             }
         }
@@ -822,7 +865,8 @@ impl<D: ConnectionDriver> Runner<D> {
                     silent_socket = None;
                     // A frame shows the socket still works, so its probe gets the usual resume time.
                     if long_resume {
-                        deadline = deadline.max(long_resume_started_at + QUICK_CONNECTION_PROBE_TIMEOUT);
+                        deadline =
+                            deadline.max(long_resume_started_at + QUICK_CONNECTION_PROBE_TIMEOUT);
                     }
                     if recheck {
                         recheck = false;
@@ -857,7 +901,9 @@ impl<D: ConnectionDriver> Runner<D> {
                     shared.probe_unanswered.store(false, Ordering::SeqCst);
                     if mobile_resume {
                         let confirmed = shared.confirmed_resumes.fetch_add(1, Ordering::SeqCst) + 1;
-                        shared.state.send_modify(|current| current.confirmed_resumes = confirmed);
+                        shared
+                            .state
+                            .send_modify(|current| current.confirmed_resumes = confirmed);
                     }
                     return Ok(None);
                 }
@@ -930,7 +976,12 @@ impl<D: ConnectionDriver> Runner<D> {
                         ConnectionAttemptStage::Synchronizing
                     }
                 };
-                shared.set_state(shared.connecting_state(next_generation, attempt, last_failure.clone(), stage));
+                shared.set_state(shared.connecting_state(
+                    next_generation,
+                    attempt,
+                    last_failure.clone(),
+                    stage,
+                ));
             })
         };
         enum Establishment<L> {
@@ -951,7 +1002,9 @@ impl<D: ConnectionDriver> Runner<D> {
                     let total = shared.establishment_timeout * route_count
                         + shared.synchronization_timeout * synchronized;
                     match total.checked_sub(started_at.elapsed()) {
-                        Some(remaining) if !remaining.is_zero() => tokio::time::sleep(remaining).await,
+                        Some(remaining) if !remaining.is_zero() => {
+                            tokio::time::sleep(remaining).await
+                        }
                         _ => return,
                     }
                 }
@@ -1017,7 +1070,10 @@ impl<D: ConnectionDriver> Runner<D> {
             prepared: active.prepared,
             session: active.session,
             generation: next_generation,
-            active_route: routes.iter().find(|route| route.id() == active_route_id).cloned(),
+            active_route: routes
+                .iter()
+                .find(|route| route.id() == active_route_id)
+                .cloned(),
         };
         let refused_route_ids = {
             let mut known = shared.refused_routes.lock().unwrap();
@@ -1114,14 +1170,27 @@ impl<D: ConnectionDriver> Runner<D> {
 
             let attempt = failure_count + 1;
             let outcome = self
-                .run_attempt(attempt, generation + 1, latest_failure.clone(), ignore_offline)
+                .run_attempt(
+                    attempt,
+                    generation + 1,
+                    latest_failure.clone(),
+                    ignore_offline,
+                )
                 .await;
             let generation = shared.generation.load(Ordering::SeqCst);
             replacing = false;
             let failed_probe = shared.probe_unanswered.swap(false, Ordering::SeqCst);
             let (established, stable) = match &outcome {
-                Outcome::Interrupted { established, stable, .. }
-                | Outcome::Failure { established, stable, .. } => (*established, *stable),
+                Outcome::Interrupted {
+                    established,
+                    stable,
+                    ..
+                }
+                | Outcome::Failure {
+                    established,
+                    stable,
+                    ..
+                } => (*established, *stable),
             };
             if established {
                 // A session came up, so no earlier failure describes the
@@ -1176,14 +1245,16 @@ impl<D: ConnectionDriver> Runner<D> {
             if approval_pending {
                 approval_waits += 1;
             }
-            let awaiting_approval = approval_pending && approval_waits <= APPROVAL_PENDING_FAST_RETRIES;
+            let awaiting_approval =
+                approval_pending && approval_waits <= APPROVAL_PENDING_FAST_RETRIES;
             if !awaiting_approval {
                 backoff_failures += 1;
             }
             let delay_ms = if awaiting_approval {
                 APPROVAL_PENDING_RETRY_DELAY_MS
             } else if first_loss {
-                (SESSION_LOSS_RETRY_DELAY_MS as f64 * (0.5 + (shared.random)() / 2.0)).round() as u64
+                (SESSION_LOSS_RETRY_DELAY_MS as f64 * (0.5 + (shared.random)() / 2.0)).round()
+                    as u64
             } else {
                 let delay = retry_delay_ms(backoff_failures - 1, (shared.random)());
                 if approval_pending {
@@ -1198,7 +1269,10 @@ impl<D: ConnectionDriver> Runner<D> {
                 retry_at: Some((shared.now_ms)() + delay_ms),
                 ..shared.base_state(shared.intent(), SupervisorPhase::Backoff, generation)
             });
-            if self.wait_for_retry_signal(Duration::from_millis(delay_ms)).await {
+            if self
+                .wait_for_retry_signal(Duration::from_millis(delay_ms))
+                .await
+            {
                 reset_retry_ladder!();
             }
         }
@@ -1225,9 +1299,15 @@ pub struct EnvironmentSupervisor<D: ConnectionDriver> {
 
 impl<D: ConnectionDriver> EnvironmentSupervisor<D> {
     /// Starts supervising `entry`. Must be called inside a tokio runtime.
-    pub fn spawn(entry: ConnectionCatalogEntry, driver: Arc<D>, options: SupervisorOptions) -> Self {
+    pub fn spawn(
+        entry: ConnectionCatalogEntry,
+        driver: Arc<D>,
+        options: SupervisorOptions,
+    ) -> Self {
         let target = entry.target.clone();
-        let uses_relay = connection_routes(&entry).iter().any(|route| route.target.is_relay());
+        let uses_relay = connection_routes(&entry)
+            .iter()
+            .any(|route| route.target.is_relay());
         let network = if options.initial_network == NetworkStatus::Offline && target.is_primary() {
             NetworkStatus::Unknown
         } else {

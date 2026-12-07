@@ -32,7 +32,11 @@ impl ProviderInstallationGate {
     }
 
     /// Runs provider work once no update of the instance's installation is running or waiting.
-    pub async fn execute<T>(&self, instance_id: &ProviderInstanceId, work: impl Future<Output = T>) -> T {
+    pub async fn execute<T>(
+        &self,
+        instance_id: &ProviderInstanceId,
+        work: impl Future<Output = T>,
+    ) -> T {
         let gate = self.gate_for(instance_id.as_str());
         let _shared = gate.read().await;
         work.await
@@ -110,7 +114,8 @@ mod tests {
         let gate = ProviderInstallationGate::new();
         let value = gate
             .update(&[ProviderInstanceId::new("codex")], async {
-                gate.execute(&ProviderInstanceId::new("claude"), async { 7 }).await
+                gate.execute(&ProviderInstanceId::new("claude"), async { 7 })
+                    .await
             })
             .await;
         assert_eq!(value, 7);

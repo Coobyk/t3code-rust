@@ -12,8 +12,8 @@ use t3rs_contracts::{GitCommandError, GitCommandErrorReason, VcsError};
 
 use crate::error::{
     checkout_failure_detail, classify_git_failure, git_error, git_error_from_vcs,
-    git_failure_detail, is_missing_cwd_error, is_missing_worktree_stderr,
-    is_non_repository_stderr, is_unborn_head_stderr, GitResult,
+    git_failure_detail, is_missing_cwd_error, is_missing_worktree_stderr, is_non_repository_stderr,
+    is_unborn_head_stderr, GitResult,
 };
 use crate::process::{
     EnvOverrides, OutputMode, ProcessInput, ProcessOutput, ProcessRunner, SystemProcessRunner,
@@ -40,7 +40,10 @@ pub struct GitOptions {
 
 impl GitOptions {
     pub fn allow_fail() -> Self {
-        Self { allow_non_zero_exit: true, ..Self::default() }
+        Self {
+            allow_non_zero_exit: true,
+            ..Self::default()
+        }
     }
     pub fn timeout(mut self, ms: u64) -> Self {
         self.timeout_ms = Some(ms);
@@ -124,7 +127,9 @@ pub struct StatusOptions {
 
 impl Default for StatusOptions {
     fn default() -> Self {
-        Self { include_divergence: true }
+        Self {
+            include_divergence: true,
+        }
     }
 }
 
@@ -210,7 +215,9 @@ pub fn trim_ascii(value: &str) -> &str {
 
 /// The branch a full `refs/heads/` ref names, if it names one.
 pub fn branch_name_from_head_ref(value: &str) -> Option<&str> {
-    trim_ascii(value).strip_prefix("refs/heads/").filter(|name| !name.is_empty())
+    trim_ascii(value)
+        .strip_prefix("refs/heads/")
+        .filter(|name| !name.is_empty())
 }
 
 pub fn parse_branch_ab(value: &str) -> (u64, u64) {
@@ -256,7 +263,9 @@ pub fn parse_numstat_z(stdout: &str) -> Vec<NumstatEntry> {
     while index < records.len() {
         let record = records[index];
         index += 1;
-        let Some(counts) = pattern.captures(record) else { continue };
+        let Some(counts) = pattern.captures(record) else {
+            continue;
+        };
         let mut path = &record[counts[0].len()..];
         let mut previous_path = None;
         if path.is_empty() {
@@ -283,10 +292,15 @@ pub fn parse_remote_verbose(stdout: &str) -> BTreeMap<String, (Option<String>, O
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     // Git uses a tab before the URL and one space before the direction; both can occur in URLs.
     // Partial clones append the promisor filter, e.g. `(fetch) [blob:none]`.
-    let pattern = re(&PATTERN, r"^([^\t]+)\t(.+) \((fetch|push)\)(?:\s+\[[^\]]+\])?$");
+    let pattern = re(
+        &PATTERN,
+        r"^([^\t]+)\t(.+) \((fetch|push)\)(?:\s+\[[^\]]+\])?$",
+    );
     let mut remotes: BTreeMap<String, (Option<String>, Option<String>)> = BTreeMap::new();
     for line in stdout.lines() {
-        let Some(c) = pattern.captures(line.trim_end_matches('\r')) else { continue };
+        let Some(c) = pattern.captures(line.trim_end_matches('\r')) else {
+            continue;
+        };
         let entry = remotes.entry(c[1].to_string()).or_default();
         if &c[3] == "fetch" {
             entry.0 = Some(c[2].to_string());
@@ -301,7 +315,11 @@ pub fn sanitize_remote_name(value: &str) -> String {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     let replaced = re(&PATTERN, r"[^A-Za-z0-9._-]+").replace_all(value.trim(), "-");
     let sanitized = replaced.trim_matches('-');
-    if sanitized.is_empty() { "fork".to_string() } else { sanitized.to_string() }
+    if sanitized.is_empty() {
+        "fork".to_string()
+    } else {
+        sanitized.to_string()
+    }
 }
 
 /// Splits `remote/branch` using the longest configured remote name that prefixes it.
@@ -309,7 +327,10 @@ pub fn parse_remote_ref<'a>(value: &'a str, remote_names: &[String]) -> Option<(
     let mut names: Vec<&String> = remote_names.iter().collect();
     names.sort_by_key(|name| std::cmp::Reverse(name.len()));
     for name in names {
-        if let Some(branch) = value.strip_prefix(name.as_str()).and_then(|rest| rest.strip_prefix('/')) {
+        if let Some(branch) = value
+            .strip_prefix(name.as_str())
+            .and_then(|rest| rest.strip_prefix('/'))
+        {
             if !branch.is_empty() {
                 return Some((&value[..name.len()], branch));
             }
@@ -329,10 +350,15 @@ pub fn parse_worktree_list(stdout: &str) -> Vec<WorktreeEntry> {
         let (key, value) = record.split_once(' ').unwrap_or((record, ""));
         if key == "worktree" {
             out.extend(current.take());
-            current = Some(WorktreeEntry { path: value.to_string(), ..Default::default() });
+            current = Some(WorktreeEntry {
+                path: value.to_string(),
+                ..Default::default()
+            });
             continue;
         }
-        let Some(entry) = current.as_mut() else { continue };
+        let Some(entry) = current.as_mut() else {
+            continue;
+        };
         match key {
             "HEAD" => entry.head = Some(value.to_string()),
             "branch" => entry.branch = branch_name_from_head_ref(value).map(str::to_string),
@@ -353,7 +379,11 @@ fn split_nul_paths(output: &ProcessOutput) -> Vec<String> {
     if output.stdout_truncated {
         parts.pop();
     }
-    parts.into_iter().filter(|p| !p.is_empty()).map(str::to_string).collect()
+    parts
+        .into_iter()
+        .filter(|p| !p.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn chunk_for_check_ignore(paths: &[String]) -> Vec<Vec<&String>> {
@@ -377,7 +407,11 @@ fn chunk_for_check_ignore(paths: &[String]) -> Vec<Vec<&String>> {
 
 fn reject_dash(operation: &str, cwd: &str, name: &str) -> GitResult<()> {
     if name.starts_with('-') {
-        return Err(git_error(operation, cwd, "Ref names cannot start with '-'."));
+        return Err(git_error(
+            operation,
+            cwd,
+            "Ref names cannot start with '-'.",
+        ));
     }
     Ok(())
 }
@@ -428,7 +462,15 @@ impl Git {
         let allow = options.allow_non_zero_exit;
         let fallback = options.fallback_error_detail.clone();
         let result = self
-            .execute(operation, cwd, args, GitOptions { allow_non_zero_exit: true, ..options })
+            .execute(
+                operation,
+                cwd,
+                args,
+                GitOptions {
+                    allow_non_zero_exit: true,
+                    ..options
+                },
+            )
             .await
             .map_err(|error| git_error_from_vcs(operation, cwd, args.len(), &error))?;
         if allow || result.exit_code == 0 {
@@ -447,12 +489,22 @@ impl Git {
     }
 
     pub async fn stdout(&self, operation: &str, cwd: &str, args: &[&str]) -> GitResult<String> {
-        Ok(self.run(operation, cwd, args, GitOptions::default()).await?.stdout)
+        Ok(self
+            .run(operation, cwd, args, GitOptions::default())
+            .await?
+            .stdout)
     }
 
     /// Stdout with one trailing newline removed, or `None` on a non-zero exit.
-    pub async fn try_line(&self, operation: &str, cwd: &str, args: &[&str]) -> GitResult<Option<String>> {
-        let result = self.run(operation, cwd, args, GitOptions::allow_fail()).await?;
+    pub async fn try_line(
+        &self,
+        operation: &str,
+        cwd: &str,
+        args: &[&str],
+    ) -> GitResult<Option<String>> {
+        let result = self
+            .run(operation, cwd, args, GitOptions::allow_fail())
+            .await?;
         Ok((result.exit_code == 0).then(|| chomp(&result.stdout).to_string()))
     }
 
@@ -464,7 +516,12 @@ impl Git {
             .run(
                 OP,
                 cwd,
-                &["rev-parse", "--is-inside-work-tree", "--show-toplevel", "--git-common-dir"],
+                &[
+                    "rev-parse",
+                    "--is-inside-work-tree",
+                    "--show-toplevel",
+                    "--git-common-dir",
+                ],
                 GitOptions::allow_fail()
                     .timeout(5_000)
                     .max_output(16_384)
@@ -501,8 +558,14 @@ impl Git {
         }
         // A newline inside a path breaks the line framing; ask for each path on its own.
         if lines.len() != 3 {
-            let root = self.stdout(OP, cwd, &["rev-parse", "--show-toplevel"]).await?;
-            let common = self.try_line(OP, cwd, &["rev-parse", "--git-common-dir"]).await.ok().flatten();
+            let root = self
+                .stdout(OP, cwd, &["rev-parse", "--show-toplevel"])
+                .await?;
+            let common = self
+                .try_line(OP, cwd, &["rev-parse", "--git-common-dir"])
+                .await
+                .ok()
+                .flatten();
             return Ok(Some(RepositoryIdentity {
                 root_path: chomp(&root).to_string(),
                 metadata_path: common.filter(|c| !c.is_empty()),
@@ -533,13 +596,21 @@ impl Git {
     pub async fn list_workspace_files(&self, cwd: &str) -> GitResult<WorkspaceFiles> {
         const OP: &str = "GitVcsDriver.listWorkspaceFiles";
         let mut args: Vec<&str> = WORKSPACE_GIT_HARDENED_CONFIG_ARGS.to_vec();
-        args.extend(["ls-files", "--cached", "--others", "--exclude-standard", "-z"]);
+        args.extend([
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+        ]);
         let result = self
             .run(
                 OP,
                 cwd,
                 &args,
-                GitOptions::allow_fail().timeout(20_000).max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES),
+                GitOptions::allow_fail()
+                    .timeout(20_000)
+                    .max_output(WORKSPACE_FILES_MAX_OUTPUT_BYTES),
             )
             .await?;
         if result.exit_code != 0 {
@@ -548,7 +619,10 @@ impl Git {
             error.reason = classify_git_failure(&result.stderr);
             return Err(error);
         }
-        Ok(WorkspaceFiles { paths: split_nul_paths(&result), truncated: result.stdout_truncated })
+        Ok(WorkspaceFiles {
+            paths: split_nul_paths(&result),
+            truncated: result.stdout_truncated,
+        })
     }
 
     pub async fn list_remotes(&self, cwd: &str) -> GitResult<Vec<GitRemote>> {
@@ -557,24 +631,43 @@ impl Git {
                 "GitVcsDriver.listRemotes",
                 cwd,
                 &["remote", "-v"],
-                GitOptions::default().timeout(5_000).max_output(64 * 1024).detail("git remote -v failed"),
+                GitOptions::default()
+                    .timeout(5_000)
+                    .max_output(64 * 1024)
+                    .detail("git remote -v failed"),
             )
             .await?;
         Ok(parse_remote_verbose(&result.stdout)
             .into_iter()
             .filter_map(|(name, (url, push_url))| {
-                Some(GitRemote { is_primary: name == "origin", name, url: url?, push_url })
+                Some(GitRemote {
+                    is_primary: name == "origin",
+                    name,
+                    url: url?,
+                    push_url,
+                })
             })
             .collect())
     }
 
     pub async fn list_remote_names(&self, cwd: &str) -> GitResult<Vec<String>> {
-        let stdout = self.stdout("GitVcsDriver.listRemoteNames", cwd, &["remote"]).await?;
-        Ok(stdout.lines().map(trim_ascii).filter(|l| !l.is_empty()).map(str::to_string).collect())
+        let stdout = self
+            .stdout("GitVcsDriver.listRemoteNames", cwd, &["remote"])
+            .await?;
+        Ok(stdout
+            .lines()
+            .map(trim_ascii)
+            .filter(|l| !l.is_empty())
+            .map(str::to_string)
+            .collect())
     }
 
     /// Drops the paths Git ignores, keeping the input order.
-    pub async fn filter_ignored_paths(&self, cwd: &str, relative_paths: Vec<String>) -> GitResult<Vec<String>> {
+    pub async fn filter_ignored_paths(
+        &self,
+        cwd: &str,
+        relative_paths: Vec<String>,
+    ) -> GitResult<Vec<String>> {
         const OP: &str = "GitVcsDriver.filterIgnoredPaths";
         if relative_paths.is_empty() {
             return Ok(relative_paths);
@@ -613,14 +706,23 @@ impl Git {
         if ignored.is_empty() {
             return Ok(relative_paths);
         }
-        Ok(relative_paths.into_iter().filter(|p| !ignored.contains(p)).collect())
+        Ok(relative_paths
+            .into_iter()
+            .filter(|p| !ignored.contains(p))
+            .collect())
     }
 
     pub async fn read_config_value(&self, cwd: &str, key: &str) -> GitResult<Option<String>> {
         let line = self
-            .try_line("GitVcsDriver.readConfigValue", cwd, &["config", "--get", key])
+            .try_line(
+                "GitVcsDriver.readConfigValue",
+                cwd,
+                &["config", "--get", key],
+            )
             .await?;
-        Ok(line.map(|l| trim_ascii(&l).to_string()).filter(|l| !l.is_empty()))
+        Ok(line
+            .map(|l| trim_ascii(&l).to_string())
+            .filter(|l| !l.is_empty()))
     }
 
     /// Writes a config value, retrying while another Git process holds the config lock.
@@ -628,10 +730,17 @@ impl Git {
         let mut attempt = 0;
         loop {
             match self
-                .run("GitVcsDriver.writeConfigValue", cwd, &["config", key, value], GitOptions::default())
+                .run(
+                    "GitVcsDriver.writeConfigValue",
+                    cwd,
+                    &["config", key, value],
+                    GitOptions::default(),
+                )
                 .await
             {
-                Err(error) if error.reason == Some(GitCommandErrorReason::ConfigLocked) && attempt < 5 => {
+                Err(error)
+                    if error.reason == Some(GitCommandErrorReason::ConfigLocked) && attempt < 5 =>
+                {
                     attempt += 1;
                     tokio::time::sleep(std::time::Duration::from_millis(50 * attempt)).await;
                 }
@@ -657,7 +766,11 @@ impl Git {
 
     pub async fn worktree_root(&self, cwd: &str) -> GitResult<String> {
         let stdout = self
-            .stdout("GitVcsDriver.readWorktreeRoot", cwd, &["rev-parse", "--show-toplevel"])
+            .stdout(
+                "GitVcsDriver.readWorktreeRoot",
+                cwd,
+                &["rev-parse", "--show-toplevel"],
+            )
             .await?;
         Ok(chomp(&stdout).to_string())
     }
@@ -665,7 +778,12 @@ impl Git {
     /// The checked-out branch, or `None` on a detached HEAD.
     pub async fn current_branch(&self, operation: &str, cwd: &str) -> GitResult<Option<String>> {
         let result = self
-            .run(operation, cwd, &["symbolic-ref", "--quiet", "HEAD"], GitOptions::allow_fail())
+            .run(
+                operation,
+                cwd,
+                &["symbolic-ref", "--quiet", "HEAD"],
+                GitOptions::allow_fail(),
+            )
             .await?;
         if result.exit_code != 0 {
             if is_non_repository_stderr(&result.stderr) {
@@ -681,7 +799,17 @@ impl Git {
     pub async fn resolve_commit(&self, cwd: &str, revision: &str) -> GitResult<Option<String>> {
         let spec = format!("{revision}^{{commit}}");
         let line = self
-            .try_line("GitVcsDriver.resolveCommit", cwd, &["rev-parse", "--verify", "--quiet", "--end-of-options", &spec])
+            .try_line(
+                "GitVcsDriver.resolveCommit",
+                cwd,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    "--quiet",
+                    "--end-of-options",
+                    &spec,
+                ],
+            )
             .await?;
         Ok(line.filter(|l| !l.is_empty()))
     }
@@ -699,7 +827,12 @@ impl Git {
         Ok(result.exit_code == 0)
     }
 
-    pub async fn remote_branch_exists(&self, cwd: &str, remote: &str, branch: &str) -> GitResult<bool> {
+    pub async fn remote_branch_exists(
+        &self,
+        cwd: &str,
+        remote: &str,
+        branch: &str,
+    ) -> GitResult<bool> {
         let reference = format!("refs/remotes/{remote}/{branch}");
         let result = self
             .run(
@@ -713,7 +846,11 @@ impl Git {
     }
 
     /// `desired`, or `desired-2`, `desired-3`, ... when that branch exists.
-    pub async fn resolve_available_branch_name(&self, cwd: &str, desired: &str) -> GitResult<String> {
+    pub async fn resolve_available_branch_name(
+        &self,
+        cwd: &str,
+        desired: &str,
+    ) -> GitResult<String> {
         if !self.branch_exists(cwd, desired).await? {
             return Ok(desired.to_string());
         }
@@ -741,10 +878,16 @@ impl Git {
 
     /// The primary remote's default branch, from its `HEAD` symref.
     pub async fn primary_default_branch(&self, cwd: &str) -> GitResult<Option<String>> {
-        let Some(remote) = self.primary_remote_name(cwd).await? else { return Ok(None) };
+        let Some(remote) = self.primary_remote_name(cwd).await? else {
+            return Ok(None);
+        };
         let reference = format!("refs/remotes/{remote}/HEAD");
         let Some(head) = self
-            .try_line("GitVcsDriver.resolveDefaultBranchName", cwd, &["symbolic-ref", "--quiet", &reference])
+            .try_line(
+                "GitVcsDriver.resolveDefaultBranchName",
+                cwd,
+                &["symbolic-ref", "--quiet", &reference],
+            )
             .await?
         else {
             return Ok(None);
@@ -761,8 +904,16 @@ impl Git {
         if let Some(branch) = self.primary_default_branch(cwd).await? {
             return Ok(Some(branch));
         }
-        let configured = self.read_config_value(cwd, "init.defaultBranch").await.ok().flatten();
-        for candidate in configured.iter().map(String::as_str).chain(["main", "master"]) {
+        let configured = self
+            .read_config_value(cwd, "init.defaultBranch")
+            .await
+            .ok()
+            .flatten();
+        for candidate in configured
+            .iter()
+            .map(String::as_str)
+            .chain(["main", "master"])
+        {
             if self.branch_exists(cwd, candidate).await? {
                 return Ok(Some(candidate.to_string()));
             }
@@ -778,7 +929,11 @@ impl Git {
         if let (Some(remote), Some(default)) = (&remote, &default_branch) {
             candidates.push(format!("{remote}/{default}"));
         }
-        for name in default_branch.iter().map(String::as_str).chain(["main", "master"]) {
+        for name in default_branch
+            .iter()
+            .map(String::as_str)
+            .chain(["main", "master"])
+        {
             if name != branch && !candidates.iter().any(|c| c == name) {
                 candidates.push(name.to_string());
             }
@@ -792,10 +947,16 @@ impl Git {
     }
 
     pub async fn ahead_count_against_base(&self, cwd: &str, branch: &str) -> GitResult<u64> {
-        let Some(base) = self.comparison_base_ref(cwd, branch).await? else { return Ok(0) };
+        let Some(base) = self.comparison_base_ref(cwd, branch).await? else {
+            return Ok(0);
+        };
         let range = format!("{base}..refs/heads/{branch}");
         let line = self
-            .try_line("GitVcsDriver.computeAheadCountAgainstBase", cwd, &["rev-list", "--count", &range])
+            .try_line(
+                "GitVcsDriver.computeAheadCountAgainstBase",
+                cwd,
+                &["rev-list", "--count", &range],
+            )
             .await?;
         Ok(line.and_then(|l| l.trim().parse().ok()).unwrap_or(0))
     }
@@ -813,19 +974,31 @@ impl Git {
     }
 
     /// Reads branch, upstream divergence and per-file working tree totals.
-    pub async fn status_details(&self, cwd: &str, options: StatusOptions) -> GitResult<StatusDetails> {
+    pub async fn status_details(
+        &self,
+        cwd: &str,
+        options: StatusOptions,
+    ) -> GitResult<StatusDetails> {
         const OP: &str = "GitVcsDriver.statusDetails.status";
         let hidden = self
             .read_config_value(cwd, "status.showUntrackedFiles")
             .await
             .ok()
             .flatten()
-            .is_some_and(|v| !["normal", "all", "true", "yes", "on", "1"].contains(&v.to_lowercase().as_str()));
+            .is_some_and(|v| {
+                !["normal", "all", "true", "yes", "on", "1"].contains(&v.to_lowercase().as_str())
+            });
         let paths = match self
             .run(
                 "GitVcsDriver.statusDetails.indexPath",
                 cwd,
-                &["rev-parse", "--path-format=absolute", "--git-path", "index", "--show-toplevel"],
+                &[
+                    "rev-parse",
+                    "--path-format=absolute",
+                    "--git-path",
+                    "index",
+                    "--show-toplevel",
+                ],
                 GitOptions::allow_fail(),
             )
             .await
@@ -886,7 +1059,11 @@ impl Git {
             GitResult::Ok(result)
         };
         let remote_info = async {
-            let has_remote = self.list_remote_names(cwd).await.map(|n| !n.is_empty()).unwrap_or(false);
+            let has_remote = self
+                .list_remote_names(cwd)
+                .await
+                .map(|n| !n.is_empty())
+                .unwrap_or(false);
             let default_branch = if has_remote {
                 self.primary_default_branch(cwd).await.ok().flatten()
             } else {
@@ -920,7 +1097,11 @@ impl Git {
             return Err(error);
         }
 
-        let mut details = StatusDetails { is_repo: true, has_origin_remote: has_primary_remote, ..Default::default() };
+        let mut details = StatusDetails {
+            is_repo: true,
+            has_origin_remote: has_primary_remote,
+            ..Default::default()
+        };
         let mut upstream_ref_exists = false;
         let mut changed_without_numstat: Vec<String> = Vec::new();
         let records: Vec<&str> = status_result.stdout.split('\0').collect();
@@ -934,7 +1115,8 @@ impl Git {
                 details.head_oid = Some(oid.trim().to_string());
             } else if let Some(head) = line.strip_prefix("# branch.head ") {
                 let value = trim_ascii(head);
-                details.branch = (value != "(detached)" && value != "(unknown)").then(|| value.to_string());
+                details.branch =
+                    (value != "(detached)" && value != "(unknown)").then(|| value.to_string());
             } else if let Some(upstream) = line.strip_prefix("# branch.upstream ") {
                 let value = trim_ascii(upstream);
                 details.upstream_ref = (!value.is_empty()).then(|| value.to_string());
@@ -964,11 +1146,18 @@ impl Git {
             Some(branch) == default_branch.as_ref()
                 || (default_branch.is_none() && (branch == "main" || branch == "master"))
         });
-        if let Some(branch) = details.branch.clone().filter(|_| options.include_divergence) {
+        if let Some(branch) = details
+            .branch
+            .clone()
+            .filter(|_| options.include_divergence)
+        {
             let needs_fallback = details.upstream_ref.is_none();
             let needs_default = !details.is_default_branch;
             if needs_fallback || needs_default {
-                let base_ahead = self.ahead_count_against_base(cwd, &branch).await.unwrap_or(0);
+                let base_ahead = self
+                    .ahead_count_against_base(cwd, &branch)
+                    .await
+                    .unwrap_or(0);
                 if needs_fallback {
                     details.ahead_count = base_ahead;
                     details.behind_count = 0;
@@ -988,11 +1177,18 @@ impl Git {
         for path in changed_without_numstat {
             stats.entry(path).or_default();
         }
-        let mut working_tree = WorkingTree { root_path: root, ..Default::default() };
+        let mut working_tree = WorkingTree {
+            root_path: root,
+            ..Default::default()
+        };
         for (path, (insertions, deletions)) in stats {
             working_tree.insertions += insertions;
             working_tree.deletions += deletions;
-            working_tree.files.push(FileStat { path, insertions, deletions });
+            working_tree.files.push(FileStat {
+                path,
+                insertions,
+                deletions,
+            });
         }
         details.working_tree = working_tree;
         details.has_upstream = details.upstream_ref.is_some();
@@ -1019,7 +1215,11 @@ impl Git {
                 &["for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads"],
             )
             .await?;
-        Ok(stdout.lines().filter(|l| !l.is_empty()).map(str::to_string).collect())
+        Ok(stdout
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(str::to_string)
+            .collect())
     }
 
     /// Lists branches for the branch picker: current first, then default, then by recency.
@@ -1056,7 +1256,12 @@ impl Git {
         ];
         args.extend(namespaces);
         let result = self
-            .run(OP, cwd, &args, GitOptions::default().max_output(REVIEW_METADATA_MAX_OUTPUT_BYTES))
+            .run(
+                OP,
+                cwd,
+                &args,
+                GitOptions::default().max_output(REVIEW_METADATA_MAX_OUTPUT_BYTES),
+            )
             .await?;
         let mut refs: Vec<GitRef> = Vec::new();
         for line in result.stdout.lines() {
@@ -1079,7 +1284,9 @@ impl Git {
                     worktree_path: worktree_by_branch.get(name).cloned(),
                 });
             } else if let Some(name) = full.strip_prefix("refs/remotes/") {
-                let Some((remote, branch)) = parse_remote_ref(name, &remote_names) else { continue };
+                let Some((remote, branch)) = parse_remote_ref(name, &remote_names) else {
+                    continue;
+                };
                 refs.push(GitRef {
                     name: name.to_string(),
                     is_remote: true,
@@ -1091,7 +1298,12 @@ impl Git {
                 });
             }
         }
-        if let Some(query) = input.query.as_deref().map(|q| q.trim().to_lowercase()).filter(|q| !q.is_empty()) {
+        if let Some(query) = input
+            .query
+            .as_deref()
+            .map(|q| q.trim().to_lowercase())
+            .filter(|q| !q.is_empty())
+        {
             refs.retain(|r| r.name.to_lowercase().contains(&query));
         }
         // Stable: recency order is kept inside each group.
@@ -1109,14 +1321,26 @@ impl Git {
         })
     }
 
-    pub async fn create_ref(&self, cwd: &str, ref_name: &str, start_point: Option<&str>) -> GitResult<()> {
+    pub async fn create_ref(
+        &self,
+        cwd: &str,
+        ref_name: &str,
+        start_point: Option<&str>,
+    ) -> GitResult<()> {
         const OP: &str = "GitVcsDriver.createRef";
         reject_dash(OP, cwd, ref_name)?;
         let mut args = vec!["branch", "--", ref_name];
         args.extend(start_point);
-        self.run(OP, cwd, &args, GitOptions::default().timeout(10_000).detail("git branch create failed"))
-            .await
-            .map(drop)
+        self.run(
+            OP,
+            cwd,
+            &args,
+            GitOptions::default()
+                .timeout(10_000)
+                .detail("git branch create failed"),
+        )
+        .await
+        .map(drop)
     }
 
     /// Checks out a local branch, or a remote branch through a local tracking branch.
@@ -1127,7 +1351,12 @@ impl Git {
         let remote_ref = format!("refs/remotes/{ref_name}");
         let remote_exists = !local_exists
             && self
-                .run(OP, cwd, &["show-ref", "--verify", "--quiet", &remote_ref], GitOptions::allow_fail().timeout(5_000))
+                .run(
+                    OP,
+                    cwd,
+                    &["show-ref", "--verify", "--quiet", &remote_ref],
+                    GitOptions::allow_fail().timeout(5_000),
+                )
                 .await?
                 .exit_code
                 == 0;
@@ -1137,31 +1366,57 @@ impl Git {
         } else {
             // Reuse a local branch that already tracks this remote ref.
             let tracking = self
-                .stdout(OP, cwd, &["for-each-ref", "--format=%(refname:lstrip=2)\t%(upstream:short)", "refs/heads"])
+                .stdout(
+                    OP,
+                    cwd,
+                    &[
+                        "for-each-ref",
+                        "--format=%(refname:lstrip=2)\t%(upstream:short)",
+                        "refs/heads",
+                    ],
+                )
                 .await?;
             let existing = tracking.lines().find_map(|line| {
                 let (branch, upstream) = line.split_once('\t')?;
                 (upstream == ref_name && !branch.is_empty()).then(|| branch.to_string())
             });
             let remote_names = self.list_remote_names(cwd).await?;
-            let derived = parse_remote_ref(ref_name, &remote_names).map(|(_, branch)| branch.to_string());
+            let derived =
+                parse_remote_ref(ref_name, &remote_names).map(|(_, branch)| branch.to_string());
             match (existing, derived) {
                 (Some(branch), _) => checkout.push(branch),
                 (None, Some(branch)) if !self.branch_exists(cwd, &branch).await? => {
-                    checkout.extend(["--track".to_string(), "-b".to_string(), branch, ref_name.to_string()]);
+                    checkout.extend([
+                        "--track".to_string(),
+                        "-b".to_string(),
+                        branch,
+                        ref_name.to_string(),
+                    ]);
                 }
                 (None, Some(branch)) => {
                     // The short name is taken by an unrelated branch.
-                    let name = self.resolve_available_branch_name(cwd, &format!("{}", ref_name.replace('/', "-"))).await?;
+                    let name = self
+                        .resolve_available_branch_name(
+                            cwd,
+                            &format!("{}", ref_name.replace('/', "-")),
+                        )
+                        .await?;
                     let _ = branch;
-                    checkout.extend(["--track".to_string(), "-b".to_string(), name, ref_name.to_string()]);
+                    checkout.extend([
+                        "--track".to_string(),
+                        "-b".to_string(),
+                        name,
+                        ref_name.to_string(),
+                    ]);
                 }
                 (None, None) => checkout.extend(["--track".to_string(), ref_name.to_string()]),
             }
         }
         checkout.push("--".into());
         let args: Vec<&str> = checkout.iter().map(String::as_str).collect();
-        let result = self.run(OP, cwd, &args, GitOptions::allow_fail().timeout(60_000)).await?;
+        let result = self
+            .run(OP, cwd, &args, GitOptions::allow_fail().timeout(60_000))
+            .await?;
         if result.exit_code != 0 {
             let mut error = git_error(OP, cwd, checkout_failure_detail(&result.stderr));
             error.exit_code = Some(result.exit_code as f64);
@@ -1172,15 +1427,32 @@ impl Git {
         Ok(Some(trim_ascii(&current).to_string()).filter(|b| !b.is_empty()))
     }
 
-    pub async fn rename_branch(&self, cwd: &str, old: &str, new: &str, exact_name: bool) -> GitResult<String> {
+    pub async fn rename_branch(
+        &self,
+        cwd: &str,
+        old: &str,
+        new: &str,
+        exact_name: bool,
+    ) -> GitResult<String> {
         const OP: &str = "GitVcsDriver.renameBranch";
         if old == new {
             return Ok(new.to_string());
         }
         reject_dash(OP, cwd, new)?;
-        let target = if exact_name { new.to_string() } else { self.resolve_available_branch_name(cwd, new).await? };
+        let target = if exact_name {
+            new.to_string()
+        } else {
+            self.resolve_available_branch_name(cwd, new).await?
+        };
         let result = self
-            .run(OP, cwd, &["branch", "-m", "--", old, &target], GitOptions::default().timeout(10_000).detail("git branch rename failed"))
+            .run(
+                OP,
+                cwd,
+                &["branch", "-m", "--", old, &target],
+                GitOptions::default()
+                    .timeout(10_000)
+                    .detail("git branch rename failed"),
+            )
             .await;
         if let Err(error) = result {
             let old_exists = self.branch_exists(cwd, old).await.unwrap_or(true);
@@ -1193,22 +1465,40 @@ impl Git {
         Ok(target)
     }
 
-    pub async fn delete_local_branch(&self, cwd: &str, ref_name: &str, force: bool) -> GitResult<()> {
+    pub async fn delete_local_branch(
+        &self,
+        cwd: &str,
+        ref_name: &str,
+        force: bool,
+    ) -> GitResult<()> {
         self.run(
             "GitVcsDriver.deleteLocalBranch",
             cwd,
             &["branch", if force { "-D" } else { "-d" }, "--", ref_name],
-            GitOptions::default().timeout(10_000).detail("git branch delete failed"),
+            GitOptions::default()
+                .timeout(10_000)
+                .detail("git branch delete failed"),
         )
         .await
         .map(drop)
     }
 
-    pub async fn set_branch_upstream(&self, cwd: &str, branch: &str, remote: &str, remote_branch: &str) -> GitResult<()> {
+    pub async fn set_branch_upstream(
+        &self,
+        cwd: &str,
+        branch: &str,
+        remote: &str,
+        remote_branch: &str,
+    ) -> GitResult<()> {
         let upstream = format!("--set-upstream-to={remote}/{remote_branch}");
-        self.run("GitVcsDriver.setBranchUpstream", cwd, &["branch", &upstream, "--", branch], GitOptions::default())
-            .await
-            .map(drop)
+        self.run(
+            "GitVcsDriver.setBranchUpstream",
+            cwd,
+            &["branch", &upstream, "--", branch],
+            GitOptions::default(),
+        )
+        .await
+        .map(drop)
     }
 
     /// Adds a linked worktree, creating `new_ref_name` from `ref_name` when given.
@@ -1225,8 +1515,15 @@ impl Git {
             args.extend(["-b", new_ref.as_str()]);
         }
         args.extend(["--", input.path.as_str(), input.ref_name.as_str()]);
-        self.run(OP, cwd, &args, GitOptions::default().timeout(300_000).detail("git worktree add failed"))
-            .await?;
+        self.run(
+            OP,
+            cwd,
+            &args,
+            GitOptions::default()
+                .timeout(300_000)
+                .detail("git worktree add failed"),
+        )
+        .await?;
         Ok(Worktree {
             path: input.path.clone(),
             ref_name: input.new_ref_name.unwrap_or(input.ref_name),
@@ -1238,7 +1535,9 @@ impl Git {
             "GitVcsDriver.pruneWorktrees",
             cwd,
             &["worktree", "prune"],
-            GitOptions::default().timeout(15_000).detail("git worktree prune failed"),
+            GitOptions::default()
+                .timeout(15_000)
+                .detail("git worktree prune failed"),
         )
         .await
         .map(drop)
@@ -1255,7 +1554,12 @@ impl Git {
         }
         args.extend(["--", target_str.as_str()]);
         let result = self
-            .run(OP, cwd, &args, GitOptions::allow_fail().timeout(WORKTREE_REMOVE_TIMEOUT_MS))
+            .run(
+                OP,
+                cwd,
+                &args,
+                GitOptions::allow_fail().timeout(WORKTREE_REMOVE_TIMEOUT_MS),
+            )
             .await?;
         if result.exit_code == 0 {
             if target.exists() && !remove_leftover_links(&target).await.unwrap_or(true) {
@@ -1274,7 +1578,9 @@ impl Git {
 }
 
 /// Removes symlinks and the empty directories around them. Returns whether `target` is gone.
-fn remove_leftover_links(target: &Path) -> std::pin::Pin<Box<dyn std::future::Future<Output = std::io::Result<bool>> + Send + '_>> {
+fn remove_leftover_links(
+    target: &Path,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = std::io::Result<bool>> + Send + '_>> {
     Box::pin(async move {
         let metadata = tokio::fs::symlink_metadata(target).await?;
         if metadata.file_type().is_symlink() {
@@ -1332,7 +1638,10 @@ mod tests {
         assert_eq!(remotes["origin"].1.as_deref(), Some("git@x:y.git"));
         assert_eq!(remotes["up"].0.as_deref(), Some("https://u"));
         let names = vec!["team".to_string(), "team/fork".to_string()];
-        assert_eq!(parse_remote_ref("team/fork/feature", &names), Some(("team/fork", "feature")));
+        assert_eq!(
+            parse_remote_ref("team/fork/feature", &names),
+            Some(("team/fork", "feature"))
+        );
         assert_eq!(parse_remote_ref("other/feature", &names), None);
         assert_eq!(sanitize_remote_name(" a b/c "), "a-b-c");
         assert_eq!(sanitize_remote_name("///"), "fork");

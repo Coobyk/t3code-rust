@@ -7,12 +7,12 @@ pub mod commit;
 pub mod diffs;
 pub mod error;
 pub mod git;
+#[cfg(test)]
+mod git_tests;
 pub mod manager;
 pub mod process;
 #[cfg(test)]
 pub(crate) mod testing;
-#[cfg(test)]
-mod git_tests;
 
 pub mod prelude {
     pub use t3rs_contracts::*;

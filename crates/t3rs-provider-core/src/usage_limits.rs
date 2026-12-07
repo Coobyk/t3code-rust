@@ -260,13 +260,19 @@ mod tests {
             }],
         );
         let same = update(scoped.windows.clone());
-        assert_eq!(apply_usage_limits_update(Some(&scoped), &same, CHECKED_AT), None);
+        assert_eq!(
+            apply_usage_limits_update(Some(&scoped), &same, CHECKED_AT),
+            None
+        );
         let moved = update(vec![ServerProviderUsageWindow {
             model_ids: Some(vec!["opencode/b".into()]),
             ..weekly()
         }]);
         let next = apply_usage_limits_update(Some(&scoped), &moved, CHECKED_AT).unwrap();
-        assert_eq!(next.windows[0].model_ids, Some(vec!["opencode/b".to_owned()]));
+        assert_eq!(
+            next.windows[0].model_ids,
+            Some(vec!["opencode/b".to_owned()])
+        );
     }
 
     #[test]
@@ -274,7 +280,12 @@ mod tests {
         let published = published();
         let next = apply_usage_limits_update(
             Some(&published),
-            &update(vec![window("five_hour", WindowKind::Session, "Session", 55.0)]),
+            &update(vec![window(
+                "five_hour",
+                WindowKind::Session,
+                "Session",
+                55.0,
+            )]),
             "2026-09-03T12:00:05.000Z",
         )
         .unwrap();
@@ -355,7 +366,8 @@ mod tests {
 
     #[test]
     fn failed_probe_keeps_last_good_but_unsupported_replaces_it() {
-        let failed = make_unavailable_usage_limits(CHECKED_AT, UnavailableReason::ProbeFailed, None);
+        let failed =
+            make_unavailable_usage_limits(CHECKED_AT, UnavailableReason::ProbeFailed, None);
         let unsupported =
             make_unavailable_usage_limits(CHECKED_AT, UnavailableReason::Unsupported, None);
         assert_eq!(

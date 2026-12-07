@@ -77,7 +77,11 @@ pub fn describe_busy_checkout(titles: &[String]) -> String {
     } else {
         format!("{} and {} more", quoted[..2].join(", "), quoted.len() - 2)
     };
-    let (verb, pronoun) = if quoted.len() == 1 { ("is", "it") } else { ("are", "them") };
+    let (verb, pronoun) = if quoted.len() == 1 {
+        ("is", "it")
+    } else {
+        ("are", "them")
+    };
     format!("{names} {verb} still working in this checkout. Wait for {pronoun} to finish, or use a worktree for a separate branch.")
 }
 
@@ -114,9 +118,15 @@ pub fn is_restore_isolated(
     restored_folders: &[String],
     other_folders: &[String],
 ) -> bool {
-    let Some(worktree) = worktree_path else { return false };
+    let Some(worktree) = worktree_path else {
+        return false;
+    };
     same_path(worktree, scope_cwd)
-        && !other_folders.iter().any(|other| restored_folders.iter().any(|folder| paths_overlap(folder, other)))
+        && !other_folders.iter().any(|other| {
+            restored_folders
+                .iter()
+                .any(|folder| paths_overlap(folder, other))
+        })
 }
 
 /// The threads sharing a worktree whose recorded branch no longer matches the checkout.
@@ -127,7 +137,9 @@ pub fn threads_needing_branch_update<'a, T>(
     worktree_path: impl Fn(&T) -> Option<&str>,
     branch: impl Fn(&T) -> Option<&str>,
 ) -> Vec<&'a T> {
-    let Some(ref_name) = ref_name else { return Vec::new() };
+    let Some(ref_name) = ref_name else {
+        return Vec::new();
+    };
     threads
         .iter()
         .filter(|thread| {
@@ -143,7 +155,13 @@ mod tests {
     use super::*;
 
     fn thread(id: &str, worktree: Option<&str>, busy: bool) -> CheckoutThread {
-        CheckoutThread { id: id.into(), title: format!("Thread {id}"), project_id: "p1".into(), worktree_path: worktree.map(str::to_string), busy }
+        CheckoutThread {
+            id: id.into(),
+            title: format!("Thread {id}"),
+            project_id: "p1".into(),
+            worktree_path: worktree.map(str::to_string),
+            busy,
+        }
     }
 
     #[test]
@@ -156,8 +174,12 @@ mod tests {
         ];
         let paths = vec!["/repo".to_string()];
         let busy = busy_threads_in_checkout(&paths, &["p1".to_string()], &threads);
-        assert_eq!(busy.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), vec!["a", "b"]);
-        let error = assert_checkout_idle("op", "/repo", &paths, &["p1".to_string()], &threads).unwrap_err();
+        assert_eq!(
+            busy.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(),
+            vec!["a", "b"]
+        );
+        let error =
+            assert_checkout_idle("op", "/repo", &paths, &["p1".to_string()], &threads).unwrap_err();
         assert_eq!(error.detail, "'Thread a' and 'Thread b' are still working in this checkout. Wait for them to finish, or use a worktree for a separate branch.");
         assert!(assert_checkout_idle("op", "/repo", &paths, &[], &threads[2..]).is_ok());
         let titles: Vec<String> = ["x", "y", "z"].map(String::from).to_vec();
@@ -170,16 +192,44 @@ mod tests {
         let restored = vec!["/wt/a".to_string()];
         assert!(!is_restore_isolated(None, "/repo", &restored, &[]));
         assert!(!is_restore_isolated(Some("/wt/a"), "/repo", &restored, &[]));
-        assert!(is_restore_isolated(Some("/wt/a"), "/wt/a/", &restored, &["/wt/b".to_string(), "/wt/ab".to_string()]));
-        assert!(!is_restore_isolated(Some("/wt/a"), "/wt/a", &restored, &["/wt/a/sub".to_string()]));
-        assert!(!is_restore_isolated(Some("/wt/a"), "/wt/a", &restored, &["/wt".to_string()]));
+        assert!(is_restore_isolated(
+            Some("/wt/a"),
+            "/wt/a/",
+            &restored,
+            &["/wt/b".to_string(), "/wt/ab".to_string()]
+        ));
+        assert!(!is_restore_isolated(
+            Some("/wt/a"),
+            "/wt/a",
+            &restored,
+            &["/wt/a/sub".to_string()]
+        ));
+        assert!(!is_restore_isolated(
+            Some("/wt/a"),
+            "/wt/a",
+            &restored,
+            &["/wt".to_string()]
+        ));
     }
 
     #[test]
     fn finds_threads_whose_branch_is_stale() {
         let threads = vec![("/wt/a", "old"), ("/wt/a", "new"), ("/wt/b", "old")];
-        let stale = threads_needing_branch_update("/wt/a", Some("new"), &threads, |t| Some(t.0), |t| Some(t.1));
+        let stale = threads_needing_branch_update(
+            "/wt/a",
+            Some("new"),
+            &threads,
+            |t| Some(t.0),
+            |t| Some(t.1),
+        );
         assert_eq!(stale, vec![&("/wt/a", "old")]);
-        assert!(threads_needing_branch_update("/wt/a", None, &threads, |t| Some(t.0), |t| Some(t.1)).is_empty());
+        assert!(threads_needing_branch_update(
+            "/wt/a",
+            None,
+            &threads,
+            |t| Some(t.0),
+            |t| Some(t.1)
+        )
+        .is_empty());
     }
 }

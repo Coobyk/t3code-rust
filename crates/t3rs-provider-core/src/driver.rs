@@ -218,7 +218,8 @@ pub trait ManagedServerProvider: Send + Sync {
 }
 
 /// Stops the instance's sessions before its credentials change.
-pub type StopSessions = Arc<dyn Fn() -> BoxFuture<'static, Result<(), ProviderSetupError>> + Send + Sync>;
+pub type StopSessions =
+    Arc<dyn Fn() -> BoxFuture<'static, Result<(), ProviderSetupError>> + Send + Sync>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AuthCallbackMode {

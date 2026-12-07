@@ -51,7 +51,12 @@ mod tests {
 
     #[test]
     fn wakeup_routing() {
-        for wakeup in [ApplicationActive, ApplicationActiveProbe, ApplicationActiveLong, NetworkChanged] {
+        for wakeup in [
+            ApplicationActive,
+            ApplicationActiveProbe,
+            ApplicationActiveLong,
+            NetworkChanged,
+        ] {
             assert!(wakeup.resets_retry_backoff());
         }
         assert!(!CredentialsChanged.resets_retry_backoff());

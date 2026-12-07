@@ -57,7 +57,11 @@ impl ServerEnd {
     }
 
     pub async fn recv(&mut self) -> Value {
-        let frame = self.from_client.recv().await.expect("client closed the socket");
+        let frame = self
+            .from_client
+            .recv()
+            .await
+            .expect("client closed the socket");
         serde_json::from_str(&frame).unwrap()
     }
 
@@ -200,8 +204,14 @@ async fn refused_socket_is_a_transport_failure() {
         .await
         .err()
         .unwrap();
-    assert_eq!(error.transient_reason(), Some(ConnectionTransientReason::Transport));
-    assert_eq!(error.detail(), "Box could not establish a WebSocket connection.");
+    assert_eq!(
+        error.transient_reason(),
+        Some(ConnectionTransientReason::Transport)
+    );
+    assert_eq!(
+        error.detail(),
+        "Box could not establish a WebSocket connection."
+    );
     assert_eq!(error.hop(), Some(ConnectionHop::Server));
 }
 
@@ -210,7 +220,10 @@ async fn a_different_environment_blocks_the_connection() {
     let (session, mut server) = open(no_pings()).await;
     server.accept_config("other", json!({})).await;
     let error = session.ready().await.unwrap_err();
-    assert_eq!(error.blocked_reason(), Some(ConnectionBlockedReason::Configuration));
+    assert_eq!(
+        error.blocked_reason(),
+        Some(ConnectionBlockedReason::Configuration)
+    );
     assert_eq!(session.closed().await, error);
 }
 
@@ -224,7 +237,10 @@ async fn unreadable_first_snapshot_is_unsupported_and_later_ones_are_transient()
         "values": [{"version": 1, "type": "snapshot", "config": {"cwd": 3}}],
     }));
     let error = session.ready().await.unwrap_err();
-    assert_eq!(error.blocked_reason(), Some(ConnectionBlockedReason::Unsupported));
+    assert_eq!(
+        error.blocked_reason(),
+        Some(ConnectionBlockedReason::Unsupported)
+    );
 
     let (session, mut server) = open(no_pings()).await;
     let id = server.accept_config("env", json!({})).await;
@@ -253,7 +269,10 @@ async fn authorization_failure_on_the_config_stream_blocks() {
         }}]},
     }));
     let error = session.ready().await.unwrap_err();
-    assert_eq!(error.blocked_reason(), Some(ConnectionBlockedReason::Permission));
+    assert_eq!(
+        error.blocked_reason(),
+        Some(ConnectionBlockedReason::Permission)
+    );
     assert_eq!(error.detail(), "Not allowed.");
     assert!(error.is_host_credential_refusal());
 }
@@ -315,7 +334,9 @@ async fn acks_are_coalesced_to_the_advertised_window() {
     server.accept_config("env", json!({"wsAckWindow": 4})).await;
     session.ready().await.unwrap();
 
-    let mut stream = session.inner.stream_raw("subscribeServerLifecycle", json!({}));
+    let mut stream = session
+        .inner
+        .stream_raw("subscribeServerLifecycle", json!({}));
     let request = server.recv().await;
     let id = request["id"].clone();
     for value in 0..5 {
@@ -331,7 +352,11 @@ async fn acks_are_coalesced_to_the_advertised_window() {
     server.send(json!({"_tag": "Exit", "requestId": id, "exit": {"_tag": "Success"}}));
     assert!(stream.next().await.is_none());
     drop(stream);
-    assert_eq!(server.try_recv().await, None, "a finished stream sends no interrupt");
+    assert_eq!(
+        server.try_recv().await,
+        None,
+        "a finished stream sends no interrupt"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -348,7 +373,10 @@ async fn byte_windowed_streams_ack_every_chunk() {
         assert_eq!(server.recv().await, json!({"_tag": "Ack", "requestId": id}));
     }
     drop(stream);
-    assert_eq!(server.recv().await, json!({"_tag": "Interrupt", "requestId": id}));
+    assert_eq!(
+        server.recv().await,
+        json!({"_tag": "Interrupt", "requestId": id})
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -363,7 +391,8 @@ async fn frame_parts_are_joined_before_decoding() {
         "values": [{"version": 1, "type": "snapshot", "config": config}],
     })
     .to_string();
-    let parts = crate::frame_parts::split_socket_frame(&frame, crate::frame_parts::SOCKET_FRAME_PART_BYTES);
+    let parts =
+        crate::frame_parts::split_socket_frame(&frame, crate::frame_parts::SOCKET_FRAME_PART_BYTES);
     assert!(parts.len() > 1);
     for part in &parts {
         server.send_raw(part);
@@ -398,7 +427,10 @@ async fn pings_only_when_idle_and_times_out_after_a_sent_ping() {
     let error = session.closed().await;
     assert_eq!(answered.elapsed(), PING_TIMEOUT);
     assert_eq!(error.detail(), "Box stopped responding for 15s.");
-    assert_eq!(error.transient_reason(), Some(ConnectionTransientReason::Transport));
+    assert_eq!(
+        error.transient_reason(),
+        Some(ConnectionTransientReason::Transport)
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -422,7 +454,10 @@ async fn config_subscribers_get_a_replay_then_updates() {
         ],
     }));
     let event = subscription.next().await.unwrap();
-    assert!(matches!(&*event, ServerConfigStreamEvent::KeybindingsUpdated(_)));
+    assert!(matches!(
+        &*event,
+        ServerConfigStreamEvent::KeybindingsUpdated(_)
+    ));
     let event = subscription.next().await.unwrap();
     assert!(matches!(&*event, ServerConfigStreamEvent::Snapshot(_)));
     assert_eq!(session.config().unwrap().cwd, "/elsewhere");

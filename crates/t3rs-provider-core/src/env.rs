@@ -478,8 +478,12 @@ mod tests {
     #[test]
     fn appends_vendor_cli_folders_to_path() {
         let platform = HostPlatform::posix("/home/ada");
-        let path = |env: &EnvMap| with_vendor_cli_install_path(env, None, &platform)["PATH"].clone();
-        assert_eq!(path(&env(&[("PATH", "/usr/bin")])), "/usr/bin:/home/ada/.local/bin");
+        let path =
+            |env: &EnvMap| with_vendor_cli_install_path(env, None, &platform)["PATH"].clone();
+        assert_eq!(
+            path(&env(&[("PATH", "/usr/bin")])),
+            "/usr/bin:/home/ada/.local/bin"
+        );
         assert_eq!(
             path(&env(&[("PATH", "/home/ada/.local/bin/:/usr/bin")])),
             "/home/ada/.local/bin/:/usr/bin"

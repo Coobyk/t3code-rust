@@ -8,8 +8,8 @@ use async_trait::async_trait;
 use futures::future::BoxFuture;
 use futures::stream::BoxStream;
 use t3rs_contracts::{
-    BackgroundScope, ChatAttachment, MessageId, OrchestrationV2Notification, ProviderDriverKind, ProviderThreadId,
-    RunId, ServerSettings, ServerSettingsError, ThreadId,
+    BackgroundScope, ChatAttachment, MessageId, OrchestrationV2Notification, ProviderDriverKind,
+    ProviderThreadId, RunId, ServerSettings, ServerSettingsError, ThreadId,
 };
 use tokio::sync::{mpsc, Mutex};
 
@@ -281,6 +281,9 @@ mod tests {
         let error = ProviderCredentialError {
             operation: CredentialOperation::Set,
         };
-        assert_eq!(error.to_string(), "Could not set stored provider credentials.");
+        assert_eq!(
+            error.to_string(),
+            "Could not set stored provider credentials."
+        );
     }
 }

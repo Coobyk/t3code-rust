@@ -9,8 +9,8 @@ use t3rs_contracts::{
 };
 
 use crate::adapter::{
-    AdapterResult, OpenSessionInput, ProviderAdapter, ProviderAdapterError,
-    ProviderSessionRuntime, SelectionTransitionInput, SelectionTransitionPlan,
+    AdapterResult, OpenSessionInput, ProviderAdapter, ProviderAdapterError, ProviderSessionRuntime,
+    SelectionTransitionInput, SelectionTransitionPlan,
 };
 use crate::cause::ErrorCause;
 use crate::compatibility::{broken_version_detail, ProviderCompatibilityLookup};
@@ -39,9 +39,8 @@ fn lookup_message(instance_id: &ProviderInstanceId) -> String {
 impl ProviderAdapterRegistryError {
     pub fn to_cause(&self) -> ErrorCause {
         match self {
-            Self::Lookup { .. } => {
-                ErrorCause::tagged("ProviderAdapterRegistryLookupError").with_message(self.to_string())
-            }
+            Self::Lookup { .. } => ErrorCause::tagged("ProviderAdapterRegistryLookupError")
+                .with_message(self.to_string()),
             Self::Metadata { cause, .. } => {
                 ErrorCause::tagged("ProviderAdapterRegistryMetadataError").with_cause(cause.clone())
             }
@@ -116,7 +115,10 @@ impl ProviderAdapterRegistry for StaticAdapterRegistry {
 /// The live provider instances, as the adapter registry reads them.
 #[async_trait]
 pub trait ProviderInstanceLookup: Send + Sync {
-    async fn get_instance(&self, instance_id: &ProviderInstanceId) -> Option<Arc<dyn ProviderInstance>>;
+    async fn get_instance(
+        &self,
+        instance_id: &ProviderInstanceId,
+    ) -> Option<Arc<dyn ProviderInstance>>;
     async fn list_instances(&self) -> Vec<Arc<dyn ProviderInstance>>;
 }
 
@@ -144,11 +146,13 @@ impl ProviderAdapterRegistry for InstanceAdapterRegistry {
         &self,
         instance_id: &ProviderInstanceId,
     ) -> Result<Arc<dyn ProviderAdapter>, ProviderAdapterRegistryError> {
-        let instance = self.instances.get_instance(instance_id).await.ok_or_else(|| {
-            ProviderAdapterRegistryError::Lookup {
+        let instance = self
+            .instances
+            .get_instance(instance_id)
+            .await
+            .ok_or_else(|| ProviderAdapterRegistryError::Lookup {
                 instance_id: instance_id.clone(),
-            }
-        })?;
+            })?;
         Ok(Arc::new(GatedAdapter {
             adapter: instance.orchestration_adapter(),
             instance,
@@ -251,7 +255,11 @@ impl ProviderAdapter for GatedAdapter {
     ) -> AdapterResult<SelectionTransitionPlan> {
         self.adapter.plan_selection_transition(input).await
     }
-    fn needs_own_turn(&self, text: &str, provider_thread_id: &t3rs_contracts::ProviderThreadId) -> bool {
+    fn needs_own_turn(
+        &self,
+        text: &str,
+        provider_thread_id: &t3rs_contracts::ProviderThreadId,
+    ) -> bool {
         self.adapter.needs_own_turn(text, provider_thread_id)
     }
 
@@ -261,7 +269,10 @@ impl ProviderAdapter for GatedAdapter {
     ) -> AdapterResult<Arc<dyn ProviderSessionRuntime>> {
         if !self.adapter.checks_version_at_handshake() {
             let snapshots = self.instance.snapshot();
-            if self.broken_detail(&snapshots.get_snapshot().await).is_some() {
+            if self
+                .broken_detail(&snapshots.get_snapshot().await)
+                .is_some()
+            {
                 // The last probe may predate an update, so look again before refusing.
                 if let Some(detail) = self.broken_detail(&snapshots.refresh().await) {
                     return Err(self.setup_error(&input, detail));
@@ -277,7 +288,9 @@ impl ProviderAdapter for GatedAdapter {
                     .await
                     .into_iter()
                     .filter(|peer| {
-                        peer.auth().and_then(|auth| auth.credential_binding()).as_ref()
+                        peer.auth()
+                            .and_then(|auth| auth.credential_binding())
+                            .as_ref()
                             == Some(&binding)
                     })
                     .collect(),
@@ -307,8 +320,14 @@ mod tests {
     #[tokio::test]
     async fn static_registry_finds_adapters_and_names_missing_ones() {
         let registry = StaticAdapterRegistry::single(FakeAdapter::new("codex", "codex"));
-        assert_eq!(registry.list().await, vec![ProviderInstanceId::new("codex")]);
-        assert!(registry.get(&ProviderInstanceId::new("codex")).await.is_ok());
+        assert_eq!(
+            registry.list().await,
+            vec![ProviderInstanceId::new("codex")]
+        );
+        assert!(registry
+            .get(&ProviderInstanceId::new("codex"))
+            .await
+            .is_ok());
         let missing = registry
             .get(&ProviderInstanceId::new("claude_work"))
             .await
@@ -318,11 +337,18 @@ mod tests {
             missing.to_string(),
             "No orchestration provider adapter is registered for claude_work."
         );
-        let grok = registry.get(&ProviderInstanceId::new("grok")).await.err().unwrap();
+        let grok = registry
+            .get(&ProviderInstanceId::new("grok"))
+            .await
+            .err()
+            .unwrap();
         assert_eq!(
             grok.to_string(),
             "The legacy Grok Build ACP integration was retired. Choose another provider to continue."
         );
-        assert!(registry.metadata(&ProviderInstanceId::new("codex")).await.is_none());
+        assert!(registry
+            .metadata(&ProviderInstanceId::new("codex"))
+            .await
+            .is_none());
     }
 }

@@ -30,13 +30,23 @@ pub struct GitManagerError {
 
 impl GitManagerError {
     fn new(operation: &str, cwd: &str, detail: impl Into<String>) -> Self {
-        Self { operation: operation.to_string(), cwd: cwd.to_string(), detail: detail.into(), git: None }
+        Self {
+            operation: operation.to_string(),
+            cwd: cwd.to_string(),
+            detail: detail.into(),
+            git: None,
+        }
     }
 }
 
 impl From<GitCommandError> for GitManagerError {
     fn from(error: GitCommandError) -> Self {
-        Self { operation: error.operation.clone(), cwd: error.cwd.clone(), detail: error.detail.clone(), git: Some(error) }
+        Self {
+            operation: error.operation.clone(),
+            cwd: error.cwd.clone(),
+            detail: error.detail.clone(),
+            git: Some(error),
+        }
     }
 }
 
@@ -80,8 +90,14 @@ pub trait TextGenerator: Send + Sync {
     fn conventional_commits(&self) -> bool {
         false
     }
-    async fn generate_commit_message(&self, request: CommitMessageRequest) -> Result<GeneratedCommitMessage, String>;
-    async fn generate_pull_request_content(&self, request: PullRequestContentRequest) -> Result<PullRequestContent, String>;
+    async fn generate_commit_message(
+        &self,
+        request: CommitMessageRequest,
+    ) -> Result<GeneratedCommitMessage, String>;
+    async fn generate_pull_request_content(
+        &self,
+        request: PullRequestContentRequest,
+    ) -> Result<PullRequestContent, String>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,7 +125,11 @@ pub trait PullRequestProvider: Send + Sync {
     fn short_label(&self) -> String {
         "PR".to_string()
     }
-    async fn find_open(&self, cwd: &str, head_branch: &str) -> Result<Option<PullRequestSummary>, String>;
+    async fn find_open(
+        &self,
+        cwd: &str,
+        head_branch: &str,
+    ) -> Result<Option<PullRequestSummary>, String>;
     async fn create(&self, request: CreatePullRequest) -> Result<PullRequestSummary, String>;
 }
 
@@ -138,19 +158,34 @@ pub fn sanitize_progress_text(value: &str) -> Option<String> {
     if trimmed.is_empty() {
         return None;
     }
-    Some(trimmed.chars().take(MAX_PROGRESS_TEXT_LENGTH).collect::<String>().trim_end().to_string())
+    Some(
+        trimmed
+            .chars()
+            .take(MAX_PROGRESS_TEXT_LENGTH)
+            .collect::<String>()
+            .trim_end()
+            .to_string(),
+    )
 }
 
 /// First line only, no trailing periods, at most 72 characters, never empty.
-pub fn sanitize_commit_message(generated: GeneratedCommitMessage, conventional_commits: bool) -> GeneratedCommitMessage {
+pub fn sanitize_commit_message(
+    generated: GeneratedCommitMessage,
+    conventional_commits: bool,
+) -> GeneratedCommitMessage {
     let first_line = generated.subject.trim().lines().next().unwrap_or("").trim();
     let mut subject = first_line.trim_end_matches('.').trim().to_string();
     if conventional_commits {
         // A backstop for models that ignore the lowercase instruction; acronyms and names
         // like GitHub are left alone.
         if let Some((prefix, rest)) = subject.split_once(": ") {
-            let type_ok = prefix.chars().next().is_some_and(|c| c.is_ascii_lowercase())
-                && prefix.chars().all(|c| c.is_ascii_lowercase() || matches!(c, '(' | ')' | '!') || !c.is_ascii());
+            let type_ok = prefix
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_lowercase())
+                && prefix.chars().all(|c| {
+                    c.is_ascii_lowercase() || matches!(c, '(' | ')' | '!') || !c.is_ascii()
+                });
             let word_len = rest.chars().take_while(char::is_ascii_alphanumeric).count();
             let word = &rest[..word_len];
             let plain_word = word.chars().next().is_some_and(|c| c.is_ascii_uppercase())
@@ -163,7 +198,11 @@ pub fn sanitize_commit_message(generated: GeneratedCommitMessage, conventional_c
     let cut: String = subject.chars().take(72).collect();
     let cut = cut.trim_end();
     GeneratedCommitMessage {
-        subject: if cut.is_empty() { "Update project files".to_string() } else { cut.to_string() },
+        subject: if cut.is_empty() {
+            "Update project files".to_string()
+        } else {
+            cut.to_string()
+        },
         body: generated.body.trim().to_string(),
         branch: generated.branch,
     }
@@ -185,26 +224,52 @@ pub fn summarize_git_action_result(
     short_label: &str,
 ) -> (String, Option<String>) {
     use GitRunStackedActionResultPrStatus as Pr;
-    let short_sha = commit.commit_sha.as_ref().map(|sha| sha.chars().take(SHORT_SHA_LENGTH).collect::<String>());
+    let short_sha = commit
+        .commit_sha
+        .as_ref()
+        .map(|sha| sha.chars().take(SHORT_SHA_LENGTH).collect::<String>());
     if matches!(pr.status, Pr::Created | Pr::OpenedExisting) {
-        let verb = if pr.status == Pr::Created { "Created" } else { "Opened" };
+        let verb = if pr.status == Pr::Created {
+            "Created"
+        } else {
+            "Opened"
+        };
         let number = pr.number.map(|n| format!(" #{n}")).unwrap_or_default();
-        return (format!("{verb} {short_label}{number}"), truncate_text(pr.title.as_deref(), TOAST_DESCRIPTION_MAX));
+        return (
+            format!("{verb} {short_label}{number}"),
+            truncate_text(pr.title.as_deref(), TOAST_DESCRIPTION_MAX),
+        );
     }
     if push.status == GitRunStackedActionResultPushStatus::Pushed {
         let sha = short_sha.map(|s| format!(" {s}")).unwrap_or_default();
-        let branch = push.upstream_branch.as_ref().or(push.branch.as_ref()).map(|b| format!(" to {b}")).unwrap_or_default();
-        return (format!("Pushed{sha}{branch}"), truncate_text(commit.subject.as_deref(), TOAST_DESCRIPTION_MAX));
+        let branch = push
+            .upstream_branch
+            .as_ref()
+            .or(push.branch.as_ref())
+            .map(|b| format!(" to {b}"))
+            .unwrap_or_default();
+        return (
+            format!("Pushed{sha}{branch}"),
+            truncate_text(commit.subject.as_deref(), TOAST_DESCRIPTION_MAX),
+        );
     }
     if commit.status == GitRunStackedActionResultCommitStatus::Created {
-        let title = short_sha.map(|s| format!("Committed {s}")).unwrap_or_else(|| "Committed changes".to_string());
-        return (title, truncate_text(commit.subject.as_deref(), TOAST_DESCRIPTION_MAX));
+        let title = short_sha
+            .map(|s| format!("Committed {s}"))
+            .unwrap_or_else(|| "Committed changes".to_string());
+        return (
+            title,
+            truncate_text(commit.subject.as_deref(), TOAST_DESCRIPTION_MAX),
+        );
     }
     ("Done".to_string(), None)
 }
 
 fn is_commit_action(action: &GitStackedAction) -> bool {
-    matches!(action, GitStackedAction::Commit | GitStackedAction::CommitPush | GitStackedAction::CommitPushPr)
+    matches!(
+        action,
+        GitStackedAction::Commit | GitStackedAction::CommitPush | GitStackedAction::CommitPushPr
+    )
 }
 
 struct Suggestion {
@@ -229,21 +294,31 @@ impl Progress<'_> {
     fn phase(&self, phase: GitActionProgressPhase, label: impl Into<String>) {
         *self.phase.lock().expect("phase lock") = Some(phase.clone());
         if let Some(reporter) = self.reporter {
-            reporter.publish(GitActionProgressEvent::PhaseStarted(GitActionProgressEventPhaseStarted {
-                action_id: self.input.action_id.clone(),
-                cwd: self.input.cwd.clone(),
-                action: self.input.action.clone(),
-                kind: Default::default(),
-                phase,
-                label: label.into(),
-            }));
+            reporter.publish(GitActionProgressEvent::PhaseStarted(
+                GitActionProgressEventPhaseStarted {
+                    action_id: self.input.action_id.clone(),
+                    cwd: self.input.cwd.clone(),
+                    action: self.input.action.clone(),
+                    kind: Default::default(),
+                    phase,
+                    label: label.into(),
+                },
+            ));
         }
     }
 }
 
 impl GitManager {
-    pub fn new(git: Git, text: Arc<dyn TextGenerator>, pull_requests: Arc<dyn PullRequestProvider>) -> Self {
-        Self { git, text, pull_requests }
+    pub fn new(
+        git: Git,
+        text: Arc<dyn TextGenerator>,
+        pull_requests: Arc<dyn PullRequestProvider>,
+    ) -> Self {
+        Self {
+            git,
+            text,
+            pull_requests,
+        }
     }
 
     async fn suggestion(
@@ -260,21 +335,34 @@ impl GitManager {
         };
         if let Some((subject, body)) = custom {
             let branch = include_branch.then(|| sanitize_feature_branch_name(&subject));
-            return Ok(Some(Suggestion { subject, body, branch }));
+            return Ok(Some(Suggestion {
+                subject,
+                body,
+                branch,
+            }));
         }
         let generated = self
             .text
             .generate_commit_message(CommitMessageRequest {
                 cwd: cwd.to_string(),
                 branch: branch.map(str::to_string),
-                staged_summary: limit_context(&context.staged_summary, STAGED_SUMMARY_CONTEXT_CHARS),
+                staged_summary: limit_context(
+                    &context.staged_summary,
+                    STAGED_SUMMARY_CONTEXT_CHARS,
+                ),
                 staged_patch: limit_context(&context.staged_patch, STAGED_PATCH_CONTEXT_CHARS),
                 include_branch,
             })
             .await
-            .map_err(|detail| GitManagerError::new("resolveCommitAndBranchSuggestion", cwd, detail))?;
+            .map_err(|detail| {
+                GitManagerError::new("resolveCommitAndBranchSuggestion", cwd, detail)
+            })?;
         let generated = sanitize_commit_message(generated, self.text.conventional_commits());
-        Ok(Some(Suggestion { subject: generated.subject, body: generated.body, branch: generated.branch }))
+        Ok(Some(Suggestion {
+            subject: generated.subject,
+            body: generated.body,
+            branch: generated.branch,
+        }))
     }
 
     // A detached checkout is identified by its commit; an unborn one has neither.
@@ -295,23 +383,57 @@ impl GitManager {
         let cwd = input.cwd.as_str();
         let file_paths = input.file_paths.clone().unwrap_or_default();
         let start_point = self.start_point(cwd, branch).await;
-        let Some(suggestion) = self.suggestion(cwd, branch, input.commit_message.as_deref(), true, &file_paths).await? else {
-            return Err(GitManagerError::new(OP, cwd, "Cannot create a feature branch because there are no changes to commit."));
+        let Some(suggestion) = self
+            .suggestion(
+                cwd,
+                branch,
+                input.commit_message.as_deref(),
+                true,
+                &file_paths,
+            )
+            .await?
+        else {
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                "Cannot create a feature branch because there are no changes to commit.",
+            ));
         };
-        let preferred = suggestion.branch.clone().unwrap_or_else(|| sanitize_feature_branch_name(&suggestion.subject));
+        let preferred = suggestion
+            .branch
+            .clone()
+            .unwrap_or_else(|| sanitize_feature_branch_name(&suggestion.subject));
         let existing = self.git.list_local_branch_names(cwd).await?;
         let resolved = resolve_auto_feature_branch_name(&existing, Some(&preferred));
         // Another checkout can switch HEAD while the branch name is generated.
-        let checked_out = self.git.current_branch("GitManager.readCurrentBranch", cwd).await?;
-        if checked_out.as_deref() != branch || self.start_point(cwd, checked_out.as_deref()).await != start_point {
+        let checked_out = self
+            .git
+            .current_branch("GitManager.readCurrentBranch", cwd)
+            .await?;
+        if checked_out.as_deref() != branch
+            || self.start_point(cwd, checked_out.as_deref()).await != start_point
+        {
             let name = branch.unwrap_or("The starting commit");
-            return Err(GitManagerError::new(OP, cwd, format!("{name} is no longer checked out at {cwd}. Nothing was changed.")));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                format!("{name} is no longer checked out at {cwd}. Nothing was changed."),
+            ));
         }
-        self.git.create_ref(cwd, &resolved, start_point.as_deref()).await?;
+        self.git
+            .create_ref(cwd, &resolved, start_point.as_deref())
+            .await?;
         let switched = self.git.switch_ref(cwd, &resolved).await;
         // A failing post-checkout hook can leave HEAD on the new branch.
         let on_new_branch = switched.is_ok()
-            || self.git.current_branch("GitManager.readCurrentBranch", cwd).await.ok().flatten().as_deref() == Some(&resolved);
+            || self
+                .git
+                .current_branch("GitManager.readCurrentBranch", cwd)
+                .await
+                .ok()
+                .flatten()
+                .as_deref()
+                == Some(&resolved);
         if on_new_branch {
             *created.lock().expect("branch lock") = Some(resolved.clone());
         }
@@ -330,14 +452,28 @@ impl GitManager {
         use GitRunStackedActionResultCommitStatus as Status;
         let cwd = input.cwd.as_str();
         let file_paths = input.file_paths.clone().unwrap_or_default();
-        let skipped = || GitRunStackedActionResultCommit { status: Status::SkippedNoChanges, commit_sha: None, subject: None };
+        let skipped = || GitRunStackedActionResultCommit {
+            status: Status::SkippedNoChanges,
+            commit_sha: None,
+            subject: None,
+        };
         let custom = parse_custom_commit_message(input.commit_message.as_deref().unwrap_or(""));
         let suggestion = match (pre_resolved, custom) {
             (Some(suggestion), _) => suggestion,
-            (None, Some((subject, body))) => Suggestion { subject, body, branch: None },
+            (None, Some((subject, body))) => Suggestion {
+                subject,
+                body,
+                branch: None,
+            },
             (None, None) => {
-                progress.phase(GitActionProgressPhase::Commit, "Generating commit message...");
-                match self.suggestion(cwd, branch, None, false, &file_paths).await? {
+                progress.phase(
+                    GitActionProgressPhase::Commit,
+                    "Generating commit message...",
+                );
+                match self
+                    .suggestion(cwd, branch, None, false, &file_paths)
+                    .await?
+                {
                     Some(suggestion) => suggestion,
                     None => return Ok(skipped()),
                 }
@@ -350,7 +486,11 @@ impl GitManager {
                 cwd,
                 &suggestion.subject,
                 &suggestion.body,
-                CommitOptions { stage: Some(file_paths), expected_branch, ..Default::default() },
+                CommitOptions {
+                    stage: Some(file_paths),
+                    expected_branch,
+                    ..Default::default()
+                },
             )
             .await;
         match committed {
@@ -365,7 +505,10 @@ impl GitManager {
     }
 
     async fn pr_base_branch(&self, cwd: &str, branch: &str) -> ManagerResult<Option<String>> {
-        let configured = self.git.read_config_value(cwd, &format!("branch.{branch}.t3-merge-base-ref")).await?;
+        let configured = self
+            .git
+            .read_config_value(cwd, &format!("branch.{branch}.t3-merge-base-ref"))
+            .await?;
         if let Some(reference) = &configured {
             let remotes = self.git.list_remote_names(cwd).await.unwrap_or_default();
             if let Some(name) = reference.strip_prefix("refs/heads/") {
@@ -380,17 +523,32 @@ impl GitManager {
         Ok(self.git.default_branch(cwd).await?)
     }
 
-    async fn pr_step(&self, cwd: &str, head_branch: &str) -> ManagerResult<GitRunStackedActionResultPr> {
+    async fn pr_step(
+        &self,
+        cwd: &str,
+        head_branch: &str,
+    ) -> ManagerResult<GitRunStackedActionResultPr> {
         const OP: &str = "runPrStep";
         use GitRunStackedActionResultPrStatus as Status;
         let label = self.pull_requests.short_label();
-        let details = self.git.status_details(cwd, StatusOptions::default()).await?;
+        let details = self
+            .git
+            .status_details(cwd, StatusOptions::default())
+            .await?;
         // The push sent this branch, so the request must not follow a later checkout.
         if details.branch.as_deref() != Some(head_branch) {
-            return Err(GitManagerError::new(OP, cwd, format!("{head_branch} is no longer checked out at {cwd}. No {label} was created.")));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                format!("{head_branch} is no longer checked out at {cwd}. No {label} was created."),
+            ));
         }
         if !details.has_upstream {
-            return Err(GitManagerError::new(OP, cwd, format!("Current branch has not been pushed. Push before creating a {label}.")));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                format!("Current branch has not been pushed. Push before creating a {label}."),
+            ));
         }
         let remotes = self.git.list_remote_names(cwd).await.unwrap_or_default();
         let remote_head = details
@@ -408,11 +566,20 @@ impl GitManager {
             title: Some(pr.title),
         };
         let provider_error = |detail: String| GitManagerError::new(OP, cwd, detail);
-        if let Some(existing) = self.pull_requests.find_open(cwd, &remote_head).await.map_err(provider_error)? {
+        if let Some(existing) = self
+            .pull_requests
+            .find_open(cwd, &remote_head)
+            .await
+            .map_err(provider_error)?
+        {
             return Ok(to_result(Status::OpenedExisting, existing));
         }
         let Some(base_branch) = self.pr_base_branch(cwd, head_branch).await? else {
-            return Err(GitManagerError::new(OP, cwd, format!("Could not determine the base branch for the {label}.")));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                format!("Could not determine the base branch for the {label}."),
+            ));
         };
         if base_branch == remote_head {
             return Err(GitManagerError::new(
@@ -426,9 +593,25 @@ impl GitManager {
             None => base_branch.clone(),
         };
         let range = format!("{base_ref}..HEAD");
-        let commit_summary = self.git.stdout(OP, cwd, &["log", "--no-merges", "--format=- %s", "-n", "100", &range]).await.unwrap_or_default();
+        let commit_summary = self
+            .git
+            .stdout(
+                OP,
+                cwd,
+                &["log", "--no-merges", "--format=- %s", "-n", "100", &range],
+            )
+            .await
+            .unwrap_or_default();
         let diff_range = format!("{base_ref}...HEAD");
-        let diff_summary = self.git.stdout(OP, cwd, &["diff", "--stat", "--no-color", "--no-ext-diff", &diff_range]).await.unwrap_or_default();
+        let diff_summary = self
+            .git
+            .stdout(
+                OP,
+                cwd,
+                &["diff", "--stat", "--no-color", "--no-ext-diff", &diff_range],
+            )
+            .await
+            .unwrap_or_default();
         let content = self
             .text
             .generate_pull_request_content(PullRequestContentRequest {
@@ -468,14 +651,25 @@ impl GitManager {
         let (title, description) = summarize_git_action_result(commit, push, pr, &label);
         let final_status = match action {
             GitStackedAction::Commit => None,
-            _ => self.git.status_details(cwd, StatusOptions { include_divergence: false }).await.ok(),
+            _ => self
+                .git
+                .status_details(
+                    cwd,
+                    StatusOptions {
+                        include_divergence: false,
+                    },
+                )
+                .await
+                .ok(),
         };
         let on_default = final_status.as_ref().is_some_and(|s| s.is_default_branch);
         let pr_done = matches!(pr.status, Pr::Created | Pr::OpenedExisting);
         let pushed = push.status == GitRunStackedActionResultPushStatus::Pushed;
         let mut open_pr_url = pr.url.clone().filter(|_| pr_done);
-        let lookup = matches!(action, GitStackedAction::CommitPush | GitStackedAction::Push)
-            && pushed
+        let lookup = matches!(
+            action,
+            GitStackedAction::CommitPush | GitStackedAction::Push
+        ) && pushed
             && branch.status != GitRunStackedActionResultBranchStatus::Created
             && !on_default
             && open_pr_url.is_none();
@@ -487,26 +681,45 @@ impl GitManager {
             }
         }
         let run_action = |label: String, kind: GitStackedAction| {
-            GitRunStackedActionResultToastCta::RunAction(GitRunStackedActionResultToastCtaRunAction {
-                kind: Default::default(),
-                label,
-                action: GitRunStackedActionToastRunAction { kind },
-            })
+            GitRunStackedActionResultToastCta::RunAction(
+                GitRunStackedActionResultToastCtaRunAction {
+                    kind: Default::default(),
+                    label,
+                    action: GitRunStackedActionToastRunAction { kind },
+                },
+            )
         };
-        let cta = if *action == GitStackedAction::Commit && commit.status == GitRunStackedActionResultCommitStatus::Created {
+        let cta = if *action == GitStackedAction::Commit
+            && commit.status == GitRunStackedActionResultCommitStatus::Created
+        {
             run_action("Push".to_string(), GitStackedAction::Push)
-        } else if let (Some(url), true) = (open_pr_url.filter(|_| *action != GitStackedAction::Commit), !on_default || pr_done) {
+        } else if let (Some(url), true) = (
+            open_pr_url.filter(|_| *action != GitStackedAction::Commit),
+            !on_default || pr_done,
+        ) {
             GitRunStackedActionResultToastCta::OpenPr(GitRunStackedActionResultToastCtaOpenPr {
                 kind: Default::default(),
                 label: format!("View {label}"),
                 url,
             })
-        } else if matches!(action, GitStackedAction::Push | GitStackedAction::CommitPush) && pushed && final_status.is_some() && !on_default {
+        } else if matches!(
+            action,
+            GitStackedAction::Push | GitStackedAction::CommitPush
+        ) && pushed
+            && final_status.is_some()
+            && !on_default
+        {
             run_action(format!("Create {label}"), GitStackedAction::CreatePr)
         } else {
-            GitRunStackedActionResultToastCta::None(GitRunStackedActionResultToastCtaNone { kind: Default::default() })
+            GitRunStackedActionResultToastCta::None(GitRunStackedActionResultToastCtaNone {
+                kind: Default::default(),
+            })
         };
-        GitRunStackedActionResultToast { title, description, cta }
+        GitRunStackedActionResultToast {
+            title,
+            description,
+            cta,
+        }
     }
 
     async fn run_action(
@@ -519,14 +732,27 @@ impl GitManager {
         let cwd = input.cwd.as_str();
         let action = &input.action;
         let feature_branch = input.feature_branch.unwrap_or(false);
-        let initial = self.git.status_details(cwd, StatusOptions::default()).await?;
+        let initial = self
+            .git
+            .status_details(cwd, StatusOptions::default())
+            .await?;
         let wants_commit = is_commit_action(action);
         // Creating a request needs the branch on the remote, including commits made since.
-        let wants_push = matches!(action, GitStackedAction::Push | GitStackedAction::CommitPush | GitStackedAction::CommitPushPr)
-            || (*action == GitStackedAction::CreatePr && (!initial.has_upstream || initial.ahead_count > 0));
-        let wants_pr = matches!(action, GitStackedAction::CreatePr | GitStackedAction::CommitPushPr);
+        let wants_push = matches!(
+            action,
+            GitStackedAction::Push | GitStackedAction::CommitPush | GitStackedAction::CommitPushPr
+        ) || (*action == GitStackedAction::CreatePr
+            && (!initial.has_upstream || initial.ahead_count > 0));
+        let wants_pr = matches!(
+            action,
+            GitStackedAction::CreatePr | GitStackedAction::CommitPushPr
+        );
         if feature_branch && !wants_commit {
-            return Err(GitManagerError::new(OP, cwd, "Feature-branch checkout is only supported for commit actions."));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                "Feature-branch checkout is only supported for commit actions.",
+            ));
         }
         let mut phases = Vec::new();
         for (wanted, phase) in [
@@ -540,58 +766,109 @@ impl GitManager {
             }
         }
         if let Some(reporter) = progress.reporter {
-            reporter.publish(GitActionProgressEvent::ActionStarted(GitActionProgressEventActionStarted {
-                action_id: input.action_id.clone(),
-                cwd: input.cwd.clone(),
-                action: action.clone(),
-                kind: Default::default(),
-                phases,
-            }));
+            reporter.publish(GitActionProgressEvent::ActionStarted(
+                GitActionProgressEventActionStarted {
+                    action_id: input.action_id.clone(),
+                    cwd: input.cwd.clone(),
+                    action: action.clone(),
+                    kind: Default::default(),
+                    phases,
+                },
+            ));
         }
         if !feature_branch && wants_push && initial.branch.is_none() {
-            return Err(GitManagerError::new(OP, cwd, "Cannot push from detached HEAD."));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                "Cannot push from detached HEAD.",
+            ));
         }
         if !feature_branch && wants_pr && initial.branch.is_none() {
-            return Err(GitManagerError::new(OP, cwd, "Cannot create a pull request from detached HEAD."));
+            return Err(GitManagerError::new(
+                OP,
+                cwd,
+                "Cannot create a pull request from detached HEAD.",
+            ));
         }
         if let Some(expected) = &input.expected_branch {
             if initial.branch.as_ref() != Some(expected) {
-                return Err(GitManagerError::new(OP, cwd, format!("{expected} is no longer checked out at {cwd}. Nothing was changed.")));
+                return Err(GitManagerError::new(
+                    OP,
+                    cwd,
+                    format!("{expected} is no longer checked out at {cwd}. Nothing was changed."),
+                ));
             }
         }
         // A feature branch moves the checkout on purpose; otherwise later steps keep the same branch.
-        let step_branch = if feature_branch { None } else { input.expected_branch.clone() };
+        let step_branch = if feature_branch {
+            None
+        } else {
+            input.expected_branch.clone()
+        };
 
         let mut pre_resolved = None;
         let branch_step = if feature_branch {
-            progress.phase(GitActionProgressPhase::Branch, "Preparing feature branch...");
-            let (name, suggestion) = self.feature_branch_step(input, initial.branch.as_deref(), created_branch).await?;
+            progress.phase(
+                GitActionProgressPhase::Branch,
+                "Preparing feature branch...",
+            );
+            let (name, suggestion) = self
+                .feature_branch_step(input, initial.branch.as_deref(), created_branch)
+                .await?;
             pre_resolved = Some(suggestion);
-            GitRunStackedActionResultBranch { status: GitRunStackedActionResultBranchStatus::Created, name: Some(name) }
+            GitRunStackedActionResultBranch {
+                status: GitRunStackedActionResultBranchStatus::Created,
+                name: Some(name),
+            }
         } else {
-            GitRunStackedActionResultBranch { status: GitRunStackedActionResultBranchStatus::SkippedNotRequested, name: None }
+            GitRunStackedActionResultBranch {
+                status: GitRunStackedActionResultBranchStatus::SkippedNotRequested,
+                name: None,
+            }
         };
         let current_branch = branch_step.name.clone().or(initial.branch.clone());
 
         let commit = if wants_commit {
             *progress.phase.lock().expect("phase lock") = Some(GitActionProgressPhase::Commit);
-            self.commit_step(input, progress, current_branch.as_deref(), pre_resolved, step_branch.clone()).await?
+            self.commit_step(
+                input,
+                progress,
+                current_branch.as_deref(),
+                pre_resolved,
+                step_branch.clone(),
+            )
+            .await?
         } else {
-            GitRunStackedActionResultCommit { status: GitRunStackedActionResultCommitStatus::SkippedNotRequested, commit_sha: None, subject: None }
+            GitRunStackedActionResultCommit {
+                status: GitRunStackedActionResultCommitStatus::SkippedNotRequested,
+                commit_sha: None,
+                subject: None,
+            }
         };
 
         let push = if wants_push {
             progress.phase(GitActionProgressPhase::Push, "Pushing...");
             // The request is opened for the pushed branch, so push it by name.
-            let expected_branch = step_branch.clone().or_else(|| current_branch.clone().filter(|_| wants_pr));
+            let expected_branch = step_branch
+                .clone()
+                .or_else(|| current_branch.clone().filter(|_| wants_pr));
             let result = self
                 .git
-                .push_current_branch(cwd, current_branch.as_deref(), PushOptions { expected_branch, remote_name: None })
+                .push_current_branch(
+                    cwd,
+                    current_branch.as_deref(),
+                    PushOptions {
+                        expected_branch,
+                        remote_name: None,
+                    },
+                )
                 .await?;
             GitRunStackedActionResultPush {
                 status: match result.status {
                     PushStatus::Pushed => GitRunStackedActionResultPushStatus::Pushed,
-                    PushStatus::SkippedUpToDate => GitRunStackedActionResultPushStatus::SkippedUpToDate,
+                    PushStatus::SkippedUpToDate => {
+                        GitRunStackedActionResultPushStatus::SkippedUpToDate
+                    }
                 },
                 branch: Some(result.branch),
                 upstream_branch: result.upstream_branch,
@@ -607,7 +884,10 @@ impl GitManager {
         };
 
         let pr = if wants_pr {
-            progress.phase(GitActionProgressPhase::Pr, format!("Preparing {}...", self.pull_requests.short_label()));
+            progress.phase(
+                GitActionProgressPhase::Pr,
+                format!("Preparing {}...", self.pull_requests.short_label()),
+            );
             let head = current_branch.as_deref().unwrap_or_default();
             self.pr_step(cwd, head).await?
         } else {
@@ -620,8 +900,17 @@ impl GitManager {
                 title: None,
             }
         };
-        let toast = self.completion_toast(cwd, action, &branch_step, &commit, &push, &pr).await;
-        Ok(GitRunStackedActionResult { action: action.clone(), branch: branch_step, commit, push, pr, toast })
+        let toast = self
+            .completion_toast(cwd, action, &branch_step, &commit, &push, &pr)
+            .await;
+        Ok(GitRunStackedActionResult {
+            action: action.clone(),
+            branch: branch_step,
+            commit,
+            push,
+            pr,
+            toast,
+        })
     }
 
     /// Runs one stacked action. Progress, the final result and any failure go to `reporter`.
@@ -630,33 +919,56 @@ impl GitManager {
         input: GitRunStackedActionInput,
         reporter: Option<&dyn ProgressReporter>,
     ) -> ManagerResult<GitRunStackedActionResult> {
-        let progress = Progress { input: &input, reporter, phase: Mutex::new(None) };
+        let progress = Progress {
+            input: &input,
+            reporter,
+            phase: Mutex::new(None),
+        };
         let created_branch = Mutex::new(None);
         let outcome = self.run_action(&input, &progress, &created_branch).await;
         if let Some(reporter) = reporter {
-            let base = (input.action_id.clone(), input.cwd.clone(), input.action.clone());
+            let base = (
+                input.action_id.clone(),
+                input.cwd.clone(),
+                input.action.clone(),
+            );
             reporter.publish(match &outcome {
-                Ok(result) => GitActionProgressEvent::ActionFinished(GitActionProgressEventActionFinished {
-                    action_id: base.0,
-                    cwd: base.1,
-                    action: base.2,
-                    kind: Default::default(),
-                    result: result.clone(),
-                }),
-                Err(error) => GitActionProgressEvent::ActionFailed(GitActionProgressEventActionFailed {
-                    action_id: base.0,
-                    cwd: base.1,
-                    action: base.2,
-                    kind: Default::default(),
-                    phase: progress.phase.lock().expect("phase lock").as_ref().map(|phase| match phase {
-                        GitActionProgressPhase::Branch => GitActionProgressEventActionFailedPhase::Branch,
-                        GitActionProgressPhase::Commit => GitActionProgressEventActionFailedPhase::Commit,
-                        GitActionProgressPhase::Push => GitActionProgressEventActionFailedPhase::Push,
-                        _ => GitActionProgressEventActionFailedPhase::Pr,
-                    }),
-                    message: error.detail.clone(),
-                    created_branch: created_branch.lock().expect("branch lock").clone(),
-                }),
+                Ok(result) => {
+                    GitActionProgressEvent::ActionFinished(GitActionProgressEventActionFinished {
+                        action_id: base.0,
+                        cwd: base.1,
+                        action: base.2,
+                        kind: Default::default(),
+                        result: result.clone(),
+                    })
+                }
+                Err(error) => {
+                    GitActionProgressEvent::ActionFailed(GitActionProgressEventActionFailed {
+                        action_id: base.0,
+                        cwd: base.1,
+                        action: base.2,
+                        kind: Default::default(),
+                        phase: progress
+                            .phase
+                            .lock()
+                            .expect("phase lock")
+                            .as_ref()
+                            .map(|phase| match phase {
+                                GitActionProgressPhase::Branch => {
+                                    GitActionProgressEventActionFailedPhase::Branch
+                                }
+                                GitActionProgressPhase::Commit => {
+                                    GitActionProgressEventActionFailedPhase::Commit
+                                }
+                                GitActionProgressPhase::Push => {
+                                    GitActionProgressEventActionFailedPhase::Push
+                                }
+                                _ => GitActionProgressEventActionFailedPhase::Pr,
+                            }),
+                        message: error.detail.clone(),
+                        created_branch: created_branch.lock().expect("branch lock").clone(),
+                    })
+                }
             });
         }
         outcome
@@ -675,17 +987,28 @@ mod tests {
         fn conventional_commits(&self) -> bool {
             true
         }
-        async fn generate_commit_message(&self, request: CommitMessageRequest) -> Result<GeneratedCommitMessage, String> {
+        async fn generate_commit_message(
+            &self,
+            request: CommitMessageRequest,
+        ) -> Result<GeneratedCommitMessage, String> {
             assert!(request.staged_summary.contains("work.txt"));
             Ok(GeneratedCommitMessage {
                 subject: "feat: Add work file.\nsecond line".into(),
                 body: " body ".into(),
-                branch: request.include_branch.then(|| "feature/add-work".to_string()),
+                branch: request
+                    .include_branch
+                    .then(|| "feature/add-work".to_string()),
             })
         }
-        async fn generate_pull_request_content(&self, request: PullRequestContentRequest) -> Result<PullRequestContent, String> {
+        async fn generate_pull_request_content(
+            &self,
+            request: PullRequestContentRequest,
+        ) -> Result<PullRequestContent, String> {
             assert!(request.commit_summary.contains("feat: add work file"));
-            Ok(PullRequestContent { title: "Add work".into(), body: "Body".into() })
+            Ok(PullRequestContent {
+                title: "Add work".into(),
+                body: "Body".into(),
+            })
         }
     }
 
@@ -696,14 +1019,24 @@ mod tests {
 
     #[async_trait::async_trait]
     impl PullRequestProvider for FakeForge {
-        async fn find_open(&self, _cwd: &str, head_branch: &str) -> Result<Option<PullRequestSummary>, String> {
-            Ok(self.created.lock().unwrap().iter().find(|pr| pr.head_branch == head_branch).map(|pr| PullRequestSummary {
-                number: 7,
-                url: "https://forge.test/pr/7".into(),
-                title: pr.title.clone(),
-                base_branch: pr.base_branch.clone(),
-                head_branch: pr.head_branch.clone(),
-            }))
+        async fn find_open(
+            &self,
+            _cwd: &str,
+            head_branch: &str,
+        ) -> Result<Option<PullRequestSummary>, String> {
+            Ok(self
+                .created
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|pr| pr.head_branch == head_branch)
+                .map(|pr| PullRequestSummary {
+                    number: 7,
+                    url: "https://forge.test/pr/7".into(),
+                    title: pr.title.clone(),
+                    base_branch: pr.base_branch.clone(),
+                    head_branch: pr.head_branch.clone(),
+                }))
         }
         async fn create(&self, request: CreatePullRequest) -> Result<PullRequestSummary, String> {
             let summary = PullRequestSummary {
@@ -748,18 +1081,54 @@ mod tests {
     #[test]
     fn sanitizes_messages() {
         let message = sanitize_commit_message(
-            GeneratedCommitMessage { subject: "fix(web): Stop the GitHub spinner...\nmore".into(), body: " b ".into(), branch: None },
+            GeneratedCommitMessage {
+                subject: "fix(web): Stop the GitHub spinner...\nmore".into(),
+                body: " b ".into(),
+                branch: None,
+            },
             true,
         );
-        assert_eq!((message.subject.as_str(), message.body.as_str()), ("fix(web): stop the GitHub spinner", "b"));
-        let kept = sanitize_commit_message(GeneratedCommitMessage { subject: "fix: API returns 500".into(), ..Default::default() }, true);
+        assert_eq!(
+            (message.subject.as_str(), message.body.as_str()),
+            ("fix(web): stop the GitHub spinner", "b")
+        );
+        let kept = sanitize_commit_message(
+            GeneratedCommitMessage {
+                subject: "fix: API returns 500".into(),
+                ..Default::default()
+            },
+            true,
+        );
         assert_eq!(kept.subject, "fix: API returns 500");
-        assert_eq!(sanitize_commit_message(GeneratedCommitMessage::default(), false).subject, "Update project files");
-        assert_eq!(sanitize_commit_message(GeneratedCommitMessage { subject: "x".repeat(100), ..Default::default() }, false).subject.len(), 72);
-        assert_eq!(parse_custom_commit_message(" subject \r\n\r\n body\nmore \n"), Some(("subject".into(), "body\nmore".into())));
+        assert_eq!(
+            sanitize_commit_message(GeneratedCommitMessage::default(), false).subject,
+            "Update project files"
+        );
+        assert_eq!(
+            sanitize_commit_message(
+                GeneratedCommitMessage {
+                    subject: "x".repeat(100),
+                    ..Default::default()
+                },
+                false
+            )
+            .subject
+            .len(),
+            72
+        );
+        assert_eq!(
+            parse_custom_commit_message(" subject \r\n\r\n body\nmore \n"),
+            Some(("subject".into(), "body\nmore".into()))
+        );
         assert_eq!(parse_custom_commit_message(" \n "), None);
         assert_eq!(sanitize_progress_text("  "), None);
-        assert_eq!(sanitize_progress_text(&"é".repeat(600)).unwrap().chars().count(), 500);
+        assert_eq!(
+            sanitize_progress_text(&"é".repeat(600))
+                .unwrap()
+                .chars()
+                .count(),
+            500
+        );
         assert_eq!(truncate_text(Some(&"a".repeat(80)), 72).unwrap().len(), 72);
     }
 
@@ -773,27 +1142,62 @@ mod tests {
         let recorder = Recorder::default();
         let mut request = input(&repo, GitStackedAction::CommitPushPr);
         request.feature_branch = Some(true);
-        let result = manager.run_stacked_action(request, Some(&recorder)).await.unwrap();
+        let result = manager
+            .run_stacked_action(request, Some(&recorder))
+            .await
+            .unwrap();
         assert_eq!(result.branch.name.as_deref(), Some("feature/add-work"));
-        assert_eq!(result.commit.subject.as_deref(), Some("feat: add work file"));
-        assert_eq!(result.push.upstream_branch.as_deref(), Some("origin/feature/add-work"));
+        assert_eq!(
+            result.commit.subject.as_deref(),
+            Some("feat: add work file")
+        );
+        assert_eq!(
+            result.push.upstream_branch.as_deref(),
+            Some("origin/feature/add-work")
+        );
         assert_eq!(result.pr.status, GitRunStackedActionResultPrStatus::Created);
         assert_eq!(result.toast.title, "Created PR #7");
-        assert!(matches!(result.toast.cta, GitRunStackedActionResultToastCta::OpenPr(_)));
+        assert!(matches!(
+            result.toast.cta,
+            GitRunStackedActionResultToastCta::OpenPr(_)
+        ));
         let created = forge.created.lock().unwrap();
-        assert_eq!((created[0].base_branch.as_str(), created[0].head_branch.as_str()), ("main", "feature/add-work"));
+        assert_eq!(
+            (
+                created[0].base_branch.as_str(),
+                created[0].head_branch.as_str()
+            ),
+            ("main", "feature/add-work")
+        );
         drop(created);
-        assert_eq!(repo.git(&["log", "-1", "--format=%s|%b"]), "feat: add work file|body");
+        assert_eq!(
+            repo.git(&["log", "-1", "--format=%s|%b"]),
+            "feat: add work file|body"
+        );
         let events = recorder.0.lock().unwrap();
-        let GitActionProgressEvent::ActionStarted(started) = &events[0] else { panic!("started first") };
+        let GitActionProgressEvent::ActionStarted(started) = &events[0] else {
+            panic!("started first")
+        };
         assert_eq!(started.phases.len(), 4);
-        assert!(matches!(events.last(), Some(GitActionProgressEvent::ActionFinished(_))));
+        assert!(matches!(
+            events.last(),
+            Some(GitActionProgressEvent::ActionFinished(_))
+        ));
         drop(events);
 
         // Asking again opens the existing request and pushes nothing.
-        let again = manager.run_stacked_action(input(&repo, GitStackedAction::CreatePr), None).await.unwrap();
-        assert_eq!(again.pr.status, GitRunStackedActionResultPrStatus::OpenedExisting);
-        assert_eq!(again.push.status, GitRunStackedActionResultPushStatus::SkippedNotRequested);
+        let again = manager
+            .run_stacked_action(input(&repo, GitStackedAction::CreatePr), None)
+            .await
+            .unwrap();
+        assert_eq!(
+            again.pr.status,
+            GitRunStackedActionResultPrStatus::OpenedExisting
+        );
+        assert_eq!(
+            again.push.status,
+            GitRunStackedActionResultPushStatus::SkippedNotRequested
+        );
         assert_eq!(again.toast.title, "Opened PR #7");
     }
 
@@ -807,17 +1211,25 @@ mod tests {
         request.commit_message = Some("Custom subject\n\nCustom body".into());
         request.file_paths = Some(vec!["work.txt".into()]);
         let result = manager.run_stacked_action(request, None).await.unwrap();
-        assert_eq!(result.commit.status, GitRunStackedActionResultCommitStatus::Created);
+        assert_eq!(
+            result.commit.status,
+            GitRunStackedActionResultCommitStatus::Created
+        );
         assert!(result.toast.title.starts_with("Committed "));
         assert_eq!(result.toast.description.as_deref(), Some("Custom subject"));
-        let GitRunStackedActionResultToastCta::RunAction(cta) = &result.toast.cta else { panic!("push cta") };
+        let GitRunStackedActionResultToastCta::RunAction(cta) = &result.toast.cta else {
+            panic!("push cta")
+        };
         assert_eq!(cta.action.kind, GitStackedAction::Push);
         assert_eq!(repo.git(&["status", "--porcelain"]), "?? other.txt");
 
         let mut nothing = input(&repo, GitStackedAction::Commit);
         nothing.file_paths = Some(vec!["work.txt".into()]);
         let result = manager.run_stacked_action(nothing, None).await.unwrap();
-        assert_eq!(result.commit.status, GitRunStackedActionResultCommitStatus::SkippedNoChanges);
+        assert_eq!(
+            result.commit.status,
+            GitRunStackedActionResultCommitStatus::SkippedNoChanges
+        );
         assert_eq!(result.toast.title, "Done");
     }
 
@@ -830,21 +1242,38 @@ mod tests {
         let recorder = Recorder::default();
         let mut moved = input(&repo, GitStackedAction::CommitPush);
         moved.expected_branch = Some("other".into());
-        let error = manager.run_stacked_action(moved, Some(&recorder)).await.unwrap_err();
+        let error = manager
+            .run_stacked_action(moved, Some(&recorder))
+            .await
+            .unwrap_err();
         assert!(error.detail.ends_with("Nothing was changed."));
-        assert!(matches!(recorder.0.lock().unwrap().last(), Some(GitActionProgressEvent::ActionFailed(_))));
+        assert!(matches!(
+            recorder.0.lock().unwrap().last(),
+            Some(GitActionProgressEvent::ActionFailed(_))
+        ));
         let mut branch = input(&repo, GitStackedAction::Push);
         branch.feature_branch = Some(true);
         assert_eq!(
-            manager.run_stacked_action(branch, None).await.unwrap_err().detail,
+            manager
+                .run_stacked_action(branch, None)
+                .await
+                .unwrap_err()
+                .detail,
             "Feature-branch checkout is only supported for commit actions."
         );
         // A request from the base branch itself is refused, after the commit and push it asked for.
-        let error = manager.run_stacked_action(input(&repo, GitStackedAction::CommitPushPr), None).await.unwrap_err();
+        let error = manager
+            .run_stacked_action(input(&repo, GitStackedAction::CommitPushPr), None)
+            .await
+            .unwrap_err();
         assert!(error.detail.starts_with("main is the base branch."));
         repo.git(&["checkout", "-q", "--detach"]);
         assert_eq!(
-            manager.run_stacked_action(input(&repo, GitStackedAction::Push), None).await.unwrap_err().detail,
+            manager
+                .run_stacked_action(input(&repo, GitStackedAction::Push), None)
+                .await
+                .unwrap_err()
+                .detail,
             "Cannot push from detached HEAD."
         );
         assert_eq!(repo.git(&["status", "--porcelain"]), "");

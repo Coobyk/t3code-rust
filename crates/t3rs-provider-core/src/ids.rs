@@ -184,14 +184,24 @@ impl IdDerive {
     pub fn run(&self, thread_id: &ThreadId, ordinal: u64) -> RunId {
         RunId::new(join_id(
             "run",
-            &["thread", thread_id.as_str(), "ordinal", &ordinal.to_string()],
+            &[
+                "thread",
+                thread_id.as_str(),
+                "ordinal",
+                &ordinal.to_string(),
+            ],
         ))
     }
 
     pub fn run_attempt(&self, run_id: &RunId, attempt_ordinal: u64) -> RunAttemptId {
         RunAttemptId::new(join_id(
             "run-attempt",
-            &["run", run_id.as_str(), "attempt", &attempt_ordinal.to_string()],
+            &[
+                "run",
+                run_id.as_str(),
+                "attempt",
+                &attempt_ordinal.to_string(),
+            ],
         ))
     }
 
@@ -232,14 +242,22 @@ impl IdDerive {
         derive_provider_thread(driver, provider_instance_id, native_thread_id)
     }
 
-    pub fn provider_turn(&self, driver: &ProviderDriverKind, native_turn_id: &str) -> ProviderTurnId {
+    pub fn provider_turn(
+        &self,
+        driver: &ProviderDriverKind,
+        native_turn_id: &str,
+    ) -> ProviderTurnId {
         ProviderTurnId::new(join_id(
             "provider-turn",
             &["provider", driver.as_str(), "native-turn", native_turn_id],
         ))
     }
 
-    pub fn node_from_provider_item(&self, driver: &ProviderDriverKind, native_item_id: &str) -> NodeId {
+    pub fn node_from_provider_item(
+        &self,
+        driver: &ProviderDriverKind,
+        native_item_id: &str,
+    ) -> NodeId {
         NodeId::new(join_id(
             "node",
             &["provider", driver.as_str(), "native-item", native_item_id],
@@ -277,7 +295,10 @@ impl IdDerive {
     }
 }
 
-pub fn turn_item_from_provider_item(driver: &ProviderDriverKind, native_item_id: &str) -> TurnItemId {
+pub fn turn_item_from_provider_item(
+    driver: &ProviderDriverKind,
+    native_item_id: &str,
+) -> TurnItemId {
     TurnItemId::new(join_id(
         "turn-item",
         &["provider", driver.as_str(), "native-item", native_item_id],
@@ -330,7 +351,10 @@ impl IdAllocator {
         }
     }
 
-    pub fn with_legacy_subagent_threads(mut self, legacy: impl IntoIterator<Item = String>) -> Self {
+    pub fn with_legacy_subagent_threads(
+        mut self,
+        legacy: impl IntoIterator<Item = String>,
+    ) -> Self {
         self.derive = IdDerive::with_legacy_subagent_threads(legacy);
         self
     }
@@ -365,7 +389,11 @@ impl IdAllocator {
         EventId::new(self.random("event", &parts))
     }
 
-    pub fn raw_event(&self, provider_session_id: &ProviderSessionId, method: Option<&str>) -> RawEventId {
+    pub fn raw_event(
+        &self,
+        provider_session_id: &ProviderSessionId,
+        method: Option<&str>,
+    ) -> RawEventId {
         let mut parts = vec!["provider-session", provider_session_id.as_str()];
         if let Some(method) = method {
             parts.extend(["method", method]);
@@ -391,7 +419,12 @@ impl IdAllocator {
     pub fn message(&self, thread_id: &ThreadId, ordinal: u64) -> MessageId {
         MessageId::new(self.random(
             "message",
-            &["thread", thread_id.as_str(), "ordinal", &ordinal.to_string()],
+            &[
+                "thread",
+                thread_id.as_str(),
+                "ordinal",
+                &ordinal.to_string(),
+            ],
         ))
     }
 
@@ -479,7 +512,12 @@ impl IdAllocator {
         ))
     }
 
-    pub fn plan(&self, thread_id: &ThreadId, driver: &ProviderDriverKind, run_id: Option<&RunId>) -> PlanId {
+    pub fn plan(
+        &self,
+        thread_id: &ThreadId,
+        driver: &ProviderDriverKind,
+        run_id: Option<&RunId>,
+    ) -> PlanId {
         let mut parts = vec!["thread", thread_id.as_str(), "provider", driver.as_str()];
         if let Some(id) = run_id {
             parts.extend(["run", id.as_str()]);
@@ -511,9 +549,14 @@ mod tests {
             "provider-session:provider-instance:codex%20work:shared"
         );
         let thread = ThreadId::new("thread:a");
-        assert_eq!(derive.run(&thread, 3).as_str(), "run:thread:thread%3Aa:ordinal:3");
+        assert_eq!(
+            derive.run(&thread, 3).as_str(),
+            "run:thread:thread%3Aa:ordinal:3"
+        );
         let command = CommandId::new("cmd:1");
-        assert!(is_delegated_task_thread(&derive.delegated_task_thread(&command)));
+        assert!(is_delegated_task_thread(
+            &derive.delegated_task_thread(&command)
+        ));
         assert!(!is_delegated_task_thread(&thread));
     }
 

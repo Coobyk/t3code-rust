@@ -13,8 +13,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use t3rs_contracts::{
     OrchestrationV2ProviderSession, OrchestrationV2ProviderSessionStatus,
-    OrchestrationV2RuntimeRequestStatus, ProviderDriverKind, ProviderInstanceId,
-    ProviderSessionId, ProviderThreadId, ThreadId,
+    OrchestrationV2RuntimeRequestStatus, ProviderDriverKind, ProviderInstanceId, ProviderSessionId,
+    ProviderThreadId, ThreadId,
 };
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
@@ -94,10 +94,12 @@ pub enum ProviderSessionManagerError {
 impl ProviderSessionManagerError {
     pub fn to_cause(&self) -> ErrorCause {
         match self {
-            Self::Open { cause, .. } => ErrorCause::tagged("ProviderSessionOpenError")
-                .with_optional_cause(cause.clone()),
-            Self::Release { cause, .. } => ErrorCause::tagged("ProviderSessionReleaseError")
-                .with_optional_cause(cause.clone()),
+            Self::Open { cause, .. } => {
+                ErrorCause::tagged("ProviderSessionOpenError").with_optional_cause(cause.clone())
+            }
+            Self::Release { cause, .. } => {
+                ErrorCause::tagged("ProviderSessionReleaseError").with_optional_cause(cause.clone())
+            }
         }
     }
 
@@ -302,13 +304,14 @@ impl ProviderSessionManager {
     }
 
     fn idle_timeout_for(&self, runtime: &dyn ProviderSessionRuntime) -> Duration {
-        self.inner.options.idle_timeout.unwrap_or(
-            if runtime.can_resume_after_restart() {
+        self.inner
+            .options
+            .idle_timeout
+            .unwrap_or(if runtime.can_resume_after_restart() {
                 DEFAULT_IDLE_TIMEOUT
             } else {
                 NO_RESUME_IDLE_TIMEOUT
-            },
-        )
+            })
     }
 
     fn open_error(input: &OpenProviderSession, cause: ErrorCause) -> ProviderSessionManagerError {
@@ -400,20 +403,16 @@ impl ProviderSessionManager {
                 if let Some(entry) = self.sessions().get_mut(&key) {
                     entry.attached_thread_ids.insert(input.thread_id.clone());
                 }
-                self.attached(&runtime.provider_session(), &input.thread_id).await;
+                self.attached(&runtime.provider_session(), &input.thread_id)
+                    .await;
             }
             self.touch_activity(&input.provider_session_id, false);
             return Ok(runtime);
         }
 
-        let adapter = self
-            .inner
-            .registry
-            .get(&input.instance_id)
-            .await
-            .map_err(|error: ProviderAdapterRegistryError| {
-                Self::open_error(&input, error.to_cause())
-            })?;
+        let adapter = self.inner.registry.get(&input.instance_id).await.map_err(
+            |error: ProviderAdapterRegistryError| Self::open_error(&input, error.to_cause()),
+        )?;
         Self::check_driver(&input, adapter.driver())?;
         let open_input = OpenSessionInput {
             thread_id: input.thread_id.clone(),
@@ -461,7 +460,10 @@ impl ProviderSessionManager {
         }
     }
 
-    pub fn get(&self, provider_session_id: &ProviderSessionId) -> Option<Arc<dyn ProviderSessionRuntime>> {
+    pub fn get(
+        &self,
+        provider_session_id: &ProviderSessionId,
+    ) -> Option<Arc<dyn ProviderSessionRuntime>> {
         self.sessions()
             .get(provider_session_id.as_str())
             .map(|entry| Arc::clone(&entry.runtime))
@@ -569,7 +571,12 @@ impl ProviderSessionManager {
         }));
     }
 
-    async fn release_if_still_idle(&self, id: ProviderSessionId, generation: u64, timeout: Duration) {
+    async fn release_if_still_idle(
+        &self,
+        id: ProviderSessionId,
+        generation: u64,
+        timeout: Duration,
+    ) {
         loop {
             // Capture runtime identity before yielding; replacements can reuse the session id.
             let probed = {
@@ -580,7 +587,11 @@ impl ProviderSessionManager {
                     {
                         (
                             Arc::clone(&entry.runtime),
-                            entry.attached_thread_ids.iter().cloned().collect::<Vec<_>>(),
+                            entry
+                                .attached_thread_ids
+                                .iter()
+                                .cloned()
+                                .collect::<Vec<_>>(),
                         )
                     }
                     _ => return,
@@ -593,7 +604,11 @@ impl ProviderSessionManager {
             // Closing a session stops its agent scope, which would kill a dev server the agent
             // started while its thread is still active.
             let listening_agent_server = !runtime_process_bound
-                && self.inner.pins.has_listening_agent_server(&thread_ids).await;
+                && self
+                    .inner
+                    .pins
+                    .has_listening_agent_server(&thread_ids)
+                    .await;
             if !(pending_runtime_work || listening_agent_server) {
                 break;
             }
@@ -613,7 +628,8 @@ impl ProviderSessionManager {
             };
             // Closing the process would kill work that ends with it, so only cap pins it would survive.
             let process_bound = runtime_process_bound || listening_agent_server;
-            if !process_bound && now.duration_since(pinned_since) >= self.inner.options.max_idle_pin {
+            if !process_bound && now.duration_since(pinned_since) >= self.inner.options.max_idle_pin
+            {
                 tracing::warn!(provider_session_id = %id, "idle release pin expired");
                 break;
             }
@@ -717,8 +733,12 @@ impl ProviderSessionManager {
                 let id = id.clone();
                 tokio::spawn(async move {
                     match closing.await {
-                        Ok(Ok(())) => tracing::info!(provider_session_id = %id, "provider session close completed late"),
-                        _ => tracing::warn!(provider_session_id = %id, "provider session close failed"),
+                        Ok(Ok(())) => {
+                            tracing::info!(provider_session_id = %id, "provider session close completed late")
+                        }
+                        _ => {
+                            tracing::warn!(provider_session_id = %id, "provider session close failed")
+                        }
                     }
                 });
                 None
@@ -759,7 +779,8 @@ impl ProviderSessionManager {
             only_if_open_generation: Some(open_generation),
             ..ReleaseGuard::default()
         };
-        self.release_entry(provider_session_id, reason, detail, guard).await
+        self.release_entry(provider_session_id, reason, detail, guard)
+            .await
     }
 
     /// Releases the session unless, at the moment of removal, a turn is busy on it other than
@@ -770,20 +791,32 @@ impl ProviderSessionManager {
         input: ReleaseUnlessBusy,
     ) -> Result<bool, ProviderSessionManagerError> {
         let guard = ReleaseGuard {
-            keep_if_busy_other_than: Some((input.own_provider_thread_ids, input.through_run_ordinal)),
+            keep_if_busy_other_than: Some((
+                input.own_provider_thread_ids,
+                input.through_run_ordinal,
+            )),
             keep_if: input.keep_if,
             ..ReleaseGuard::default()
         };
-        self.release_entry(&input.provider_session_id, input.reason, input.detail, guard)
-            .await
+        self.release_entry(
+            &input.provider_session_id,
+            input.reason,
+            input.detail,
+            guard,
+        )
+        .await
     }
 
     pub async fn close(
         &self,
         provider_session_id: &ProviderSessionId,
     ) -> Result<(), ProviderSessionManagerError> {
-        self.release(provider_session_id, ProviderSessionReleaseReason::ManualShutdown, None)
-            .await
+        self.release(
+            provider_session_id,
+            ProviderSessionReleaseReason::ManualShutdown,
+            None,
+        )
+        .await
     }
 
     /// Closes every session of one provider instance, e.g. before its credentials change.
@@ -834,7 +867,11 @@ impl ProviderSessionManager {
         }
         if remaining == 0 {
             return self
-                .release(provider_session_id, ProviderSessionReleaseReason::ManualShutdown, detail)
+                .release(
+                    provider_session_id,
+                    ProviderSessionReleaseReason::ManualShutdown,
+                    detail,
+                )
                 .await;
         }
         Ok(())
@@ -943,11 +980,22 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn reuses_the_live_session_and_releases_it_when_idle() {
         let h = harness(ProviderSessionManagerOptions::default());
-        let first = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
-        let again = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        let first = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
+        let again = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         assert!(Arc::ptr_eq(&first, &again));
         assert_eq!(h.adapter.opened().len(), 1);
-        assert_eq!(*h.sink.attached.lock().unwrap(), vec![ThreadId::new("thread:1")]);
+        assert_eq!(
+            *h.sink.attached.lock().unwrap(),
+            vec![ThreadId::new("thread:1")]
+        );
 
         tokio::time::sleep(DEFAULT_IDLE_TIMEOUT - Duration::from_secs(1)).await;
         assert!(h.manager.is_live(&session()));
@@ -956,7 +1004,10 @@ mod tests {
         assert_eq!(h.adapter.last_opened().close_count(), 1);
         let released = h.sink.released.lock().unwrap().clone();
         assert_eq!(released.len(), 1);
-        assert_eq!(released[0].reason, ProviderSessionReleaseReason::IdleTimeout);
+        assert_eq!(
+            released[0].reason,
+            ProviderSessionReleaseReason::IdleTimeout
+        );
         assert_eq!(
             released[0].provider_session.status,
             OrchestrationV2ProviderSessionStatus::Stopped
@@ -966,9 +1017,15 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn busy_turns_hold_the_session_and_idle_restarts_after_them() {
         let h = harness(ProviderSessionManagerOptions::default());
-        let runtime = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        let runtime = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         assert!(h.manager.mark_busy(&session(), turn(1), &runtime));
-        assert!(h.manager.has_busy_turn(&session(), &turn(1).provider_thread_id));
+        assert!(h
+            .manager
+            .has_busy_turn(&session(), &turn(1).provider_thread_id));
         tokio::time::sleep(Duration::from_secs(3600)).await;
         assert!(h.manager.is_live(&session()));
         h.manager.mark_idle(&session(), &turn(1));
@@ -979,8 +1036,13 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn runtimes_that_cannot_resume_stay_thirty_minutes() {
         let h = harness(ProviderSessionManagerOptions::default());
-        h.adapter.can_resume_after_restart.store(false, Ordering::SeqCst);
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        h.adapter
+            .can_resume_after_restart
+            .store(false, Ordering::SeqCst);
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         tokio::time::sleep(Duration::from_secs(29 * 60)).await;
         assert!(h.manager.is_live(&session()));
         tokio::time::sleep(Duration::from_secs(2 * 60)).await;
@@ -993,9 +1055,14 @@ mod tests {
             max_idle_pin: Duration::from_secs(10 * 60),
             ..Default::default()
         });
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let runtime = h.adapter.last_opened();
-        runtime.pending_background_work.store(true, Ordering::SeqCst);
+        runtime
+            .pending_background_work
+            .store(true, Ordering::SeqCst);
         tokio::time::sleep(Duration::from_secs(9 * 60)).await;
         assert!(h.manager.is_live(&session()));
         // Provider activity restarts the pin budget.
@@ -1009,12 +1076,19 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn finished_background_work_lets_the_session_go() {
         let h = harness(ProviderSessionManagerOptions::default());
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let runtime = h.adapter.last_opened();
-        runtime.pending_background_work.store(true, Ordering::SeqCst);
+        runtime
+            .pending_background_work
+            .store(true, Ordering::SeqCst);
         tokio::time::sleep(Duration::from_secs(5 * 60)).await;
         assert!(h.manager.is_live(&session()));
-        runtime.pending_background_work.store(false, Ordering::SeqCst);
+        runtime
+            .pending_background_work
+            .store(false, Ordering::SeqCst);
         tokio::time::sleep(DEFAULT_IDLE_TIMEOUT + Duration::from_secs(1)).await;
         assert!(!h.manager.is_live(&session()));
     }
@@ -1022,7 +1096,11 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn release_reasons_map_to_session_and_request_statuses() {
         let h = harness(ProviderSessionManagerOptions::default());
-        let runtime = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        let runtime = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         h.manager.mark_busy(&session(), turn(2), &runtime);
         h.manager
             .release(
@@ -1037,7 +1115,10 @@ mod tests {
             released.provider_session.status,
             OrchestrationV2ProviderSessionStatus::Error
         );
-        assert_eq!(released.provider_session.last_error.as_deref(), Some("stream closed"));
+        assert_eq!(
+            released.provider_session.last_error.as_deref(),
+            Some("stream closed")
+        );
         assert_eq!(released.busy_turns, vec![turn(2)]);
         use OrchestrationV2RuntimeRequestStatus::{Cancelled, Expired};
         use ProviderSessionReleaseReason::*;
@@ -1053,10 +1134,17 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_late_release_cannot_kill_the_replacement() {
         let h = harness(ProviderSessionManagerOptions::default());
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let old_generation = h.manager.open_generation(&session()).unwrap();
         h.manager.close(&session()).await.unwrap();
-        let replacement = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        let replacement = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let released = h
             .manager
             .release_generation(
@@ -1068,7 +1156,10 @@ mod tests {
             .await
             .unwrap();
         assert!(!released);
-        assert!(Arc::ptr_eq(&h.manager.get(&session()).unwrap(), &replacement));
+        assert!(Arc::ptr_eq(
+            &h.manager.get(&session()).unwrap(),
+            &replacement
+        ));
         // A turn started on the replaced runtime is not marked on the replacement.
         let stale: Arc<dyn ProviderSessionRuntime> = h.adapter.opened()[0].clone();
         assert!(!h.manager.mark_busy(&session(), turn(1), &stale));
@@ -1077,7 +1168,11 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn release_unless_busy_keeps_sessions_other_turns_use() {
         let h = harness(ProviderSessionManagerOptions::default());
-        let runtime = h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        let runtime = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let other = BusyTurn {
             provider_thread_id: ProviderThreadId::new("provider-thread:other"),
             run_ordinal: 1,
@@ -1094,7 +1189,9 @@ mod tests {
         };
         assert!(!h.manager.release_unless_busy(request(None)).await.unwrap());
         // The caller's own turn was settled even though the session was kept.
-        assert!(!h.manager.has_busy_turn(&session(), &turn(1).provider_thread_id));
+        assert!(!h
+            .manager
+            .has_busy_turn(&session(), &turn(1).provider_thread_id));
         h.manager.mark_idle(&session(), &other);
         assert!(!h
             .manager
@@ -1109,8 +1206,14 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_wedged_close_does_not_block_release() {
         let h = harness(ProviderSessionManagerOptions::default());
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
-        h.adapter.last_opened().hang_on_close.store(true, Ordering::SeqCst);
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
+        h.adapter
+            .last_opened()
+            .hang_on_close
+            .store(true, Ordering::SeqCst);
         let started = Instant::now();
         h.manager.close(&session()).await.unwrap();
         assert_eq!(started.elapsed(), RELEASE_CLOSE_TIMEOUT);
@@ -1133,7 +1236,12 @@ mod tests {
             detail: "Another Codex process is using this conversation.".into(),
             cause: ErrorCause::opaque("locked"),
         });
-        let error = h.manager.open(open_input("thread:1", "session:1")).await.err().unwrap();
+        let error = h
+            .manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .err()
+            .unwrap();
         assert!(error.is_thread_in_use());
         assert_eq!(
             error.to_string(),
@@ -1141,10 +1249,16 @@ mod tests {
         );
         assert!(!h.manager.is_live(&session()));
 
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
         let second = h.manager.open(open_input("thread:2", "session:1")).await;
         assert!(second.is_err());
-        assert_eq!(h.manager.attached_thread_ids(&session()), vec![ThreadId::new("thread:1")]);
+        assert_eq!(
+            h.manager.attached_thread_ids(&session()),
+            vec![ThreadId::new("thread:1")]
+        );
     }
 
     #[tokio::test(start_paused = true)]
@@ -1156,19 +1270,44 @@ mod tests {
             .unwrap()
             .sessions
             .supports_multiple_provider_threads_per_session = true;
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
-        h.manager.open(open_input("thread:2", "session:1")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
+        h.manager
+            .open(open_input("thread:2", "session:1"))
+            .await
+            .unwrap();
         assert_eq!(h.adapter.opened().len(), 1);
-        h.manager.detach(&session(), &ThreadId::new("thread:1"), None).await.unwrap();
+        h.manager
+            .detach(&session(), &ThreadId::new("thread:1"), None)
+            .await
+            .unwrap();
         assert!(h.manager.is_live(&session()));
-        h.manager.detach(&session(), &ThreadId::new("thread:2"), None).await.unwrap();
+        h.manager
+            .detach(&session(), &ThreadId::new("thread:2"), None)
+            .await
+            .unwrap();
         assert!(!h.manager.is_live(&session()));
 
-        h.manager.open(open_input("thread:1", "session:1")).await.unwrap();
-        h.manager.open(open_input("thread:3", "session:2")).await.unwrap();
+        h.manager
+            .open(open_input("thread:1", "session:1"))
+            .await
+            .unwrap();
+        h.manager
+            .open(open_input("thread:3", "session:2"))
+            .await
+            .unwrap();
         h.manager.shutdown().await;
         assert!(h.manager.live_session_ids().is_empty());
-        let reasons: Vec<_> = h.sink.released.lock().unwrap().iter().map(|r| r.reason).collect();
+        let reasons: Vec<_> = h
+            .sink
+            .released
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|r| r.reason)
+            .collect();
         assert_eq!(
             &reasons[1..],
             [ProviderSessionReleaseReason::ServerShutdown; 2]

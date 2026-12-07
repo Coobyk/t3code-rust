@@ -411,7 +411,10 @@ impl ProviderAdapter for FakeAdapter {
         ));
         runtime.can_resume_after_restart = self.can_resume_after_restart.load(Ordering::SeqCst);
         let runtime = Arc::new(runtime);
-        self.opened.lock().expect("opened lock").push(Arc::clone(&runtime));
+        self.opened
+            .lock()
+            .expect("opened lock")
+            .push(Arc::clone(&runtime));
         Ok(runtime)
     }
 }

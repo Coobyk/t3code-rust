@@ -38,7 +38,10 @@ pub struct SessionSource {
 
 impl SessionSource {
     pub fn new(session: SessionWatch) -> Self {
-        Self { session, opening: None }
+        Self {
+            session,
+            opening: None,
+        }
     }
 
     pub fn with_opening(mut self, opening: SessionWatch) -> Self {
@@ -48,7 +51,11 @@ impl SessionSource {
 
     pub fn current(&self) -> Option<Arc<RpcSession>> {
         let live = self.session.borrow().clone();
-        live.or_else(|| self.opening.as_ref().and_then(|opening| opening.borrow().clone()))
+        live.or_else(|| {
+            self.opening
+                .as_ref()
+                .and_then(|opening| opening.borrow().clone())
+        })
     }
 }
 
@@ -68,7 +75,10 @@ pub async fn request<M: RpcDefinition>(
     payload: &M::Payload,
 ) -> Result<M::Success, RequestError<M::Error>> {
     let session = sessions.borrow().clone().ok_or(RequestError::Unavailable)?;
-    session.request::<M>(payload).await.map_err(RequestError::Rpc)
+    session
+        .request::<M>(payload)
+        .await
+        .map_err(RequestError::Rpc)
 }
 
 #[derive(Debug, Clone)]
@@ -130,7 +140,12 @@ impl<M: RpcDefinition> Drop for DurableSubscription<M> {
 fn is_authorization_failure<E: serde::Serialize>(error: &E) -> bool {
     serde_json::to_value(error)
         .ok()
-        .and_then(|value| value.get("_tag").and_then(Value::as_str).map(str::to_string))
+        .and_then(|value| {
+            value
+                .get("_tag")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
         .as_deref()
         == Some("EnvironmentAuthorizationError")
 }
@@ -263,7 +278,9 @@ async fn run_attempt<M: RpcDefinition>(
 ) -> AttemptEnd {
     let stream_retry = |retries: &mut u32| {
         let delay = subscription_retry_delay(
-            options.retry_expected_failure_after.unwrap_or(STREAM_FAILURE_RETRY_DELAY),
+            options
+                .retry_expected_failure_after
+                .unwrap_or(STREAM_FAILURE_RETRY_DELAY),
             *retries,
         );
         *retries += 1;
@@ -306,7 +323,11 @@ async fn run_attempt<M: RpcDefinition>(
             RpcError::Disconnected(_) => AttemptEnd::Park,
             // One unreadable chunk ends only that request while the socket stays open.
             RpcError::Decode(detail) if !options.report_defects => {
-                tracing::warn!(method = M::METHOD, detail, "Durable subscription chunk failed to decode; resubscribing.");
+                tracing::warn!(
+                    method = M::METHOD,
+                    detail,
+                    "Durable subscription chunk failed to decode; resubscribing."
+                );
                 if options.resubscribes_on_same_session {
                     stream_retry(stream_failure_retries)
                 } else {
@@ -315,7 +336,11 @@ async fn run_attempt<M: RpcDefinition>(
             }
             RpcError::Failure(error) if options.report_expected_failures => {
                 let authorization = is_authorization_failure(&error);
-                if events.send(Ok(SubscriptionEvent::ExpectedFailure(error))).await.is_err() {
+                if events
+                    .send(Ok(SubscriptionEvent::ExpectedFailure(error)))
+                    .await
+                    .is_err()
+                {
                     return AttemptEnd::End;
                 }
                 match options.retry_expected_failure_after {
@@ -331,7 +356,11 @@ async fn run_attempt<M: RpcDefinition>(
             // Failing would end the whole subscription, so a mounted screen
             // would never sync again; a reported defect waits instead.
             RpcError::Defect(defect) if options.report_defects => {
-                if events.send(Ok(SubscriptionEvent::Defect(defect))).await.is_err() {
+                if events
+                    .send(Ok(SubscriptionEvent::Defect(defect)))
+                    .await
+                    .is_err()
+                {
                     return AttemptEnd::End;
                 }
                 AttemptEnd::Park
@@ -424,7 +453,10 @@ mod tests {
         );
         let (live, mut server) = session().await;
         publish.send_replace(Some(live));
-        let pending = tokio::spawn(async move { request::<ServerProbe>(&sessions, &Default::default()).await });
+        let pending =
+            tokio::spawn(
+                async move { request::<ServerProbe>(&sessions, &Default::default()).await },
+            );
         server.recv().await;
         drop(server);
         assert!(matches!(
@@ -441,7 +473,8 @@ mod tests {
         publish.send_replace(Some(first.clone()));
         let id = expect_open(&mut first_server).await;
         first_server.send(json!({"_tag": "Chunk", "requestId": id, "values": [lifecycle(1)]}));
-        let Some(Ok(SubscriptionEvent::Value { session: from, .. })) = subscription.next().await else {
+        let Some(Ok(SubscriptionEvent::Value { session: from, .. })) = subscription.next().await
+        else {
             panic!("expected a value")
         };
         assert!(Arc::ptr_eq(&from, &first));
@@ -457,7 +490,8 @@ mod tests {
             }
         }
         second_server.send(json!({"_tag": "Chunk", "requestId": id, "values": [lifecycle(2)]}));
-        let Some(Ok(SubscriptionEvent::Value { session: from, .. })) = subscription.next().await else {
+        let Some(Ok(SubscriptionEvent::Value { session: from, .. })) = subscription.next().await
+        else {
             panic!("expected a value")
         };
         assert!(Arc::ptr_eq(&from, &second));
@@ -477,7 +511,11 @@ mod tests {
         }
         assert_eq!(
             waits,
-            [Duration::ZERO, Duration::from_secs(1), Duration::from_secs(2)]
+            [
+                Duration::ZERO,
+                Duration::from_secs(1),
+                Duration::from_secs(2)
+            ]
         );
     }
 
@@ -520,7 +558,10 @@ mod tests {
             "requestId": id,
             "exit": {"_tag": "Failure", "cause": [{"_tag": "Die", "defect": "boom"}]},
         }));
-        assert!(matches!(subscription.next().await, Some(Err(RpcError::Defect(_)))));
+        assert!(matches!(
+            subscription.next().await,
+            Some(Err(RpcError::Defect(_)))
+        ));
         assert!(subscription.next().await.is_none());
     }
 

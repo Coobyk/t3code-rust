@@ -173,11 +173,15 @@ impl Inner {
     }
 
     fn send(&self, command: Command) -> Result<(), ConnectionAttemptError> {
-        self.commands.send(command).map_err(|_| self.disconnect_error())
+        self.commands
+            .send(command)
+            .map_err(|_| self.disconnect_error())
     }
 
     fn next_id(&self) -> String {
-        self.next_request_id.fetch_add(1, Ordering::SeqCst).to_string()
+        self.next_request_id
+            .fetch_add(1, Ordering::SeqCst)
+            .to_string()
     }
 
     /// Maps a failed session-level request to what the supervisor acts on.
@@ -193,9 +197,14 @@ impl Inner {
         match error {
             RpcError::Disconnected(error) => error,
             RpcError::Failure(value) => {
-                if value.get("_tag").and_then(Value::as_str) == Some("EnvironmentAuthorizationError") {
-                    ConnectionAttemptError::blocked(ConnectionBlockedReason::Permission, message(&value))
-                        .at(ConnectionHop::Server, Some(self.via))
+                if value.get("_tag").and_then(Value::as_str)
+                    == Some("EnvironmentAuthorizationError")
+                {
+                    ConnectionAttemptError::blocked(
+                        ConnectionBlockedReason::Permission,
+                        message(&value),
+                    )
+                    .at(ConnectionHop::Server, Some(self.via))
                 } else {
                     ConnectionAttemptError::transient(
                         ConnectionTransientReason::RemoteUnavailable,
@@ -204,13 +213,20 @@ impl Inner {
                     .at(ConnectionHop::Server, Some(self.via))
                 }
             }
-            RpcError::Defect(_) | RpcError::Interrupted | RpcError::Decode(_) => self.located(
-                ConnectionAttemptError::transient(ConnectionTransientReason::Transport, error.to_string()),
-            ),
+            RpcError::Defect(_) | RpcError::Interrupted | RpcError::Decode(_) => {
+                self.located(ConnectionAttemptError::transient(
+                    ConnectionTransientReason::Transport,
+                    error.to_string(),
+                ))
+            }
         }
     }
 
-    async fn request_raw(&self, tag: &'static str, payload: Value) -> Result<Value, RpcError<Value>> {
+    async fn request_raw(
+        &self,
+        tag: &'static str,
+        payload: Value,
+    ) -> Result<Value, RpcError<Value>> {
         let (reply, answer) = oneshot::channel();
         let id = self.next_id();
         self.send(Command::Request {
@@ -397,9 +413,14 @@ impl Actor {
         let interval = self.ping_interval?;
         let Some(first) = self.first_ping else {
             let next = self.last_inbound + interval;
-            return Some(if now < next { PingStep::Wait(next) } else { PingStep::Send });
+            return Some(if now < next {
+                PingStep::Wait(next)
+            } else {
+                PingStep::Send
+            });
         };
-        let timeout_at = (self.last_inbound + self.ping_timeout).max(first + interval.min(self.ping_timeout));
+        let timeout_at =
+            (self.last_inbound + self.ping_timeout).max(first + interval.min(self.ping_timeout));
         if now >= timeout_at {
             return Some(PingStep::TimedOut);
         }
@@ -497,7 +518,9 @@ impl Actor {
                         self.acked_chunks.entry(request_id.clone()).or_insert(0);
                     }
                     let delivered = match self.pending.get(&request_id) {
-                        Some(Reply::Stream(messages)) => messages.send(StreamMessage::Chunk(values)).is_ok(),
+                        Some(Reply::Stream(messages)) => {
+                            messages.send(StreamMessage::Chunk(values)).is_ok()
+                        }
                         _ => true,
                     };
                     if !delivered {
@@ -522,7 +545,8 @@ impl Actor {
                         None => {}
                     }
                 }
-                FromServer::Defect { defect } | FromServer::ClientProtocolError { error: defect } => {
+                FromServer::Defect { defect }
+                | FromServer::ClientProtocolError { error: defect } => {
                     self.byte_windowed.clear();
                     self.acked_chunks.clear();
                     for (_, reply) in self.pending.drain() {
@@ -531,7 +555,8 @@ impl Actor {
                                 let _ = reply.send(Ok(RawExit::Die(defect.clone())));
                             }
                             Reply::Stream(messages) => {
-                                let _ = messages.send(StreamMessage::Exit(Ok(RawExit::Die(defect.clone()))));
+                                let _ = messages
+                                    .send(StreamMessage::Exit(Ok(RawExit::Die(defect.clone()))));
                             }
                         }
                     }
@@ -598,16 +623,21 @@ impl Actor {
 }
 
 fn snapshot_event(config: &ServerConfig) -> Arc<ServerConfigStreamEvent> {
-    Arc::new(ServerConfigStreamEvent::Snapshot(ServerConfigStreamSnapshotEvent {
-        version: 1,
-        r#type: Default::default(),
-        config: config.clone(),
-    }))
+    Arc::new(ServerConfigStreamEvent::Snapshot(
+        ServerConfigStreamSnapshotEvent {
+            version: 1,
+            r#type: Default::default(),
+            config: config.clone(),
+        },
+    ))
 }
 
 /// Folds one event into the projected configuration. `None` when the event
 /// does not change it.
-fn apply_config_event(current: &ServerConfig, event: &ServerConfigStreamEvent) -> Option<ServerConfig> {
+fn apply_config_event(
+    current: &ServerConfig,
+    event: &ServerConfigStreamEvent,
+) -> Option<ServerConfig> {
     let mut next = current.clone();
     match event {
         ServerConfigStreamEvent::Snapshot(event) => next = event.config.clone(),
@@ -628,7 +658,11 @@ fn apply_config_event(current: &ServerConfig, event: &ServerConfigStreamEvent) -
     Some(next)
 }
 
-async fn run_config_stream(inner: Arc<Inner>, expected: t3rs_contracts::EnvironmentId, input: Value) {
+async fn run_config_stream(
+    inner: Arc<Inner>,
+    expected: t3rs_contracts::EnvironmentId,
+    input: Value,
+) {
     let mut stream = inner.stream_raw(SubscribeServerConfig::METHOD, input);
     let mut current: Option<Arc<ServerConfig>> = None;
     let failure = loop {
@@ -647,7 +681,10 @@ async fn run_config_stream(inner: Arc<Inner>, expected: t3rs_contracts::Environm
                 break if current.is_some() {
                     ConnectionAttemptError::transient(
                         ConnectionTransientReason::RemoteUnavailable,
-                        format!("{} sent a configuration update this app could not read.", inner.label),
+                        format!(
+                            "{} sent a configuration update this app could not read.",
+                            inner.label
+                        ),
                     )
                     .at(ConnectionHop::Server, Some(inner.via))
                 } else {
@@ -668,10 +705,13 @@ async fn run_config_stream(inner: Arc<Inner>, expected: t3rs_contracts::Environm
             };
             let actual = &snapshot.config.environment.environment_id;
             if *actual != expected {
-                break environment_mismatch_error(&expected, actual).at(ConnectionHop::Server, Some(inner.via));
+                break environment_mismatch_error(&expected, actual)
+                    .at(ConnectionHop::Server, Some(inner.via));
             }
             let window = snapshot.config.environment.capabilities.ws_ack_window;
-            let _ = inner.send(Command::SetAckWindow(resolve_ack_window(window.map(|window| window as f64))));
+            let _ = inner.send(Command::SetAckWindow(resolve_ack_window(
+                window.map(|window| window as f64),
+            )));
             *inner.server_time.lock().unwrap() = snapshot.config.server_time.clone();
             let config = Arc::new(snapshot.config.clone());
             current = Some(config.clone());
@@ -686,7 +726,9 @@ async fn run_config_stream(inner: Arc<Inner>, expected: t3rs_contracts::Environm
         let _ = inner.config_events.send(Arc::new(event));
     };
     if current.is_none() {
-        inner.config.send_replace(ConfigState::Failed(failure.clone()));
+        inner
+            .config
+            .send_replace(ConfigState::Failed(failure.clone()));
     }
     inner.closed.send_replace(Some(failure));
 }
@@ -742,32 +784,42 @@ impl RpcSession {
         let open_failure = || {
             ConnectionAttemptError::transient(
                 ConnectionTransientReason::Transport,
-                format!("{} could not establish a WebSocket connection.", prepared.label),
+                format!(
+                    "{} could not establish a WebSocket connection.",
+                    prepared.label
+                ),
             )
             .at(socket_failure_hop(via), Some(via))
         };
         let mut url = Url::parse(&prepared.socket_url).map_err(|_| open_failure())?;
         let kept: Vec<(String, String)> = url
             .query_pairs()
-            .filter(|(name, _)| name != SOCKET_FRAME_PARTS_QUERY_PARAM && name != SOCKET_ACK_WINDOW_QUERY_PARAM)
+            .filter(|(name, _)| {
+                name != SOCKET_FRAME_PARTS_QUERY_PARAM && name != SOCKET_ACK_WINDOW_QUERY_PARAM
+            })
             .map(|(name, value)| (name.into_owned(), value.into_owned()))
             .collect();
         url.query_pairs_mut()
             .clear()
             .extend_pairs(kept)
             .append_pair(SOCKET_FRAME_PARTS_QUERY_PARAM, "1")
-            .append_pair(SOCKET_ACK_WINDOW_QUERY_PARAM, &DEFAULT_SOCKET_ACK_WINDOW.to_string());
-        let (sink, frames) =
-            match tokio::time::timeout(options.open_timeout, connector.open(url.as_str(), &prepared.socket_headers))
-                .await
-            {
-                Ok(Ok(socket)) => socket,
-                Ok(Err(error)) => {
-                    tracing::debug!(%error, "WebSocket failed to open.");
-                    return Err(open_failure());
-                }
-                Err(_) => return Err(open_failure()),
-            };
+            .append_pair(
+                SOCKET_ACK_WINDOW_QUERY_PARAM,
+                &DEFAULT_SOCKET_ACK_WINDOW.to_string(),
+            );
+        let (sink, frames) = match tokio::time::timeout(
+            options.open_timeout,
+            connector.open(url.as_str(), &prepared.socket_headers),
+        )
+        .await
+        {
+            Ok(Ok(socket)) => socket,
+            Ok(Err(error)) => {
+                tracing::debug!(%error, "WebSocket failed to open.");
+                return Err(open_failure());
+            }
+            Err(_) => return Err(open_failure()),
+        };
         let (commands_tx, commands_rx) = mpsc::unbounded_channel();
         let inner = Arc::new(Inner {
             label: prepared.label.clone(),
@@ -809,14 +861,23 @@ impl RpcSession {
             }
             .run(),
         );
-        let input = serde_json::to_value(&options.server_config_input).unwrap_or_else(|_| Value::Object(Default::default()));
-        tokio::spawn(run_config_stream(inner.clone(), prepared.environment_id.clone(), input));
+        let input = serde_json::to_value(&options.server_config_input)
+            .unwrap_or_else(|_| Value::Object(Default::default()));
+        tokio::spawn(run_config_stream(
+            inner.clone(),
+            prepared.environment_id.clone(),
+            input,
+        ));
         Ok(Self { inner })
     }
 
     /// Sends a unary request. Dropping the future interrupts it.
-    pub async fn request<M: RpcDefinition>(&self, payload: &M::Payload) -> Result<M::Success, RpcError<M::Error>> {
-        let payload = serde_json::to_value(payload).map_err(|error| RpcError::Decode(error.to_string()))?;
+    pub async fn request<M: RpcDefinition>(
+        &self,
+        payload: &M::Payload,
+    ) -> Result<M::Success, RpcError<M::Error>> {
+        let payload =
+            serde_json::to_value(payload).map_err(|error| RpcError::Decode(error.to_string()))?;
         let value = self
             .inner
             .request_raw(M::METHOD, payload)
@@ -826,8 +887,12 @@ impl RpcSession {
     }
 
     /// Opens a server stream.
-    pub fn stream<M: RpcDefinition>(&self, payload: &M::Payload) -> Result<RpcStream<M>, RpcError<M::Error>> {
-        let payload = serde_json::to_value(payload).map_err(|error| RpcError::Decode(error.to_string()))?;
+    pub fn stream<M: RpcDefinition>(
+        &self,
+        payload: &M::Payload,
+    ) -> Result<RpcStream<M>, RpcError<M::Error>> {
+        let payload =
+            serde_json::to_value(payload).map_err(|error| RpcError::Decode(error.to_string()))?;
         Ok(RpcStream {
             raw: self.inner.stream_raw(M::METHOD, payload),
             method: PhantomData,
@@ -905,7 +970,10 @@ impl SupervisedSession for RpcSession {
     // The config stream also fails on disconnect, and only it can report a decode failure.
     async fn closed(&self) -> ConnectionAttemptError {
         let mut closed = self.inner.closed.subscribe();
-        let result = closed.wait_for(Option::is_some).await.map(|error| error.clone());
+        let result = closed
+            .wait_for(Option::is_some)
+            .await
+            .map(|error| error.clone());
         match result {
             Ok(Some(error)) => error,
             _ => self.inner.disconnect_error(),
@@ -939,7 +1007,10 @@ impl<C: SocketConnector> RpcSessionFactory<C> {
 impl<C: SocketConnector> SessionFactory for RpcSessionFactory<C> {
     type Session = RpcSession;
 
-    async fn connect(&self, prepared: &PreparedConnection) -> Result<Arc<RpcSession>, ConnectionAttemptError> {
+    async fn connect(
+        &self,
+        prepared: &PreparedConnection,
+    ) -> Result<Arc<RpcSession>, ConnectionAttemptError> {
         RpcSession::connect(prepared, &self.connector, self.options.clone())
             .await
             .map(Arc::new)

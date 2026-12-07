@@ -190,7 +190,9 @@ impl ProviderProcess {
     }
 
     pub fn take_stdout(&mut self) -> Result<BufReader<ChildStdout>, ProcessError> {
-        self.stdout.take().ok_or(ProcessError::MissingPipe("stdout"))
+        self.stdout
+            .take()
+            .ok_or(ProcessError::MissingPipe("stdout"))
     }
 
     /// The last [`STDERR_TAIL_BYTES`] of stderr. For diagnostics only: it can hold secrets.
@@ -300,10 +302,9 @@ mod tests {
 
     #[tokio::test]
     async fn pipes_stdio_and_reports_exit_code() {
-        let mut process = ProviderProcess::spawn(&sh(
-            "read line; echo \"got $line\"; echo oops >&2; exit 3",
-        ))
-        .unwrap();
+        let mut process =
+            ProviderProcess::spawn(&sh("read line; echo \"got $line\"; echo oops >&2; exit 3"))
+                .unwrap();
         let mut stdin = process.take_stdin().unwrap();
         let mut stdout = process.take_stdout().unwrap();
         stdin.write_all(b"hello\n").await.unwrap();
@@ -324,19 +325,28 @@ mod tests {
         std::env::set_var("T3RS_TEST_LEAK", "secret");
         let mut process = ProviderProcess::spawn(&sh("echo \"[${T3RS_TEST_LEAK}]\"")).unwrap();
         let mut line = String::new();
-        process.take_stdout().unwrap().read_line(&mut line).await.unwrap();
+        process
+            .take_stdout()
+            .unwrap()
+            .read_line(&mut line)
+            .await
+            .unwrap();
         assert_eq!(line, "[]\n");
     }
 
     #[tokio::test]
     async fn terminate_kills_children_that_ignore_sigterm() {
-        let mut process = ProviderProcess::spawn(&sh(
-            "trap '' TERM; (sleep 600) & echo ready; sleep 600",
-        ))
-        .unwrap();
+        let mut process =
+            ProviderProcess::spawn(&sh("trap '' TERM; (sleep 600) & echo ready; sleep 600"))
+                .unwrap();
         let pid = i64::from(process.pid().unwrap());
         let mut line = String::new();
-        process.take_stdout().unwrap().read_line(&mut line).await.unwrap();
+        process
+            .take_stdout()
+            .unwrap()
+            .read_line(&mut line)
+            .await
+            .unwrap();
         assert!(process_group_alive(pid));
         let exit = process.terminate(Duration::from_millis(100)).await;
         assert_eq!(exit.signal.as_deref(), Some("SIGKILL"));
@@ -360,7 +370,10 @@ mod tests {
         .err()
         .unwrap();
         assert!(error.is_not_found());
-        assert_eq!(error.to_string(), "Could not start /nonexistent/t3rs-provider.");
+        assert_eq!(
+            error.to_string(),
+            "Could not start /nonexistent/t3rs-provider."
+        );
     }
 
     #[tokio::test]

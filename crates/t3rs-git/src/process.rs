@@ -196,7 +196,10 @@ pub fn git_config_env(
 }
 
 /// The config the server adds to every command, appended after inherited entries.
-pub fn server_git_config_env(env: &HashMap<String, String>, windows: bool) -> Vec<(String, String)> {
+pub fn server_git_config_env(
+    env: &HashMap<String, String>,
+    windows: bool,
+) -> Vec<(String, String)> {
     let mut merged = env.clone();
     let mut added: Vec<(String, String)> = Vec::new();
     for (key, value) in SERVER_GIT_CONFIG {
@@ -211,11 +214,18 @@ pub fn server_git_config_env(env: &HashMap<String, String>, windows: bool) -> Ve
 
 /// Names of repository selectors the server inherited, such as a Git hook's
 /// `GIT_DIR`, which are unset so Git finds the repository from cwd.
-pub fn inherited_repository_selectors(inherited: &HashMap<String, String>, windows: bool) -> Vec<String> {
+pub fn inherited_repository_selectors(
+    inherited: &HashMap<String, String>,
+    windows: bool,
+) -> Vec<String> {
     inherited
         .keys()
         .filter(|name| {
-            let probe = if windows { name.to_uppercase() } else { name.to_string() };
+            let probe = if windows {
+                name.to_uppercase()
+            } else {
+                name.to_string()
+            };
             REPOSITORY_SELECTORS.contains(&probe.as_str())
         })
         .cloned()
@@ -256,7 +266,11 @@ fn re(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
 pub fn is_transient_git_exit(stderr: &str) -> bool {
     static LOCK: OnceLock<Regex> = OnceLock::new();
     static MISSING: OnceLock<Regex> = OnceLock::new();
-    re(&LOCK, r#"(?i)unable to create [^\n]*\.lock['"]?: file exists"#).is_match(stderr)
+    re(
+        &LOCK,
+        r#"(?i)unable to create [^\n]*\.lock['"]?: file exists"#,
+    )
+    .is_match(stderr)
         || re(
             &MISSING,
             r"(?i)(?:unable to stat|lstat\(|error: open\()[^\n]+: no such file or directory",
@@ -267,7 +281,11 @@ pub fn is_transient_git_exit(stderr: &str) -> bool {
 fn can_retry_full_fsync(stderr: &str) -> bool {
     static FSYNC: OnceLock<Regex> = OnceLock::new();
     static REF: OnceLock<Regex> = OnceLock::new();
-    re(&FSYNC, r"(?im)fsync error on [^\r\n]+: operation not supported\r?$").is_match(stderr)
+    re(
+        &FSYNC,
+        r"(?im)fsync error on [^\r\n]+: operation not supported\r?$",
+    )
+    .is_match(stderr)
         || re(
             &REF,
             r"(?im)cannot update ref [^\r\n]+: couldn't write '[^\r\n]+\.lock'\r?$",
@@ -283,7 +301,6 @@ fn is_index_locked(stderr: &str) -> bool {
     )
     .is_match(stderr)
 }
-
 
 /// Human-readable message for a [`VcsError`], matching the upstream error classes.
 pub fn vcs_error_message(error: &VcsError) -> String {
@@ -357,7 +374,11 @@ async fn collect<R: tokio::io::AsyncRead + Unpin>(
     mode: OutputMode,
     on_chunk: Option<StdoutChunkCallback>,
 ) -> Result<Collected, std::io::Result<usize>> {
-    let mut out = Collected { bytes: Vec::new(), truncated: false, observed: 0 };
+    let mut out = Collected {
+        bytes: Vec::new(),
+        truncated: false,
+        observed: 0,
+    };
     let mut buf = vec![0u8; 64 * 1024];
     loop {
         let n = reader.read(&mut buf).await.map_err(Err)?;
@@ -386,7 +407,9 @@ fn decode(bytes: Vec<u8>, truncated: bool, marker: &str) -> (String, bool) {
             let bytes = error.into_bytes();
             let lossy = String::from_utf8_lossy(&bytes).into_owned();
             // A cut inside a multi-byte sequence is truncation, not bad encoding.
-            let valid_up_to = std::str::from_utf8(&bytes).err().map(|e| (e.valid_up_to(), e.error_len()));
+            let valid_up_to = std::str::from_utf8(&bytes)
+                .err()
+                .map(|e| (e.valid_up_to(), e.error_len()));
             let only_cut_tail = truncated && matches!(valid_up_to, Some((_, None)));
             (lossy, !only_cut_tail)
         }
@@ -445,7 +468,9 @@ impl SystemProcessRunner {
         let inherited: HashMap<String, String> = std::env::vars().collect();
         let mut command = tokio::process::Command::new(&input.command);
         command.args(&input.args);
-        command.current_dir(PathBuf::from(input.spawn_cwd.as_deref().unwrap_or(&input.cwd)));
+        command.current_dir(PathBuf::from(
+            input.spawn_cwd.as_deref().unwrap_or(&input.cwd),
+        ));
         if is_git {
             for name in inherited_repository_selectors(&inherited, is_windows()) {
                 command.env_remove(name);
@@ -470,7 +495,11 @@ impl SystemProcessRunner {
             command.env(key, value);
         }
         command
-            .stdin(if input.stdin.is_some() { Stdio::piped() } else { Stdio::null() })
+            .stdin(if input.stdin.is_some() {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            })
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
@@ -503,7 +532,9 @@ impl SystemProcessRunner {
                 drop(stdin);
                 // A child that exits without reading its input closes the pipe; that is not a failure.
                 match result {
-                    Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => Err((bytes.len(), error)),
+                    Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => {
+                        Err((bytes.len(), error))
+                    }
                     _ => Ok(()),
                 }
             } else {
@@ -513,7 +544,12 @@ impl SystemProcessRunner {
         let work = async {
             let (stdin_result, out, err) = tokio::join!(
                 write_stdin,
-                collect(stdout, max, input.output_mode, input.on_stdout_chunk.clone()),
+                collect(
+                    stdout,
+                    max,
+                    input.output_mode,
+                    input.on_stdout_chunk.clone()
+                ),
                 collect(stderr, max, input.output_mode, None),
             );
             (stdin_result, out, err)
@@ -548,7 +584,10 @@ impl SystemProcessRunner {
             let out = match out {
                 Ok(out) => out,
                 Err(Ok(observed)) => {
-                    return Err(limit_error(VcsProcessOutputLimitErrorStream::Stdout, observed))
+                    return Err(limit_error(
+                        VcsProcessOutputLimitErrorStream::Stdout,
+                        observed,
+                    ))
                 }
                 Err(Err(error)) => {
                     return Err(read_error(VcsProcessOutputReadErrorStream::Stdout, error))
@@ -557,7 +596,10 @@ impl SystemProcessRunner {
             let err = match err {
                 Ok(err) => err,
                 Err(Ok(observed)) => {
-                    return Err(limit_error(VcsProcessOutputLimitErrorStream::Stderr, observed))
+                    return Err(limit_error(
+                        VcsProcessOutputLimitErrorStream::Stderr,
+                        observed,
+                    ))
                 }
                 Err(Err(error)) => {
                     return Err(read_error(VcsProcessOutputReadErrorStream::Stderr, error))
@@ -570,15 +612,17 @@ impl SystemProcessRunner {
             if let Err((bytes, error)) = stdin_result {
                 // A failed command explains itself better than the pipe it closed.
                 if status.success() {
-                    return Err(VcsError::VcsProcessStdinWriteError(VcsProcessStdinWriteError {
-                        tag: Default::default(),
-                        operation: input.operation.clone(),
-                        command: input.command.clone(),
-                        cwd: input.cwd.clone(),
-                        argument_count,
-                        stdin_bytes: bytes as u64,
-                        cause: json!({ "message": error.to_string() }),
-                    }));
+                    return Err(VcsError::VcsProcessStdinWriteError(
+                        VcsProcessStdinWriteError {
+                            tag: Default::default(),
+                            operation: input.operation.clone(),
+                            command: input.command.clone(),
+                            cwd: input.cwd.clone(),
+                            argument_count,
+                            stdin_bytes: bytes as u64,
+                            cause: json!({ "message": error.to_string() }),
+                        },
+                    ));
                 }
             }
             Ok((status, out, err))
@@ -603,7 +647,11 @@ impl SystemProcessRunner {
                 }));
             }
         };
-        let marker = if input.append_truncation_marker { OUTPUT_TRUNCATED_MARKER } else { "" };
+        let marker = if input.append_truncation_marker {
+            OUTPUT_TRUNCATED_MARKER
+        } else {
+            ""
+        };
         let (stdout, stdout_invalid_utf8) = decode(out.bytes, out.truncated, marker);
         let (stderr, stderr_invalid_utf8) = decode(err.bytes, err.truncated, marker);
         Ok(RawResult {
@@ -626,7 +674,10 @@ impl SystemProcessRunner {
             && !input.allow_non_zero_exit
             && matches!(result.code, Some(code) if code != 0)
             && is_git
-            && input.args.iter().any(|a| a == FULL_FSYNC_ARG || a == BATCH_FSYNC_ARG)
+            && input
+                .args
+                .iter()
+                .any(|a| a == FULL_FSYNC_ARG || a == BATCH_FSYNC_ARG)
             && can_retry_full_fsync(&result.stderr)
         {
             let mut retry = input.clone();
@@ -640,22 +691,29 @@ impl SystemProcessRunner {
 
         let argument_count = Some(input.args.len() as u64);
         let Some(code) = result.code else {
-            return Err(VcsError::VcsProcessMissingExitCodeError(VcsProcessMissingExitCodeError {
-                tag: Default::default(),
-                operation: input.operation.clone(),
-                command: input.command.clone(),
-                cwd: input.cwd.clone(),
-                argument_count,
-            }));
+            return Err(VcsError::VcsProcessMissingExitCodeError(
+                VcsProcessMissingExitCodeError {
+                    tag: Default::default(),
+                    operation: input.operation.clone(),
+                    command: input.command.clone(),
+                    cwd: input.cwd.clone(),
+                    argument_count,
+                },
+            ));
         };
         if !input.allow_non_zero_exit && code != 0 {
-            let failure_kind = classify_non_zero_exit(&result.stderr, input.classify_failure.as_ref());
+            let failure_kind =
+                classify_non_zero_exit(&result.stderr, input.classify_failure.as_ref());
             let retryable = is_git
                 && failure_kind == VcsProcessExitErrorFailureKind::CommandFailed
                 && is_transient_git_exit(&result.stderr);
             let mut detail = match &failure_kind {
-                VcsProcessExitErrorFailureKind::Authentication => "Authentication failed.".to_string(),
-                VcsProcessExitErrorFailureKind::RateLimited => "API rate limit exceeded.".to_string(),
+                VcsProcessExitErrorFailureKind::Authentication => {
+                    "Authentication failed.".to_string()
+                }
+                VcsProcessExitErrorFailureKind::RateLimited => {
+                    "API rate limit exceeded.".to_string()
+                }
                 VcsProcessExitErrorFailureKind::NotFound => input
                     .not_found_detail
                     .clone()
@@ -700,7 +758,10 @@ impl SystemProcessRunner {
 impl ProcessRunner for SystemProcessRunner {
     async fn run(&self, input: ProcessInput) -> Result<ProcessOutput, VcsError> {
         let is_git = input.command == "git";
-        if is_git && input.operation == CHECKPOINT_CAPTURE_OPERATION && input.on_stdout_chunk.is_none() {
+        if is_git
+            && input.operation == CHECKPOINT_CAPTURE_OPERATION
+            && input.on_stdout_chunk.is_none()
+        {
             let mut attempt = 0;
             loop {
                 match self.run_bounded(&input).await {
@@ -718,7 +779,13 @@ impl ProcessRunner for SystemProcessRunner {
         let background = !is_git && input.background;
         // Taken first, so a background call still waiting holds no keyed permit another call needs.
         let _background = if background {
-            Some(self.background.clone().acquire_owned().await.expect("semaphore open"))
+            Some(
+                self.background
+                    .clone()
+                    .acquire_owned()
+                    .await
+                    .expect("semaphore open"),
+            )
         } else {
             None
         };
@@ -747,7 +814,10 @@ mod tests {
     use super::*;
 
     fn map(pairs: &[(&str, &str)]) -> HashMap<String, String> {
-        pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
     }
 
     #[test]
@@ -767,7 +837,10 @@ mod tests {
     fn git_config_env_leaves_invalid_counts_for_git_to_report() {
         assert!(git_config_env(&map(&[("GIT_CONFIG_COUNT", "two")]), "k", "v", false).is_empty());
         assert!(git_config_env(&map(&[("GIT_CONFIG_COUNT", "-1")]), "k", "v", false).is_empty());
-        assert_eq!(git_config_env(&map(&[("GIT_CONFIG_COUNT", "")]), "k", "v", false)[0].1, "1");
+        assert_eq!(
+            git_config_env(&map(&[("GIT_CONFIG_COUNT", "")]), "k", "v", false)[0].1,
+            "1"
+        );
     }
 
     #[test]
@@ -814,7 +887,10 @@ mod tests {
         assert_eq!(out.stdout, "abcd");
         assert!(out.stdout_truncated);
         let err = runner
-            .run(ProcessInput { output_mode: OutputMode::Error, ..base })
+            .run(ProcessInput {
+                output_mode: OutputMode::Error,
+                ..base
+            })
             .await
             .unwrap_err();
         assert!(matches!(err, VcsError::VcsProcessOutputLimitError(_)));
@@ -864,7 +940,9 @@ mod tests {
             })
             .await
             .unwrap_err();
-        let VcsError::VcsProcessExitError(err) = err else { panic!("exit error") };
+        let VcsError::VcsProcessExitError(err) = err else {
+            panic!("exit error")
+        };
         assert_eq!(err.detail, GIT_INDEX_LOCKED_DETAIL);
         assert_eq!(err.retryable, Some(true));
     }

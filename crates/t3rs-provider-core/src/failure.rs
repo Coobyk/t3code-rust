@@ -99,16 +99,16 @@ pub fn provider_process_exit_guidance(output: Option<&str>) -> &'static str {
 }
 
 // codex_protocol::protocol::validate_thread_goal_objective
-static CODEX_GOAL_VALIDATION_MESSAGE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^goal objective must (?:not be empty|be at most \d{1,6} characters)$")
-});
+static CODEX_GOAL_VALIDATION_MESSAGE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^goal objective must (?:not be empty|be at most \d{1,6} characters)$"));
 // OpenCode's /goal command rejecting an objective longer than it accepts.
-static OPENCODE_GOAL_LENGTH_REJECTION: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^A goal objective is limited to \d{1,6} characters \(got \d{1,9}\)\.$")
-});
+static OPENCODE_GOAL_LENGTH_REJECTION: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^A goal objective is limited to \d{1,6} characters \(got \d{1,9}\)\.$"));
 // codex_config::ConstraintError::InvalidValue for a managed requirements.toml or cloud policy.
 static CODEX_ACCESS_REQUIREMENT_REJECTION: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"invalid value for `(approval_policy|sandbox_mode)`: `([A-Za-z]{1,32})(?:\([^`]{0,512}\)| \{[^`]{0,512}\})?` is not in the allowed set ")
+    re(
+        r"invalid value for `(approval_policy|sandbox_mode)`: `([A-Za-z]{1,32})(?:\([^`]{0,512}\)| \{[^`]{0,512}\})?` is not in the allowed set ",
+    )
 });
 static SIGNAL_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"^SIG[A-Z0-9]{1,16}$"));
 
@@ -536,7 +536,9 @@ mod tests {
     #[test]
     fn redacts_credentials_and_url_secrets() {
         let failure = make_provider_failure(ProviderFailureInput {
-            message: Some(r#"request failed: Authorization: Bearer bearer-secret https://user:pass@example.test/path?access_token=url-secret#fragment {"token":"json-secret"} api_key=key-secret sk-abcdefghijklmnop"#),
+            message: Some(
+                r#"request failed: Authorization: Bearer bearer-secret https://user:pass@example.test/path?access_token=url-secret#fragment {"token":"json-secret"} api_key=key-secret sk-abcdefghijklmnop"#,
+            ),
             code: Some("provider_rejected"),
             class: Some(OrchestrationV2ProviderFailureClass::ProviderError),
             ..Default::default()
@@ -560,10 +562,15 @@ mod tests {
     fn redacts_keys_ending_in_a_credential_word() {
         let failure = make_provider_failure(ProviderFailureInput {
             code: Some(r#"{"refresh_token":"code value"}"#),
-            message: Some(r#"oauth refresh failed: client_secret=client-value refresh_token=refresh-value {"client_secret":"json-value"} clientSecret: camel-value X-Auth-Token: header-value max_tokens=4096"#),
+            message: Some(
+                r#"oauth refresh failed: client_secret=client-value refresh_token=refresh-value {"client_secret":"json-value"} clientSecret: camel-value X-Auth-Token: header-value max_tokens=4096"#,
+            ),
             ..Default::default()
         });
-        assert_eq!(failure.code.as_deref(), Some(r#"{"refresh_token":"[REDACTED]"}"#));
+        assert_eq!(
+            failure.code.as_deref(),
+            Some(r#"{"refresh_token":"[REDACTED]"}"#)
+        );
         assert_eq!(
             failure.message,
             r#"oauth refresh failed: client_secret=[REDACTED] refresh_token=[REDACTED] {"client_secret":"[REDACTED]"} clientSecret: [REDACTED] X-Auth-Token: [REDACTED] max_tokens=4096"#
@@ -708,7 +715,9 @@ mod tests {
             message_of(&rejection("invalid thread settings override: invalid value for `approval_policy`: `Granular(GranularApprovalConfig { sandbox_approval: false })` is not in the allowed set [Never, OnRequest, UnlessTrusted]")),
             "Codex's managed requirements do not allow `approval_policy` `Granular`, which this thread's access mode uses. Switch the thread to an access mode the policy allows."
         );
-        let sandbox = message_of(&rejection(r#"invalid thread settings override: invalid value for `sandbox_mode`: `WorkspaceWrite { writable_roots: ["/private/secret"] }` is not in the allowed set [ReadOnly]"#));
+        let sandbox = message_of(&rejection(
+            r#"invalid thread settings override: invalid value for `sandbox_mode`: `WorkspaceWrite { writable_roots: ["/private/secret"] }` is not in the allowed set [ReadOnly]"#,
+        ));
         assert!(sandbox.contains("`sandbox_mode` `WorkspaceWrite`"));
         assert!(!sandbox.contains("/private/secret"));
         assert_eq!(
@@ -814,7 +823,10 @@ mod tests {
         });
         assert_eq!(other.reset_at, None);
         let long = make_provider_failure(message_only(&"é".repeat(5000)));
-        assert_eq!(long.message.chars().count(), MAX_PROVIDER_FAILURE_MESSAGE_LENGTH);
+        assert_eq!(
+            long.message.chars().count(),
+            MAX_PROVIDER_FAILURE_MESSAGE_LENGTH
+        );
         assert!(long.message.ends_with('…'));
     }
 
@@ -835,9 +847,20 @@ mod tests {
     #[test]
     fn failure_items_are_keyed_by_provider_turn() {
         let at = "2026-06-22T12:00:00.000Z".to_owned();
-        let first = make_provider_failure_turn_item(item_input("turn:first", Some("run")), None, None, at.clone());
-        let retried = make_provider_failure_turn_item(item_input("turn:second", Some("run")), None, None, at.clone());
-        let fallback = make_provider_failure_turn_item(item_input("turn:first", None), None, None, at.clone());
+        let first = make_provider_failure_turn_item(
+            item_input("turn:first", Some("run")),
+            None,
+            None,
+            at.clone(),
+        );
+        let retried = make_provider_failure_turn_item(
+            item_input("turn:second", Some("run")),
+            None,
+            None,
+            at.clone(),
+        );
+        let fallback =
+            make_provider_failure_turn_item(item_input("turn:first", None), None, None, at.clone());
         assert_ne!(first.id, retried.id);
         assert_eq!(first.id, fallback.id);
         assert_eq!(first.ordinal, 101);
