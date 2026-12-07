@@ -3,6 +3,7 @@
 pub mod dev_auth;
 pub mod dpop;
 pub mod error;
+pub mod pairing;
 pub mod policy;
 pub mod replay;
 pub mod request;
