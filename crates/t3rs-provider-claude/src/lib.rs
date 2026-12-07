@@ -1,7 +1,9 @@
 //! Claude Code provider adapter.
 
+pub mod approval;
 pub mod capabilities;
 pub mod failure;
+pub mod plan;
 pub mod policy;
 pub mod result;
 pub mod sleep_timer;
