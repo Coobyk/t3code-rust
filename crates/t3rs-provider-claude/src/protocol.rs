@@ -14,9 +14,15 @@ pub const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
 
 /// The command-line arguments for one query, after the executable.
 pub fn cli_arguments(options: &QueryOptions) -> Vec<String> {
-    let mut args: Vec<String> = ["--output-format", "stream-json", "--verbose", "--input-format", "stream-json"]
-        .map(str::to_owned)
-        .to_vec();
+    let mut args: Vec<String> = [
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--input-format",
+        "stream-json",
+    ]
+    .map(str::to_owned)
+    .to_vec();
     let mut push = |flag: &str, value: Option<&str>| {
         args.push(flag.to_owned());
         args.extend(value.map(str::to_owned));
@@ -51,7 +57,10 @@ pub fn cli_arguments(options: &QueryOptions) -> Vec<String> {
         push("--allowedTools", Some(&options.allowed_tools.join(",")));
     }
     if !options.disallowed_tools.is_empty() {
-        push("--disallowedTools", Some(&options.disallowed_tools.join(",")));
+        push(
+            "--disallowedTools",
+            Some(&options.disallowed_tools.join(",")),
+        );
     }
     if let Some(session_id) = &options.session_id {
         push("--session-id", Some(session_id));
@@ -64,9 +73,10 @@ pub fn cli_arguments(options: &QueryOptions) -> Vec<String> {
     }
     match &options.settings {
         Some(SdkSettings::Path(path)) => push("--settings", Some(path)),
-        Some(SdkSettings::Inline(settings)) => {
-            push("--settings", Some(&Value::Object(settings.clone()).to_string()))
-        }
+        Some(SdkSettings::Inline(settings)) => push(
+            "--settings",
+            Some(&Value::Object(settings.clone()).to_string()),
+        ),
         None => {}
     }
     for directory in &options.additional_directories {
@@ -84,16 +94,35 @@ pub fn cli_arguments(options: &QueryOptions) -> Vec<String> {
 /// A frame written to the CLI's stdin.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outgoing {
-    User { uuid: String, content: Value, session_id: String, priority: Option<&'static str> },
-    ControlRequest { request_id: String, request: Value },
-    ControlSuccess { request_id: String, response: Value },
-    ControlError { request_id: String, error: String },
+    User {
+        uuid: String,
+        content: Value,
+        session_id: String,
+        priority: Option<&'static str>,
+    },
+    ControlRequest {
+        request_id: String,
+        request: Value,
+    },
+    ControlSuccess {
+        request_id: String,
+        response: Value,
+    },
+    ControlError {
+        request_id: String,
+        error: String,
+    },
 }
 
 impl Outgoing {
     pub fn to_value(&self) -> Value {
         match self {
-            Self::User { uuid, content, session_id, priority } => {
+            Self::User {
+                uuid,
+                content,
+                session_id,
+                priority,
+            } => {
                 let mut frame = json!({
                     "type": "user",
                     "uuid": uuid,
@@ -106,10 +135,16 @@ impl Outgoing {
                 }
                 frame
             }
-            Self::ControlRequest { request_id, request } => {
+            Self::ControlRequest {
+                request_id,
+                request,
+            } => {
                 json!({ "type": "control_request", "request_id": request_id, "request": request })
             }
-            Self::ControlSuccess { request_id, response } => json!({
+            Self::ControlSuccess {
+                request_id,
+                response,
+            } => json!({
                 "type": "control_response",
                 "response": { "subtype": "success", "request_id": request_id, "response": response },
             }),
@@ -132,9 +167,16 @@ impl Outgoing {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Incoming {
     /// The CLI's answer to one of our control requests.
-    ControlResponse { request_id: String, result: Result<Value, String> },
+    ControlResponse {
+        request_id: String,
+        result: Result<Value, String>,
+    },
     /// The CLI asks us something: `can_use_tool`, `elicitation`, `hook_callback`, ...
-    ControlRequest { request_id: String, subtype: String, request: Value },
+    ControlRequest {
+        request_id: String,
+        subtype: String,
+        request: Value,
+    },
     /// The CLI withdrew a control request it had sent.
     ControlCancel { request_id: String },
     /// A conversation frame (`system`, `assistant`, `user`, `stream_event`, `result`, ...).
@@ -159,8 +201,14 @@ pub fn decode_line(line: &str) -> Result<Option<Incoming>, DecodeError> {
         return Ok(None);
     }
     let value: Value = serde_json::from_str(line).map_err(|_| DecodeError::NotJson)?;
-    let Value::Object(mut frame) = value else { return Err(DecodeError::NotAnObject) };
-    let kind = frame.get("type").and_then(Value::as_str).ok_or(DecodeError::MissingType)?.to_owned();
+    let Value::Object(mut frame) = value else {
+        return Err(DecodeError::NotAnObject);
+    };
+    let kind = frame
+        .get("type")
+        .and_then(Value::as_str)
+        .ok_or(DecodeError::MissingType)?
+        .to_owned();
     let text = |value: Option<&Value>| value.and_then(Value::as_str).unwrap_or("").to_owned();
     Ok(Some(match kind.as_str() {
         "control_response" => {
@@ -181,8 +229,13 @@ pub fn decode_line(line: &str) -> Result<Option<Incoming>, DecodeError> {
                 request,
             }
         }
-        "control_cancel_request" => Incoming::ControlCancel { request_id: text(frame.get("request_id")) },
-        _ => Incoming::Message { kind, frame: Value::Object(frame) },
+        "control_cancel_request" => Incoming::ControlCancel {
+            request_id: text(frame.get("request_id")),
+        },
+        _ => Incoming::Message {
+            kind,
+            frame: Value::Object(frame),
+        },
     }))
 }
 
@@ -190,8 +243,14 @@ pub fn decode_line(line: &str) -> Result<Option<Incoming>, DecodeError> {
 pub fn initialize_request(options: &QueryOptions) -> Value {
     let mut request = Map::new();
     request.insert("subtype".into(), json!("initialize"));
-    request.insert("appendSystemPrompt".into(), json!(options.append_system_prompt));
-    request.insert("promptSuggestions".into(), json!(options.prompt_suggestions));
+    request.insert(
+        "appendSystemPrompt".into(),
+        json!(options.append_system_prompt),
+    );
+    request.insert(
+        "promptSuggestions".into(),
+        json!(options.prompt_suggestions),
+    );
     if let Some(title) = &options.title {
         request.insert("title".into(), json!(title));
     }
@@ -200,12 +259,20 @@ pub fn initialize_request(options: &QueryOptions) -> Value {
         let hooks: Map<String, Value> = options
             .hooks
             .iter()
-            .map(|event| (event.clone(), json!([{ "hookCallbackIds": [format!("hook:{event}")] }])))
+            .map(|event| {
+                (
+                    event.clone(),
+                    json!([{ "hookCallbackIds": [format!("hook:{event}")] }]),
+                )
+            })
             .collect();
         request.insert("hooks".into(), Value::Object(hooks));
     }
     if !options.supported_dialog_kinds.is_empty() {
-        request.insert("supportedDialogKinds".into(), json!(options.supported_dialog_kinds));
+        request.insert(
+            "supportedDialogKinds".into(),
+            json!(options.supported_dialog_kinds),
+        );
     }
     Value::Object(request)
 }
@@ -234,7 +301,11 @@ impl LineBuffer {
             }
             if complete {
                 let bytes = std::mem::take(&mut self.pending);
-                lines.push(String::from_utf8_lossy(&bytes).trim_end_matches(['\n', '\r']).to_owned());
+                lines.push(
+                    String::from_utf8_lossy(&bytes)
+                        .trim_end_matches(['\n', '\r'])
+                        .to_owned(),
+                );
             }
         }
         Ok(lines)
@@ -272,7 +343,9 @@ mod tests {
     fn builds_the_command_line() {
         let args = cli_arguments(&options());
         let joined = args.join(" ");
-        assert!(joined.starts_with("--output-format stream-json --verbose --input-format stream-json --model claude-x"));
+        assert!(joined.starts_with(
+            "--output-format stream-json --verbose --input-format stream-json --model claude-x"
+        ));
         for expected in [
             "--permission-mode acceptEdits",
             "--permission-prompt-tool stdio",
@@ -287,7 +360,10 @@ mod tests {
             assert!(joined.contains(expected), "missing {expected} in {joined}");
         }
         assert!(!joined.contains("--resume"));
-        assert!(!joined.contains("rules"), "the system prompt stays off argv");
+        assert!(
+            !joined.contains("rules"),
+            "the system prompt stays off argv"
+        );
     }
 
     #[test]
@@ -296,7 +372,10 @@ mod tests {
         assert_eq!(request["subtype"], "initialize");
         assert_eq!(request["appendSystemPrompt"], "rules");
         assert_eq!(request["title"], "Fix bug");
-        assert_eq!(request["hooks"]["PreToolUse"][0]["hookCallbackIds"][0], "hook:PreToolUse");
+        assert_eq!(
+            request["hooks"]["PreToolUse"][0]["hookCallbackIds"][0],
+            "hook:PreToolUse"
+        );
     }
 
     #[test]
@@ -313,7 +392,11 @@ mod tests {
         assert_eq!(value["message"], json!({"role": "user", "content": "hi"}));
         assert_eq!(value["priority"], "now");
         assert_eq!(
-            Outgoing::ControlError { request_id: "r".into(), error: "no".into() }.to_value(),
+            Outgoing::ControlError {
+                request_id: "r".into(),
+                error: "no".into()
+            }
+            .to_value(),
             json!({"type": "control_response", "response": {"subtype": "error", "request_id": "r", "error": "no"}})
         );
     }
@@ -325,23 +408,43 @@ mod tests {
         assert_eq!(decode_line("[1]"), Err(DecodeError::NotAnObject));
         assert_eq!(decode_line("{}"), Err(DecodeError::MissingType));
         assert_eq!(
-            decode_line(r#"{"type":"control_response","response":{"subtype":"success","request_id":"a","response":{"x":1}}}"#),
-            Ok(Some(Incoming::ControlResponse { request_id: "a".into(), result: Ok(json!({"x": 1})) }))
+            decode_line(
+                r#"{"type":"control_response","response":{"subtype":"success","request_id":"a","response":{"x":1}}}"#
+            ),
+            Ok(Some(Incoming::ControlResponse {
+                request_id: "a".into(),
+                result: Ok(json!({"x": 1}))
+            }))
         );
         assert_eq!(
-            decode_line(r#"{"type":"control_response","response":{"subtype":"error","request_id":"a","error":"bad"}}"#),
-            Ok(Some(Incoming::ControlResponse { request_id: "a".into(), result: Err("bad".into()) }))
+            decode_line(
+                r#"{"type":"control_response","response":{"subtype":"error","request_id":"a","error":"bad"}}"#
+            ),
+            Ok(Some(Incoming::ControlResponse {
+                request_id: "a".into(),
+                result: Err("bad".into())
+            }))
         );
-        let Ok(Some(Incoming::ControlRequest { request_id, subtype, request })) = decode_line(
+        let Ok(Some(Incoming::ControlRequest {
+            request_id,
+            subtype,
+            request,
+        })) = decode_line(
             r#"{"type":"control_request","request_id":"q","request":{"subtype":"can_use_tool","tool_name":"Bash"}}"#,
-        ) else {
+        )
+        else {
             panic!("control request")
         };
-        assert_eq!((request_id.as_str(), subtype.as_str()), ("q", "can_use_tool"));
+        assert_eq!(
+            (request_id.as_str(), subtype.as_str()),
+            ("q", "can_use_tool")
+        );
         assert_eq!(request["tool_name"], "Bash");
         assert_eq!(
             decode_line(r#"{"type":"control_cancel_request","request_id":"q"}"#),
-            Ok(Some(Incoming::ControlCancel { request_id: "q".into() }))
+            Ok(Some(Incoming::ControlCancel {
+                request_id: "q".into()
+            }))
         );
         assert!(matches!(
             decode_line(r#"{"type":"result","subtype":"success"}"#),
@@ -353,7 +456,10 @@ mod tests {
     fn line_buffer_reassembles_split_chunks() {
         let mut buffer = LineBuffer::default();
         assert_eq!(buffer.push(b"{\"a\":").unwrap(), Vec::<String>::new());
-        assert_eq!(buffer.push(b"1}\r\n{\"b\":2}\n{\"c\"").unwrap(), vec!["{\"a\":1}", "{\"b\":2}"]);
+        assert_eq!(
+            buffer.push(b"1}\r\n{\"b\":2}\n{\"c\"").unwrap(),
+            vec!["{\"a\":1}", "{\"b\":2}"]
+        );
         assert_eq!(buffer.finish().as_deref(), Some("{\"c\""));
         assert_eq!(buffer.finish(), None);
     }

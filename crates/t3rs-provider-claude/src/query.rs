@@ -28,7 +28,10 @@ pub struct QueryTimeouts {
 
 impl Default for QueryTimeouts {
     fn default() -> Self {
-        Self { boot: Duration::from_secs(5 * 60), mcp_registration: Duration::from_secs(90) }
+        Self {
+            boot: Duration::from_secs(5 * 60),
+            mcp_registration: Duration::from_secs(90),
+        }
     }
 }
 
@@ -50,8 +53,13 @@ pub enum QueryEvent {
 
 enum Command {
     Send(Outgoing),
-    Request { request: Value, reply: oneshot::Sender<Result<Value, ClaudeError>> },
-    Close { reply: oneshot::Sender<()> },
+    Request {
+        request: Value,
+        reply: oneshot::Sender<Result<Value, ClaudeError>>,
+    },
+    Close {
+        reply: oneshot::Sender<()>,
+    },
 }
 
 /// A cloneable handle; the query closes when [`Query::close`] is called or the process exits.
@@ -67,7 +75,10 @@ pub struct Query {
 struct Actor {
     transport: Box<dyn Transport>,
     commands: mpsc::UnboundedReceiver<Command>,
-    loopback: mpsc::UnboundedSender<Command>,
+    /// Answers to Claude's requests. Kept apart from `commands` so that channel closes once
+    /// every [`Query`] handle is dropped, which stops the process.
+    answers: mpsc::UnboundedReceiver<Outgoing>,
+    loopback: mpsc::UnboundedSender<Outgoing>,
     events: mpsc::UnboundedSender<QueryEvent>,
     handler: Arc<dyn ControlHandler>,
     pending: HashMap<String, oneshot::Sender<Result<Value, ClaudeError>>>,
@@ -85,12 +96,6 @@ impl Actor {
             tokio::select! {
                 command = self.commands.recv() => match command {
                     Some(Command::Send(frame)) => {
-                        if let Outgoing::ControlSuccess { request_id, .. } | Outgoing::ControlError { request_id, .. } = &frame {
-                            // A withdrawn request gets no answer.
-                            if self.inbound.remove(request_id).is_none() {
-                                continue;
-                            }
-                        }
                         if self.transport.send(&frame.encode()).await.is_err() {
                             break self.finish().await;
                         }
@@ -116,16 +121,28 @@ impl Actor {
                     // Every handle is gone: nothing can use the process any more.
                     None => break self.finish().await,
                 },
+                Some(frame) = self.answers.recv() => {
+                    let (Outgoing::ControlSuccess { request_id, .. } | Outgoing::ControlError { request_id, .. }) = &frame else {
+                        continue;
+                    };
+                    // A withdrawn request gets no answer.
+                    if self.inbound.remove(request_id).is_none() {
+                        continue;
+                    }
+                    if self.transport.send(&frame.encode()).await.is_err() {
+                        break self.finish().await;
+                    }
+                }
                 line = self.transport.recv() => match line {
                     Ok(Some(line)) => {
                         if let Err(error) = self.incoming(&line) {
-                            self.finish().await;
+                            let _ = self.finish().await;
                             break Err(error);
                         }
                     }
                     Ok(None) => break self.finish().await,
                     Err(TransportError::Frame(error)) => {
-                        self.finish().await;
+                        let _ = self.finish().await;
                         break Err(ClaudeError::Protocol { detail: format!("{error:?}") });
                     }
                     Err(_) => break self.finish().await,
@@ -150,7 +167,11 @@ impl Actor {
             Ok(None) => return Ok(()),
             // The CLI prints the odd non-JSON diagnostic line; it is not part of the protocol.
             Err(crate::protocol::DecodeError::NotJson) => return Ok(()),
-            Err(error) => return Err(ClaudeError::Protocol { detail: format!("{error:?}") }),
+            Err(error) => {
+                return Err(ClaudeError::Protocol {
+                    detail: format!("{error:?}"),
+                })
+            }
         };
         if !self.answered {
             self.answered = true;
@@ -160,19 +181,30 @@ impl Actor {
             Incoming::ControlResponse { request_id, result } => {
                 if let Some(reply) = self.pending.remove(&request_id) {
                     // Claude's error text can echo request payloads, so it stays in `detail`.
-                    let _ = reply.send(result.map_err(|detail| ClaudeError::query("control", detail)));
+                    let _ =
+                        reply.send(result.map_err(|detail| ClaudeError::query("control", detail)));
                 }
             }
-            Incoming::ControlRequest { request_id, subtype, request } => {
+            Incoming::ControlRequest {
+                request_id,
+                subtype,
+                request,
+            } => {
                 let handler = Arc::clone(&self.handler);
                 let loopback = self.loopback.clone();
                 let id = request_id.clone();
                 let task = tokio::spawn(async move {
                     let frame = match handler.handle(&subtype, request).await {
-                        Ok(response) => Outgoing::ControlSuccess { request_id: id, response },
-                        Err(error) => Outgoing::ControlError { request_id: id, error },
+                        Ok(response) => Outgoing::ControlSuccess {
+                            request_id: id,
+                            response,
+                        },
+                        Err(error) => Outgoing::ControlError {
+                            request_id: id,
+                            error,
+                        },
                     };
-                    let _ = loopback.send(Command::Send(frame));
+                    let _ = loopback.send(frame);
                 });
                 self.inbound.insert(request_id, task.abort_handle());
             }
@@ -182,7 +214,11 @@ impl Actor {
                 }
             }
             Incoming::Message { kind, frame } => {
-                if kind == "result" && crate::result::is_conversation_not_found(&crate::result::ResultMessage::from_value(&frame)) {
+                if kind == "result"
+                    && crate::result::is_conversation_not_found(
+                        &crate::result::ResultMessage::from_value(&frame),
+                    )
+                {
                     self.conversation_missing = true;
                 }
                 let _ = self.events.send(QueryEvent::Message(frame));
@@ -198,7 +234,9 @@ impl Actor {
         if !self.answered && stderr.contains(CLAUDE_ROOT_REFUSAL) {
             return Err(ClaudeError::RootRefusal);
         }
-        if self.conversation_missing || (!self.answered && stderr.contains(CLAUDE_CONVERSATION_NOT_FOUND)) {
+        if self.conversation_missing
+            || (!self.answered && stderr.contains(CLAUDE_CONVERSATION_NOT_FOUND))
+        {
             return Err(ClaudeError::ConversationNotFound);
         }
         if self.closing.is_some() {
@@ -216,7 +254,10 @@ impl Actor {
             }
             Some((status, _)) => Err(ClaudeError::query("messages", status)),
             None if self.answered => Ok(()),
-            None => Err(ClaudeError::query("messages", "Claude Code exited before it started.")),
+            None => Err(ClaudeError::query(
+                "messages",
+                "Claude Code exited before it started.",
+            )),
         }
     }
 }
@@ -253,10 +294,12 @@ impl Query {
             .map_err(|error| ClaudeError::query("query", format!("{error:?}")))?;
         let (commands_tx, commands) = mpsc::unbounded_channel();
         let (events_tx, mut events) = mpsc::unbounded_channel();
+        let (loopback, answers) = mpsc::unbounded_channel();
         let actor = Actor {
             transport,
             commands,
-            loopback: commands_tx.clone(),
+            answers,
+            loopback,
             events: events_tx,
             handler: input.handler,
             pending: HashMap::new(),
@@ -270,7 +313,13 @@ impl Query {
         let mut query = Query {
             commands: commands_tx,
             initialization: Arc::new(Value::Null),
-            session_id: Arc::from(options.session_id.as_deref().or(options.resume.as_deref()).unwrap_or("")),
+            session_id: Arc::from(
+                options
+                    .session_id
+                    .as_deref()
+                    .or(options.resume.as_deref())
+                    .unwrap_or(""),
+            ),
             failed_mcp_servers: Arc::new(Vec::new()),
         };
 
@@ -289,7 +338,9 @@ impl Query {
             Err(_) => {
                 tracing::warn!(phase = "initialize", "claude mcp registration timeout");
                 query.close().await;
-                return Err(ClaudeError::McpRegistrationTimeout { phase: StartupPhase::Initialize });
+                return Err(ClaudeError::McpRegistrationTimeout {
+                    phase: StartupPhase::Initialize,
+                });
             }
         };
         query.initialization = Arc::new(initialization);
@@ -298,7 +349,9 @@ impl Query {
             // Credentials go over stdin, never argv. Errors and mcp_status can echo headers,
             // so only server names are kept.
             let request = json!({ "subtype": "mcp_set_servers", "servers": servers });
-            match tokio::time::timeout(input.timeouts.mcp_registration, query.request_raw(request)).await {
+            match tokio::time::timeout(input.timeouts.mcp_registration, query.request_raw(request))
+                .await
+            {
                 Ok(Ok(result)) => {
                     let failed: Vec<String> = result
                         .get("errors")
@@ -311,11 +364,15 @@ impl Query {
                     query.close().await;
                     return Err(Self::startup_failure(&mut events));
                 }
-                Ok(Err(_)) => query.failed_mcp_servers = Arc::new(servers.keys().cloned().collect()),
+                Ok(Err(_)) => {
+                    query.failed_mcp_servers = Arc::new(servers.keys().cloned().collect())
+                }
                 Err(_) => {
                     tracing::warn!(phase = "setMcpServers", "claude mcp registration timeout");
                     query.close().await;
-                    return Err(ClaudeError::McpRegistrationTimeout { phase: StartupPhase::SetMcpServers });
+                    return Err(ClaudeError::McpRegistrationTimeout {
+                        phase: StartupPhase::SetMcpServers,
+                    });
                 }
             }
             if !query.failed_mcp_servers.is_empty() {
@@ -352,14 +409,21 @@ impl Query {
     }
 
     async fn request(&self, method: &str, request: Value) -> Result<Value, ClaudeError> {
-        self.request_raw(request).await.map_err(|error| match error {
-            ClaudeError::Query { detail, .. } => ClaudeError::query(method, detail),
-            other => other,
-        })
+        self.request_raw(request)
+            .await
+            .map_err(|error| match error {
+                ClaudeError::Query { detail, .. } => ClaudeError::query(method, detail),
+                other => other,
+            })
     }
 
     /// Offers a user message. `priority` "now" interrupts the model's current step to read it.
-    pub fn offer(&self, uuid: &str, content: Value, priority: Option<&'static str>) -> Result<(), ClaudeError> {
+    pub fn offer(
+        &self,
+        uuid: &str,
+        content: Value,
+        priority: Option<&'static str>,
+    ) -> Result<(), ClaudeError> {
         self.commands
             .send(Command::Send(Outgoing::User {
                 uuid: uuid.to_owned(),
@@ -371,29 +435,48 @@ impl Query {
     }
 
     pub async fn set_model(&self, model: &str) -> Result<(), ClaudeError> {
-        self.request("setModel", json!({ "subtype": "set_model", "model": model })).await.map(drop)
+        self.request(
+            "setModel",
+            json!({ "subtype": "set_model", "model": model }),
+        )
+        .await
+        .map(drop)
     }
 
     pub async fn apply_flag_settings(&self, settings: Value) -> Result<(), ClaudeError> {
-        self.request("applyFlagSettings", json!({ "subtype": "apply_flag_settings", "settings": settings }))
-            .await
-            .map(drop)
+        self.request(
+            "applyFlagSettings",
+            json!({ "subtype": "apply_flag_settings", "settings": settings }),
+        )
+        .await
+        .map(drop)
     }
 
     pub async fn set_permission_mode(&self, mode: PermissionMode) -> Result<(), ClaudeError> {
-        self.request("setPermissionMode", json!({ "subtype": "set_permission_mode", "mode": mode.as_str() }))
-            .await
-            .map(drop)
+        self.request(
+            "setPermissionMode",
+            json!({ "subtype": "set_permission_mode", "mode": mode.as_str() }),
+        )
+        .await
+        .map(drop)
     }
 
     pub async fn rename_session(&self, title: &str) -> Result<(), ClaudeError> {
-        self.request("renameSession", json!({ "subtype": "rename_session", "title": title, "source": "host" }))
-            .await
-            .map(drop)
+        self.request(
+            "renameSession",
+            json!({ "subtype": "rename_session", "title": title, "source": "host" }),
+        )
+        .await
+        .map(drop)
     }
 
     pub async fn stop_task(&self, task_id: &str) -> Result<(), ClaudeError> {
-        self.request("stopTask", json!({ "subtype": "stop_task", "task_id": task_id })).await.map(drop)
+        self.request(
+            "stopTask",
+            json!({ "subtype": "stop_task", "task_id": task_id }),
+        )
+        .await
+        .map(drop)
     }
 
     /// Moves foreground work to the background; with a tool call id, only that call's.
@@ -403,31 +486,62 @@ impl Query {
             request["tool_use_id"] = json!(id);
         }
         let reply = self.request("backgroundTasks", request).await?;
-        Ok(reply.get("backgrounded").and_then(Value::as_bool).unwrap_or(true))
+        Ok(reply
+            .get("backgrounded")
+            .and_then(Value::as_bool)
+            .unwrap_or(true))
     }
 
     pub async fn mcp_server_status(&self) -> Result<Vec<Value>, ClaudeError> {
-        let reply = self.request("mcpServerStatus", json!({ "subtype": "mcp_status" })).await?;
-        Ok(reply.get("mcpServers").and_then(Value::as_array).cloned().unwrap_or_default())
+        let reply = self
+            .request("mcpServerStatus", json!({ "subtype": "mcp_status" }))
+            .await?;
+        Ok(reply
+            .get("mcpServers")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default())
     }
 
-    pub async fn read_mcp_resource(&self, server: &str, uri: &str) -> Result<Vec<Value>, ClaudeError> {
+    pub async fn read_mcp_resource(
+        &self,
+        server: &str,
+        uri: &str,
+    ) -> Result<Vec<Value>, ClaudeError> {
         let reply = self
-            .request("readMcpResource", json!({ "subtype": "mcp_read_resource", "serverName": server, "uri": uri }))
+            .request(
+                "readMcpResource",
+                json!({ "subtype": "mcp_read_resource", "serverName": server, "uri": uri }),
+            )
             .await?;
-        Ok(reply.get("contents").and_then(Value::as_array).cloned().unwrap_or_default())
+        Ok(reply
+            .get("contents")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default())
     }
 
     /// Starts an MCP server's sign-in; the URL the user must open, if one is needed.
     pub async fn mcp_authenticate(&self, server: &str) -> Result<Option<String>, ClaudeError> {
         let reply = self
-            .request("mcpAuthenticate", json!({ "subtype": "mcp_authenticate", "serverName": server }))
+            .request(
+                "mcpAuthenticate",
+                json!({ "subtype": "mcp_authenticate", "serverName": server }),
+            )
             .await?;
         let needs_user = reply.get("requiresUserAction").and_then(Value::as_bool) == Some(true);
-        Ok(reply.get("authUrl").and_then(Value::as_str).filter(|_| needs_user).map(str::to_owned))
+        Ok(reply
+            .get("authUrl")
+            .and_then(Value::as_str)
+            .filter(|_| needs_user)
+            .map(str::to_owned))
     }
 
-    pub async fn mcp_submit_oauth_callback_url(&self, server: &str, callback_url: &str) -> Result<(), ClaudeError> {
+    pub async fn mcp_submit_oauth_callback_url(
+        &self,
+        server: &str,
+        callback_url: &str,
+    ) -> Result<(), ClaudeError> {
         self.request(
             "mcpSubmitOAuthCallbackUrl",
             json!({ "subtype": "mcp_oauth_callback_url", "serverName": server, "callbackUrl": callback_url }),
@@ -437,13 +551,20 @@ impl Query {
     }
 
     pub async fn reconnect_mcp_server(&self, server: &str) -> Result<(), ClaudeError> {
-        self.request("reconnectMcpServer", json!({ "subtype": "mcp_reconnect", "serverName": server }))
-            .await
-            .map(drop)
+        self.request(
+            "reconnectMcpServer",
+            json!({ "subtype": "mcp_reconnect", "serverName": server }),
+        )
+        .await
+        .map(drop)
     }
 
     /// Calls an MCP tool on the app's behalf; the result is kept out of the model's context.
-    pub async fn call_mcp_tool(&self, tool: &str, arguments: Map<String, Value>) -> Result<Value, ClaudeError> {
+    pub async fn call_mcp_tool(
+        &self,
+        tool: &str,
+        arguments: Map<String, Value>,
+    ) -> Result<Value, ClaudeError> {
         self.request(
             "callMcpTool",
             json!({ "subtype": "mcp_call", "tool": tool, "arguments": arguments, "result_not_for_model": true }),
@@ -455,11 +576,21 @@ impl Query {
     /// parse, because that file's rules are then missing from the list.
     pub async fn list_permission_rules(&self) -> Result<Vec<PermissionRule>, ClaudeError> {
         let method = "listPermissionRules";
-        let reply = self.request(method, json!({ "subtype": "list_permission_rules" })).await?;
-        let state = reply.get("state").ok_or_else(|| ClaudeError::query(method, "missing state"))?;
-        let skipped = state.get("errors").and_then(Value::as_array).map_or(0, Vec::len);
+        let reply = self
+            .request(method, json!({ "subtype": "list_permission_rules" }))
+            .await?;
+        let state = reply
+            .get("state")
+            .ok_or_else(|| ClaudeError::query(method, "missing state"))?;
+        let skipped = state
+            .get("errors")
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len);
         if skipped > 0 {
-            return Err(ClaudeError::query(method, format!("Claude skipped {skipped} settings file(s)")));
+            return Err(ClaudeError::query(
+                method,
+                format!("Claude skipped {skipped} settings file(s)"),
+            ));
         }
         let rules = state
             .get("rules")
@@ -488,7 +619,9 @@ impl Query {
     }
 
     pub async fn interrupt(&self) -> Result<(), ClaudeError> {
-        self.request("interrupt", json!({ "subtype": "interrupt" })).await.map(drop)
+        self.request("interrupt", json!({ "subtype": "interrupt" }))
+            .await
+            .map(drop)
     }
 
     /// Stops the process and waits until it and its process group are gone.

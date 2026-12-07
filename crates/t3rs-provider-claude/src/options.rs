@@ -52,7 +52,10 @@ pub struct CompiledModelSelection {
 
 impl CompiledModelSelection {
     pub fn new(api_model_id: impl Into<String>) -> Self {
-        Self { api_model_id: api_model_id.into(), ..Default::default() }
+        Self {
+            api_model_id: api_model_id.into(),
+            ..Default::default()
+        }
     }
 
     /// Marks a custom model whose id is one of Claude Code's own aliases.
@@ -200,18 +203,24 @@ pub fn make_query_options(input: QueryOptionsInput<'_>) -> QueryOptions {
     ] {
         extra_args.remove(folded);
     }
-    let launch_permission_mode =
-        launch.get("permission-mode").and_then(|v| v.as_deref()).and_then(PermissionMode::parse);
+    let launch_permission_mode = launch
+        .get("permission-mode")
+        .and_then(|v| v.as_deref())
+        .and_then(PermissionMode::parse);
     let launch_skip = launch
         .get("dangerously-skip-permissions")
         .is_some_and(|value| matches!(value.as_deref(), None | Some("true")));
     // The CLI puts file text before inline text and trims one trailing newline.
     let file_text = input.append_system_prompt_file_text.map(|text| {
-        text.strip_suffix("\r\n").or_else(|| text.strip_suffix('\n')).unwrap_or(text)
+        text.strip_suffix("\r\n")
+            .or_else(|| text.strip_suffix('\n'))
+            .unwrap_or(text)
     });
     let launch_append: Vec<&str> = [
         file_text,
-        launch.get("append-system-prompt").and_then(|value| value.as_deref()),
+        launch
+            .get("append-system-prompt")
+            .and_then(|value| value.as_deref()),
     ]
     .into_iter()
     .flatten()
@@ -220,7 +229,10 @@ pub fn make_query_options(input: QueryOptionsInput<'_>) -> QueryOptions {
 
     let selection = &input.selection;
     let request_thinking_summaries = selection.always_thinking_enabled != Some(false)
-        && extra_args.get("thinking-display").and_then(|v| v.as_deref()) != Some("omitted");
+        && extra_args
+            .get("thinking-display")
+            .and_then(|v| v.as_deref())
+            != Some("omitted");
     if request_thinking_summaries && !extra_args.contains_key("thinking-display") {
         extra_args.insert("thinking-display".into(), Some("summarized".into()));
     }
@@ -237,25 +249,38 @@ pub fn make_query_options(input: QueryOptionsInput<'_>) -> QueryOptions {
         merged.extend(selection_settings);
         Some(SdkSettings::Inline(merged))
     };
-    let auto_compact_window = input.auto_compact_window.filter(|window| !window.is_empty());
+    let auto_compact_window = input
+        .auto_compact_window
+        .filter(|window| !window.is_empty());
     if let Some(window) = auto_compact_window {
         let mut merged = inline(settings);
         merged.insert(
             "autoCompactWindow".into(),
-            window.parse::<f64>().map(|n| json!(n)).unwrap_or(Value::Null),
+            window
+                .parse::<f64>()
+                .map(|n| json!(n))
+                .unwrap_or(Value::Null),
         );
         settings = Some(SdkSettings::Inline(merged));
     }
     // Claude Code expands a bare alias to its own model, so a custom model with an alias's name
     // pins the alias to itself.
-    let needs_env =
-        input.tool_search_override || selection.pinned_alias.is_some() || auto_compact_window.is_some();
+    let needs_env = input.tool_search_override
+        || selection.pinned_alias.is_some()
+        || auto_compact_window.is_some();
     // A settings file path cannot take extra keys, so it goes through unchanged.
     if needs_env && !matches!(settings, Some(SdkSettings::Path(_))) {
         let mut merged = inline(settings);
-        let mut env = merged.get("env").and_then(Value::as_object).cloned().unwrap_or_default();
+        let mut env = merged
+            .get("env")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
         if let Some(alias) = &selection.pinned_alias {
-            env.insert(format!("ANTHROPIC_DEFAULT_{}_MODEL", alias.to_uppercase()), json!(alias));
+            env.insert(
+                format!("ANTHROPIC_DEFAULT_{}_MODEL", alias.to_uppercase()),
+                json!(alias),
+            );
         }
         // Claude Code ranks this env var above the autoCompactWindow setting.
         if let Some(window) = auto_compact_window {
@@ -309,7 +334,10 @@ pub fn make_query_options(input: QueryOptionsInput<'_>) -> QueryOptions {
         resume: input.resume.then(|| input.native_thread_id.to_owned()),
         resume_session_at: input.resume_session_at.map(str::to_owned),
         settings,
-        binary_path: input.binary_path.filter(|path| !path.is_empty()).map(str::to_owned),
+        binary_path: input
+            .binary_path
+            .filter(|path| !path.is_empty())
+            .map(str::to_owned),
         environment: input.environment,
         mcp_servers: input.mcp_servers,
         append_system_prompt: append.join("\n\n"),
@@ -380,13 +408,20 @@ pub fn mcp_query_overrides(
     );
     let sdk_settings = (!session.disabled_skills.is_empty()).then(|| {
         // The flag-settings layer outranks the user's and project's settings files.
-        let overrides: Map<String, Value> =
-            session.disabled_skills.iter().map(|name| (name.clone(), json!("off"))).collect();
+        let overrides: Map<String, Value> = session
+            .disabled_skills
+            .iter()
+            .map(|name| (name.clone(), json!("off")))
+            .collect();
         let mut settings = Map::new();
         settings.insert("skillOverrides".into(), Value::Object(overrides));
         settings
     });
-    McpQueryOverrides { allowed_tools: Some(allowed), mcp_servers: Some(servers), sdk_settings }
+    McpQueryOverrides {
+        allowed_tools: Some(allowed),
+        mcp_servers: Some(servers),
+        sdk_settings,
+    }
 }
 
 /// `--settings` with the thread's skill switches on top: a skill either one turns off stays off.
@@ -397,8 +432,11 @@ pub fn with_thread_skill_settings(
     let (Some(mut launch), Some(thread)) = (launch.clone(), thread.clone()) else {
         return launch.or(thread);
     };
-    let mut skills =
-        launch.get("skillOverrides").and_then(Value::as_object).cloned().unwrap_or_default();
+    let mut skills = launch
+        .get("skillOverrides")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
     if let Some(overrides) = thread.get("skillOverrides").and_then(Value::as_object) {
         skills.extend(overrides.clone());
     }
@@ -444,7 +482,9 @@ pub fn launch_arg_settings(
     home: &str,
 ) -> Result<Option<LaunchArgSettings>, ClaudeError> {
     let args = LaunchArgs::parse(launch_args);
-    let Some(value) = args.get("settings") else { return Ok(None) };
+    let Some(value) = args.get("settings") else {
+        return Ok(None);
+    };
     let trimmed = value.as_deref().unwrap_or("").trim();
     if trimmed.is_empty() {
         return Err(ClaudeError::SettingsLaunchArg { path: None });
@@ -456,12 +496,17 @@ pub fn launch_arg_settings(
             _ => Err(ClaudeError::SettingsLaunchArg { path: None }),
         };
     }
-    Ok(Some(LaunchArgSettings::File(resolve_path(cwd, &expand_home_path(trimmed, home)))))
+    Ok(Some(LaunchArgSettings::File(resolve_path(
+        cwd,
+        &expand_home_path(trimmed, home),
+    ))))
 }
 
 /// Reads a settings file found by [`launch_arg_settings`].
 pub async fn read_launch_arg_settings_file(path: &str) -> Result<Map<String, Value>, ClaudeError> {
-    let error = || ClaudeError::SettingsLaunchArg { path: Some(path.to_owned()) };
+    let error = || ClaudeError::SettingsLaunchArg {
+        path: Some(path.to_owned()),
+    };
     let text = tokio::fs::read_to_string(path).await.map_err(|_| error())?;
     match serde_json::from_str::<Value>(&text) {
         Ok(Value::Object(map)) => Ok(map),
@@ -478,7 +523,9 @@ pub fn append_system_prompt_file(
 ) -> Result<Option<String>, ClaudeError> {
     let args = LaunchArgs::parse(launch_args);
     if args.get("append-system-prompt") == Some(&None) {
-        return Err(ClaudeError::AppendSystemPromptMissingValue { flag: "--append-system-prompt" });
+        return Err(ClaudeError::AppendSystemPromptMissingValue {
+            flag: "--append-system-prompt",
+        });
     }
     match args.get("append-system-prompt-file") {
         None => Ok(None),
@@ -495,7 +542,10 @@ fn resolve_path(cwd: Option<&str>, path: &str) -> String {
     if path.starts_with('/') {
         path.to_owned()
     } else {
-        std::path::Path::new(cwd.unwrap_or(".")).join(path).to_string_lossy().into_owned()
+        std::path::Path::new(cwd.unwrap_or("."))
+            .join(path)
+            .to_string_lossy()
+            .into_owned()
     }
 }
 
@@ -534,16 +584,25 @@ mod tests {
     fn thinking_summaries_are_requested_unless_turned_off() {
         let on = make_query_options(base());
         assert!(on.adaptive_thinking);
-        assert_eq!(on.extra_args["thinking-display"].as_deref(), Some("summarized"));
+        assert_eq!(
+            on.extra_args["thinking-display"].as_deref(),
+            Some("summarized")
+        );
         assert_eq!(
             on.settings,
             Some(SdkSettings::Inline(
-                json!({"showThinkingSummaries": true}).as_object().unwrap().clone()
+                json!({"showThinkingSummaries": true})
+                    .as_object()
+                    .unwrap()
+                    .clone()
             ))
         );
         let mut selection = CompiledModelSelection::new("m");
         selection.always_thinking_enabled = Some(false);
-        let off = make_query_options(QueryOptionsInput { selection, ..base() });
+        let off = make_query_options(QueryOptionsInput {
+            selection,
+            ..base()
+        });
         assert!(!off.adaptive_thinking);
         assert!(!off.extra_args.contains_key("thinking-display"));
         let omitted = make_query_options(QueryOptionsInput {
@@ -566,10 +625,19 @@ mod tests {
             workspace: Some(&RuntimeWorkspace { folders: vec![], extra_roots: vec!["/other".into()] }),
             ..base()
         });
-        assert_eq!(options.permission_mode, Some(PermissionMode::BypassPermissions));
-        assert_eq!(options.additional_directories, ["/repo", "/other", "/att", "/x"]);
+        assert_eq!(
+            options.permission_mode,
+            Some(PermissionMode::BypassPermissions)
+        );
+        assert_eq!(
+            options.additional_directories,
+            ["/repo", "/other", "/att", "/x"]
+        );
         assert_eq!(options.plugin_directories, ["/p"]);
-        assert_eq!(options.append_system_prompt, "T3 rules\n\nfrom file\n\ninline");
+        assert_eq!(
+            options.append_system_prompt,
+            "T3 rules\n\nfrom file\n\ninline"
+        );
         assert_eq!(options.extra_args.get("betas"), Some(&Some("a".to_owned())));
         assert_eq!(options.extra_args.get("verbose"), Some(&None));
         assert!(!options.extra_args.contains_key("add-dir"));
@@ -592,7 +660,9 @@ mod tests {
             )),
             ..base()
         });
-        let Some(SdkSettings::Inline(settings)) = options.settings else { panic!("inline") };
+        let Some(SdkSettings::Inline(settings)) = options.settings else {
+            panic!("inline")
+        };
         assert_eq!(settings["autoCompactWindow"], json!(200000.0));
         assert_eq!(
             settings["env"],
@@ -612,7 +682,10 @@ mod tests {
         let mut live = CompiledModelSelection::new("a");
         live.effort = Some("high".into());
         let mut next = CompiledModelSelection::new("b");
-        assert!(!live.can_apply_live(&next), "dropping an effort needs a new query");
+        assert!(
+            !live.can_apply_live(&next),
+            "dropping an effort needs a new query"
+        );
         next.effort = Some("low".into());
         next.fast_mode = Some(true);
         assert!(live.can_apply_live(&next));
@@ -637,20 +710,31 @@ mod tests {
             disabled_skills: vec!["deploy".into()],
         };
         let full = mcp_query_overrides(Some(&session), false, Some(&["Read".to_owned()]));
-        assert_eq!(full.allowed_tools.unwrap(), ["Read", CLAUDE_T3_MCP_TOOL_WILDCARD]);
+        assert_eq!(
+            full.allowed_tools.unwrap(),
+            ["Read", CLAUDE_T3_MCP_TOOL_WILDCARD]
+        );
         let servers = full.mcp_servers.unwrap();
         assert_eq!(servers["t3-code"]["timeout"], json!(3_900_000));
         assert!(servers.contains_key("docs"));
-        assert_eq!(full.sdk_settings.unwrap()["skillOverrides"], json!({"deploy": "off"}));
+        assert_eq!(
+            full.sdk_settings.unwrap()["skillOverrides"],
+            json!({"deploy": "off"})
+        );
         let read_only = mcp_query_overrides(Some(&session), true, None);
         assert_eq!(read_only.allowed_tools.unwrap().len(), 19);
-        assert_eq!(mcp_query_overrides(None, true, None), McpQueryOverrides::default());
+        assert_eq!(
+            mcp_query_overrides(None, true, None),
+            McpQueryOverrides::default()
+        );
     }
 
     #[test]
     fn skill_settings_merge_and_environment() {
         let merged = with_thread_skill_settings(
-            json!({"skillOverrides": {"a": "off"}, "x": 1}).as_object().cloned(),
+            json!({"skillOverrides": {"a": "off"}, "x": 1})
+                .as_object()
+                .cloned(),
             json!({"skillOverrides": {"b": "off"}}).as_object().cloned(),
         )
         .unwrap();
@@ -690,11 +774,15 @@ mod tests {
         );
         assert_eq!(
             append_system_prompt_file("--append-system-prompt", None, "/h"),
-            Err(ClaudeError::AppendSystemPromptMissingValue { flag: "--append-system-prompt" })
+            Err(ClaudeError::AppendSystemPromptMissingValue {
+                flag: "--append-system-prompt"
+            })
         );
         assert_eq!(
             append_system_prompt_file("--append-system-prompt-file=", None, "/h"),
-            Err(ClaudeError::AppendSystemPromptMissingValue { flag: "--append-system-prompt-file" })
+            Err(ClaudeError::AppendSystemPromptMissingValue {
+                flag: "--append-system-prompt-file"
+            })
         );
         assert_eq!(
             append_system_prompt_file("--append-system-prompt-file p.md", Some("/r"), "/h"),

@@ -120,7 +120,11 @@ mod tests {
     fn capability_table_decodes_and_round_trips() {
         let capabilities = claude_provider_capabilities();
         assert!(capabilities.sessions.supports_model_switch_in_session);
-        assert!(!capabilities.sessions.supports_runtime_mode_switch_in_session);
+        assert!(
+            !capabilities
+                .sessions
+                .supports_runtime_mode_switch_in_session
+        );
         assert!(capabilities.turns.supports_active_steering);
         assert!(!capabilities.threads.can_read_thread_snapshot);
         let encoded = serde_json::to_value(capabilities).unwrap();

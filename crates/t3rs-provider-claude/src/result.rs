@@ -82,7 +82,9 @@ fn result_user_facing_error(result: &ResultMessage) -> Option<&str> {
     if result.is_success() && !result.is_error {
         return None;
     }
-    result.error_strings().find(|error| !error.starts_with("[ede_diagnostic]"))
+    result
+        .error_strings()
+        .find(|error| !error.starts_with("[ede_diagnostic]"))
 }
 
 fn terminal_result_error(reason: Option<&str>, failure_hint: Option<&str>) -> Option<String> {
@@ -115,7 +117,10 @@ fn is_overloaded(result: &ResultMessage) -> bool {
 }
 
 pub fn is_active_steering_abort(result: &ResultMessage) -> bool {
-    matches!(result.terminal_reason.as_deref(), Some("aborted_streaming" | "aborted_tools"))
+    matches!(
+        result.terminal_reason.as_deref(),
+        Some("aborted_streaming" | "aborted_tools")
+    )
 }
 
 pub fn terminal_status_from_result(
@@ -133,9 +138,17 @@ pub fn terminal_status_from_result(
             || result.status_is(429)
             || terminal_result_error(result.terminal_reason.as_deref(), failure_hint).is_some()
             || (result.is_error && failure_hint.is_some());
-        return if failed { Status::Failed } else { Status::Completed };
+        return if failed {
+            Status::Failed
+        } else {
+            Status::Completed
+        };
     }
-    let text = result.error_strings().collect::<Vec<_>>().join("\n").to_lowercase();
+    let text = result
+        .error_strings()
+        .collect::<Vec<_>>()
+        .join("\n")
+        .to_lowercase();
     if text.contains("interrupt") {
         Status::Interrupted
     } else if text.contains("cancel") {
@@ -174,17 +187,25 @@ pub fn is_result_for_other_turn(
     }
     // Without an echo, non-human origin proves a foreign turn only on CLIs known to echo prompts.
     echo_mode != PromptEchoMode::Unknown
-        && result.origin.as_ref().is_some_and(|origin| origin.kind != "human")
+        && result
+            .origin
+            .as_ref()
+            .is_some_and(|origin| origin.kind != "human")
 }
 
 pub fn is_task_notification_result(result: &ResultMessage) -> bool {
-    result.origin.as_ref().is_some_and(|origin| origin.kind == "task-notification")
+    result
+        .origin
+        .as_ref()
+        .is_some_and(|origin| origin.kind == "task-notification")
 }
 
 /// Claude Code's `--resume` failure: the query exits right after it.
 pub fn is_conversation_not_found(result: &ResultMessage) -> bool {
     !result.is_success()
-        && result.error_strings().any(|error| error.starts_with(CLAUDE_CONVERSATION_NOT_FOUND))
+        && result
+            .error_strings()
+            .any(|error| error.starts_with(CLAUDE_CONVERSATION_NOT_FOUND))
 }
 
 /// A session-task lifecycle result: it can precede a wake's real turn and ends no turn.
@@ -208,13 +229,21 @@ pub fn usage_limit_reset_at(resets_at: Option<&Value>) -> Option<String> {
 fn cooldown_reset_at(pattern: &Regex, text: &str, completed_at: DateTime<Utc>) -> Option<String> {
     let captures = pattern.captures(text)?;
     let part = |index: usize| {
-        captures.get(index).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0)
+        captures
+            .get(index)
+            .and_then(|m| m.as_str().parse::<i64>().ok())
+            .unwrap_or(0)
     };
-    let seconds = part(1).checked_mul(3_600)?.checked_add(part(2).checked_mul(60)?)?.checked_add(part(3))?;
+    let seconds = part(1)
+        .checked_mul(3_600)?
+        .checked_add(part(2).checked_mul(60)?)?
+        .checked_add(part(3))?;
     if seconds <= 0 {
         return None;
     }
-    let reset_ms = completed_at.timestamp_millis().checked_add(seconds.checked_mul(1_000)?)?;
+    let reset_ms = completed_at
+        .timestamp_millis()
+        .checked_add(seconds.checked_mul(1_000)?)?;
     ((reset_ms as f64) < MAX_EPOCH_MS)
         .then(|| DateTime::<Utc>::from_timestamp_millis(reset_ms))
         .flatten()
@@ -262,7 +291,8 @@ pub fn provider_failure_from_result(
         && reason == Some("api_error")
         && result.status_is(503)
     {
-        if let Some(reset_at) = cooldown_reset_at(&patterns.gateway_503, &result.result, received_at)
+        if let Some(reset_at) =
+            cooldown_reset_at(&patterns.gateway_503, &result.result, received_at)
         {
             return Some(make_provider_failure(FailureInput {
                 class: Some(Class::UsageLimit),
@@ -316,9 +346,9 @@ pub fn provider_failure_from_result(
                 .result
                 .starts_with("API Error: Request rejected (429) · All credentials for model ")
             {
-                cooldown_reset_at(&patterns.proxy_reset, &result.result, received_at).or_else(|| {
-                    cooldown_reset_at(&patterns.proxy_last_error, &result.result, received_at)
-                })
+                cooldown_reset_at(&patterns.proxy_reset, &result.result, received_at).or_else(
+                    || cooldown_reset_at(&patterns.proxy_last_error, &result.result, received_at),
+                )
             } else {
                 cooldown_reset_at(&patterns.generic, &result.result, received_at)
             }
@@ -330,7 +360,10 @@ pub fn provider_failure_from_result(
     };
     Some(make_provider_failure(FailureInput {
         message: Some(
-            listed.or(structured.as_deref()).or(failure_hint).unwrap_or(&result.result),
+            listed
+                .or(structured.as_deref())
+                .or(failure_hint)
+                .unwrap_or(&result.result),
         ),
         code: Some(&code),
         class: Some(class),
@@ -353,7 +386,7 @@ pub fn provider_failure_from_api_retry(
         message: Some(&format!("Claude API {}.", error.replace('_', " "))),
         code: Some(&code),
         class: Some(match error_status {
-            Some(status) if status == 429.0 => Class::UsageLimit,
+            Some(429.0) => Class::UsageLimit,
             Some(_) => Class::ProviderError,
             None => Class::TransportError,
         }),
@@ -376,7 +409,10 @@ pub fn compare_semver(left: &str, right: &str) -> std::cmp::Ordering {
     let (left, right) = (parts(left), parts(right));
     (0..left.len().max(right.len()))
         .map(|index| {
-            left.get(index).copied().unwrap_or(0).cmp(&right.get(index).copied().unwrap_or(0))
+            left.get(index)
+                .copied()
+                .unwrap_or(0)
+                .cmp(&right.get(index).copied().unwrap_or(0))
         })
         .find(|ordering| ordering.is_ne())
         .unwrap_or(std::cmp::Ordering::Equal)
@@ -418,7 +454,9 @@ mod tests {
     }
 
     fn at() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z").unwrap().with_timezone(&Utc)
+        DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc)
     }
 
     #[test]
@@ -457,7 +495,9 @@ mod tests {
         );
         assert_eq!(
             terminal_status_from_result(
-                &result(json!({"subtype": "error_during_execution", "errors": ["Request was Interrupted"]})),
+                &result(
+                    json!({"subtype": "error_during_execution", "errors": ["Request was Interrupted"]})
+                ),
                 None
             ),
             Status::Interrupted
@@ -481,7 +521,12 @@ mod tests {
     #[test]
     fn clean_success_has_no_failure() {
         assert_eq!(
-            provider_failure_from_result(&result(json!({"subtype": "success", "result": "ok"})), at(), None, false),
+            provider_failure_from_result(
+                &result(json!({"subtype": "success", "result": "ok"})),
+                at(),
+                None,
+                false
+            ),
             None
         );
     }
@@ -489,17 +534,25 @@ mod tests {
     #[test]
     fn rate_limit_and_overload_are_retryable() {
         let limited = provider_failure_from_result(
-            &result(json!({"subtype": "success", "is_error": true, "api_error_status": 429,
-                "result": "API Error: 429 slow down (reset after 1h 2m 3s)"})),
+            &result(
+                json!({"subtype": "success", "is_error": true, "api_error_status": 429,
+                "result": "API Error: 429 slow down (reset after 1h 2m 3s)"}),
+            ),
             at(),
             None,
             false,
         )
         .unwrap();
-        assert_eq!(limited.class, OrchestrationV2ProviderFailureClass::UsageLimit);
+        assert_eq!(
+            limited.class,
+            OrchestrationV2ProviderFailureClass::UsageLimit
+        );
         assert_eq!(limited.code.as_deref(), Some("api_error_429"));
         assert_eq!(limited.retryable, Some(true));
-        assert_eq!(limited.reset_at, Some(Some("2026-01-01T01:02:03.000Z".to_owned())));
+        assert_eq!(
+            limited.reset_at,
+            Some(Some("2026-01-01T01:02:03.000Z".to_owned()))
+        );
         let overloaded = provider_failure_from_result(
             &result(json!({"subtype": "success", "is_error": true, "api_error_status": 529})),
             at(),
@@ -507,23 +560,37 @@ mod tests {
             false,
         )
         .unwrap();
-        assert_eq!(overloaded.message, "Claude API is overloaded (529). Try again shortly.");
-        assert_eq!(overloaded.class, OrchestrationV2ProviderFailureClass::ProviderError);
+        assert_eq!(
+            overloaded.message,
+            "Claude API is overloaded (529). Try again shortly."
+        );
+        assert_eq!(
+            overloaded.class,
+            OrchestrationV2ProviderFailureClass::ProviderError
+        );
     }
 
     #[test]
     fn gateway_503_wrapping_a_429_is_a_usage_limit() {
         let text = r#"API Error: 503 [gw] [429]: {"type":"error","error":{"type":"rate_limit_error","message":"x"}} (reset after 5m)"#;
         let failure = provider_failure_from_result(
-            &result(json!({"subtype": "success", "is_error": true, "terminal_reason": "api_error",
-                "api_error_status": 503, "result": text})),
+            &result(
+                json!({"subtype": "success", "is_error": true, "terminal_reason": "api_error",
+                "api_error_status": 503, "result": text}),
+            ),
             at(),
             None,
             false,
         )
         .unwrap();
-        assert_eq!(failure.class, OrchestrationV2ProviderFailureClass::UsageLimit);
-        assert_eq!(failure.reset_at, Some(Some("2026-01-01T00:05:00.000Z".to_owned())));
+        assert_eq!(
+            failure.class,
+            OrchestrationV2ProviderFailureClass::UsageLimit
+        );
+        assert_eq!(
+            failure.reset_at,
+            Some(Some("2026-01-01T00:05:00.000Z".to_owned()))
+        );
     }
 
     #[test]
@@ -536,7 +603,10 @@ mod tests {
             false,
         )
         .unwrap();
-        assert_eq!(failure.reset_at, Some(Some("2026-01-01T00:00:30.000Z".to_owned())));
+        assert_eq!(
+            failure.reset_at,
+            Some(Some("2026-01-01T00:00:30.000Z".to_owned()))
+        );
     }
 
     #[test]
@@ -565,12 +635,37 @@ mod tests {
     #[test]
     fn foreign_results_are_recognized() {
         let echoed = result(json!({"subtype": "success", "user_message_uuids": ["a", "b"]}));
-        assert!(!is_result_for_other_turn(&echoed, "b", &[], PromptEchoMode::Unknown));
-        assert!(is_result_for_other_turn(&echoed, "c", &[], PromptEchoMode::Unknown));
-        assert!(!is_result_for_other_turn(&echoed, "c", &["a".into()], PromptEchoMode::Unknown));
+        assert!(!is_result_for_other_turn(
+            &echoed,
+            "b",
+            &[],
+            PromptEchoMode::Unknown
+        ));
+        assert!(is_result_for_other_turn(
+            &echoed,
+            "c",
+            &[],
+            PromptEchoMode::Unknown
+        ));
+        assert!(!is_result_for_other_turn(
+            &echoed,
+            "c",
+            &["a".into()],
+            PromptEchoMode::Unknown
+        ));
         let task = result(json!({"subtype": "success", "origin": {"kind": "task-notification"}}));
-        assert!(!is_result_for_other_turn(&task, "c", &[], PromptEchoMode::Unknown));
-        assert!(is_result_for_other_turn(&task, "c", &[], PromptEchoMode::Echoes));
+        assert!(!is_result_for_other_turn(
+            &task,
+            "c",
+            &[],
+            PromptEchoMode::Unknown
+        ));
+        assert!(is_result_for_other_turn(
+            &task,
+            "c",
+            &[],
+            PromptEchoMode::Echoes
+        ));
         assert!(is_empty_task_notification_success(&task));
         let missing = result(json!({"subtype": "error_during_execution",
             "errors": ["No conversation found with session ID: abc"]}));
@@ -584,7 +679,10 @@ mod tests {
         assert!(!resume_restores_model_ledger(None));
         let rewritten = result(json!({"subtype": "success", "terminal_reason": "api_error",
             "result": "API Error: 400 Claude Code 2.0.1 does not support this model; version 2.1.0 or newer is required."}));
-        assert_eq!(rewritten_version(&rewritten, Some("2.1.300")).as_deref(), Some("2.0.1"));
+        assert_eq!(
+            rewritten_version(&rewritten, Some("2.1.300")).as_deref(),
+            Some("2.0.1")
+        );
         assert_eq!(rewritten_version(&rewritten, Some("2.0.1")), None);
         assert_eq!(
             usage_limit_reset_at(Some(&json!(1_767_225_600))).as_deref(),
@@ -600,7 +698,10 @@ mod tests {
         assert_eq!(retry.message, "Claude API rate limit.");
         assert_eq!(retry.class, OrchestrationV2ProviderFailureClass::UsageLimit);
         let offline = provider_failure_from_api_retry("connection_error", None);
-        assert_eq!(offline.class, OrchestrationV2ProviderFailureClass::TransportError);
+        assert_eq!(
+            offline.class,
+            OrchestrationV2ProviderFailureClass::TransportError
+        );
         assert_eq!(offline.code.as_deref(), Some("connection_error"));
     }
 }

@@ -103,7 +103,11 @@ impl LaunchArgs {
                 while let Some(next) = tokens.get(index).filter(|next| !next.starts_with("--")) {
                     index += 1;
                     if repeated {
-                        parsed.repeated.entry(name.clone()).or_default().push(next.clone());
+                        parsed
+                            .repeated
+                            .entry(name.clone())
+                            .or_default()
+                            .push(next.clone());
                         value = Some(next.clone());
                     } else {
                         value = Some(next.clone());
@@ -112,7 +116,11 @@ impl LaunchArgs {
                 }
             } else if repeated {
                 if let Some(value) = value.as_ref().filter(|value| !value.is_empty()) {
-                    parsed.repeated.entry(name.clone()).or_default().push(value.clone());
+                    parsed
+                        .repeated
+                        .entry(name.clone())
+                        .or_default()
+                        .push(value.clone());
                 }
             }
             parsed.flags.insert(name, value);
@@ -126,12 +134,18 @@ impl LaunchArgs {
 
     /// Every `--add-dir` value.
     pub fn directories(&self) -> &[String] {
-        self.repeated.get("add-dir").map(Vec::as_slice).unwrap_or(&[])
+        self.repeated
+            .get("add-dir")
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
     /// Every `--plugin-dir` value.
     pub fn plugin_directories(&self) -> &[String] {
-        self.repeated.get("plugin-dir").map(Vec::as_slice).unwrap_or(&[])
+        self.repeated
+            .get("plugin-dir")
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 }
 

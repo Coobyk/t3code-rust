@@ -26,7 +26,11 @@ pub enum ClaudeError {
     #[error("Claude Code could not find this conversation to resume. Send the message again to continue in a new Claude session with this thread's history.")]
     ConversationNotFound,
     #[error("{status} before it started. {guidance}")]
-    StartupExit { status: String, guidance: String, code: String },
+    StartupExit {
+        status: String,
+        guidance: String,
+        code: String,
+    },
     #[error("{}", match .phase {
         StartupPhase::Initialize => "Claude timed out while starting up. Retry the turn; if it keeps failing, check Claude and the server logs.",
         StartupPhase::SetMcpServers => "Claude timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude and the server logs.",
@@ -58,7 +62,10 @@ pub enum ClaudeError {
 
 impl ClaudeError {
     pub fn query(method: &str, detail: impl Into<String>) -> Self {
-        Self::Query { method: method.to_owned(), detail: detail.into() }
+        Self::Query {
+            method: method.to_owned(),
+            detail: detail.into(),
+        }
     }
 
     /// The failure code recorded with a turn that ends on this error.
@@ -78,7 +85,9 @@ impl ClaudeError {
 /// macOS privacy protection refuses a CLI the project folder with EPERM.
 pub fn process_exit_guidance(stderr: &str) -> &'static str {
     if stderr.contains("Operation not permitted")
-        || stderr.split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_').any(|word| word == "EPERM")
+        || stderr
+            .split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_')
+            .any(|word| word == "EPERM")
     {
         "It was denied access to a file or folder (EPERM). On macOS, allow T3 Code under System Settings > Privacy & Security > Files and Folders, or move the project out of a protected folder."
     } else {
@@ -96,12 +105,16 @@ mod tests {
             ClaudeError::query("setModel", "secret stderr").to_string(),
             "Claude Agent SDK query failed."
         );
-        assert!(ClaudeError::SettingsLaunchArg { path: Some("/x.json".into()) }
-            .to_string()
-            .contains("launch argument at /x.json as a JSON object"));
-        assert!(ClaudeError::AppendSystemPromptMissingValue { flag: "--append-system-prompt-file" }
-            .to_string()
-            .contains("has no file path"));
+        assert!(ClaudeError::SettingsLaunchArg {
+            path: Some("/x.json".into())
+        }
+        .to_string()
+        .contains("launch argument at /x.json as a JSON object"));
+        assert!(ClaudeError::AppendSystemPromptMissingValue {
+            flag: "--append-system-prompt-file"
+        }
+        .to_string()
+        .contains("has no file path"));
         assert!(process_exit_guidance("open: EPERM").contains("macOS"));
         assert!(process_exit_guidance("segfault").starts_with("Check the server logs"));
     }

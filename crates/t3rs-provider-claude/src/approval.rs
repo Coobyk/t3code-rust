@@ -24,7 +24,10 @@ impl PermissionCallbackOptions {
         let text = |key: &str| request.get(key).and_then(Value::as_str).map(str::to_owned);
         Self {
             decision_reason: text("decision_reason"),
-            matched_ask_rule: request.get("matched_ask_rule").filter(|v| !v.is_null()).cloned(),
+            matched_ask_rule: request
+                .get("matched_ask_rule")
+                .filter(|v| !v.is_null())
+                .cloned(),
             suppress_always_allow_rule: request
                 .get("suppress_always_allow_rule")
                 .and_then(Value::as_bool)
@@ -47,7 +50,11 @@ pub struct ApprovalPresentation {
 }
 
 fn option(decision: ProviderApprovalDecision, label: &str) -> ProviderApprovalOption {
-    ProviderApprovalOption { decision, label: label.to_owned(), warning: None }
+    ProviderApprovalOption {
+        decision,
+        label: label.to_owned(),
+        warning: None,
+    }
 }
 
 /// The choices offered when Claude forbids a standing grant.
@@ -63,7 +70,10 @@ pub fn mcp_elicitation_options() -> Vec<ProviderApprovalOption> {
     vec![
         option(ProviderApprovalDecision::Cancel, "Cancel"),
         option(ProviderApprovalDecision::Decline, "Decline"),
-        option(ProviderApprovalDecision::AcceptForSession, "Always allow this session"),
+        option(
+            ProviderApprovalDecision::AcceptForSession,
+            "Always allow this session",
+        ),
         option(ProviderApprovalDecision::Accept, "Approve"),
     ]
 }
@@ -121,8 +131,9 @@ pub fn approval_presentation(
     options: &PermissionCallbackOptions,
 ) -> ApprovalPresentation {
     // The reason can carry terminal escapes from the CLI's own prompt renderer.
-    let reason =
-        strip_vt_control_characters(options.decision_reason.as_deref().unwrap_or("")).trim().to_owned();
+    let reason = strip_vt_control_characters(options.decision_reason.as_deref().unwrap_or(""))
+        .trim()
+        .to_owned();
     // Bypass auto-allows everything it can, so any ask that still reaches the callback is one
     // bypass refused; the matched ask rule is the only way to tell the two causes apart.
     let full_access_override = (permission_mode == PermissionMode::BypassPermissions).then(|| {
@@ -135,7 +146,9 @@ pub fn approval_presentation(
     ApprovalPresentation {
         reason: (!reason.is_empty() && reason != prompt).then_some(reason),
         full_access_override,
-        options: options.suppress_always_allow_rule.then(no_standing_grant_options),
+        options: options
+            .suppress_always_allow_rule
+            .then(no_standing_grant_options),
     }
 }
 
@@ -148,7 +161,10 @@ pub struct ApprovalResponse {
 
 impl ApprovalResponse {
     pub fn new(decision: ProviderApprovalDecision) -> Self {
-        Self { decision, feedback: None }
+        Self {
+            decision,
+            feedback: None,
+        }
     }
 
     /// What an aborted request resolves to.
@@ -191,8 +207,10 @@ pub fn permission_result_from_decision(
 ) -> Value {
     use ProviderApprovalDecision as Decision;
     // A standing grant never outlives the session with Claude.
-    let for_session =
-        matches!(response.decision, Decision::AcceptForSession | Decision::AcceptAlways);
+    let for_session = matches!(
+        response.decision,
+        Decision::AcceptForSession | Decision::AcceptAlways
+    );
     if response.decision == Decision::Accept || for_session {
         let mut result = json!({
             "behavior": "allow",
@@ -210,11 +228,16 @@ pub fn permission_result_from_decision(
                 })
                 .cloned()
                 .collect();
-            result["updatedPermissions"] = json!(session_permission_updates(tool_name, &suggestions));
+            result["updatedPermissions"] =
+                json!(session_permission_updates(tool_name, &suggestions));
         }
         return result;
     }
-    let feedback = response.feedback.as_deref().map(str::trim).filter(|text| !text.is_empty());
+    let feedback = response
+        .feedback
+        .as_deref()
+        .map(str::trim)
+        .filter(|text| !text.is_empty());
     let cancel = response.decision == Decision::Cancel;
     let message = match feedback {
         Some(feedback) => format!("The user declined this tool call and said:\n{feedback}"),
@@ -254,7 +277,10 @@ fn field_text<'a>(field: &'a Value, key: &str) -> &'a str {
 
 fn field_option_values(field: &Value) -> Vec<&str> {
     if let Some(choices) = field.get("oneOf").and_then(Value::as_array) {
-        return choices.iter().filter_map(|choice| choice.get("const")?.as_str()).collect();
+        return choices
+            .iter()
+            .filter_map(|choice| choice.get("const")?.as_str())
+            .collect();
     }
     field
         .get("enum")
@@ -314,7 +340,9 @@ pub fn mcp_elicitation_acceptance(request: &Value) -> Option<Value> {
         .get("required")
         .and_then(Value::as_array)
         .is_some_and(|keys| {
-            keys.iter().filter_map(Value::as_str).any(|key| !content.contains_key(key))
+            keys.iter()
+                .filter_map(Value::as_str)
+                .any(|key| !content.contains_key(key))
         });
     if missing_required || !content.values().all(is_elicitation_value) {
         return None;
@@ -323,7 +351,10 @@ pub fn mcp_elicitation_acceptance(request: &Value) -> Option<Value> {
 }
 
 /// The elicitation reply for a decision.
-pub fn elicitation_result_from_decision(request: &Value, decision: &ProviderApprovalDecision) -> Value {
+pub fn elicitation_result_from_decision(
+    request: &Value,
+    decision: &ProviderApprovalDecision,
+) -> Value {
     use ProviderApprovalDecision as Decision;
     match decision {
         Decision::Accept | Decision::AcceptForSession | Decision::AcceptAlways => {
@@ -384,20 +415,29 @@ mod tests {
             None,
             false,
         );
-        assert_eq!(fallback["updatedPermissions"][0]["rules"][0]["toolName"], "Edit");
+        assert_eq!(
+            fallback["updatedPermissions"][0]["rules"][0]["toolName"],
+            "Edit"
+        );
     }
 
     #[test]
     fn decline_and_cancel_messages() {
         let declined = permission_result_from_decision(
             "Bash",
-            &ApprovalResponse { decision: Decision::Decline, feedback: Some("  use rg  ".into()) },
+            &ApprovalResponse {
+                decision: Decision::Decline,
+                feedback: Some("  use rg  ".into()),
+            },
             &json!({}),
             "t",
             None,
             false,
         );
-        assert_eq!(declined["message"], "The user declined this tool call and said:\nuse rg");
+        assert_eq!(
+            declined["message"],
+            "The user declined this tool call and said:\nuse rg"
+        );
         assert!(declined.get("interrupt").is_none());
         let cancelled = permission_result_from_decision(
             "Bash",
@@ -420,7 +460,10 @@ mod tests {
         };
         let shown = approval_presentation(PermissionMode::BypassPermissions, "Bash: rm", &options);
         assert_eq!(shown.reason.as_deref(), Some("Safety check"));
-        assert_eq!(shown.full_access_override, Some(ProviderApprovalFullAccessOverride::ProviderCheck));
+        assert_eq!(
+            shown.full_access_override,
+            Some(ProviderApprovalFullAccessOverride::ProviderCheck)
+        );
         assert_eq!(shown.options.unwrap().len(), 2);
         let rule = PermissionCallbackOptions {
             decision_reason: Some("Bash: rm".into()),
@@ -429,7 +472,10 @@ mod tests {
         };
         let shown = approval_presentation(PermissionMode::BypassPermissions, "Bash: rm", &rule);
         assert_eq!(shown.reason, None);
-        assert_eq!(shown.full_access_override, Some(ProviderApprovalFullAccessOverride::AskRule));
+        assert_eq!(
+            shown.full_access_override,
+            Some(ProviderApprovalFullAccessOverride::AskRule)
+        );
         let plain = approval_presentation(PermissionMode::Default, "x", &Default::default());
         assert_eq!(plain, ApprovalPresentation::default());
     }
@@ -444,7 +490,9 @@ mod tests {
             "required": ["choice"]}});
         assert_eq!(
             mcp_elicitation_acceptance(&request),
-            Some(json!({"action": "accept", "content": {"choice": "allow_once", "remember": false}}))
+            Some(
+                json!({"action": "accept", "content": {"choice": "allow_once", "remember": false}})
+            )
         );
         let needs_text = json!({"requestedSchema": {"type": "object",
             "properties": {"name": {"type": "string", "default": "x"}}, "required": ["name"]}});

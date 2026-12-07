@@ -9,7 +9,11 @@ use t3rs_contracts::{
 };
 
 fn trimmed<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.get(key)?.as_str().map(str::trim).filter(|text| !text.is_empty())
+    value
+        .get(key)?
+        .as_str()
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
 }
 
 /// The questions of an `AskUserQuestion` call; malformed entries are dropped.
@@ -35,7 +39,9 @@ pub fn user_input_questions(input: &Value) -> Vec<OrchestrationV2UserInputQuesti
                             let label = trimmed(option, "label")?;
                             Some(OrchestrationV2UserInputQuestionOptionsItem {
                                 label: label.to_owned(),
-                                description: trimmed(option, "description").unwrap_or(label).to_owned(),
+                                description: trimmed(option, "description")
+                                    .unwrap_or(label)
+                                    .to_owned(),
                                 value: None,
                                 preview: option
                                     .get("preview")
@@ -68,9 +74,11 @@ pub fn user_input_answers(answers: &Map<String, Value>) -> Map<String, Value> {
         .iter()
         .map(|(question, answer)| {
             let text = match answer {
-                Value::Array(values) => {
-                    values.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")
-                }
+                Value::Array(values) => values
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(", "),
                 Value::String(text) => text.clone(),
                 Value::Null => String::new(),
                 other => other.to_string(),
@@ -80,8 +88,18 @@ pub fn user_input_answers(answers: &Map<String, Value>) -> Map<String, Value> {
         .collect()
 }
 
-fn step(id: String, text: String, status: OrchestrationV2PlanStepStatus) -> OrchestrationV2PlanStep {
-    OrchestrationV2PlanStep { id, text, status, duration_anchor_at: None, duration_ms: None }
+fn step(
+    id: String,
+    text: String,
+    status: OrchestrationV2PlanStepStatus,
+) -> OrchestrationV2PlanStep {
+    OrchestrationV2PlanStep {
+        id,
+        text,
+        status,
+        duration_anchor_at: None,
+        duration_ms: None,
+    }
 }
 
 fn task_status(value: Option<&Value>) -> Option<OrchestrationV2PlanStepStatus> {
@@ -103,8 +121,8 @@ pub fn todo_steps(input: &Value) -> Vec<OrchestrationV2PlanStep> {
         .enumerate()
         .filter_map(|(index, todo)| {
             let text = trimmed(todo, "content")?;
-            let status = task_status(todo.get("status"))
-                .unwrap_or(OrchestrationV2PlanStepStatus::Pending);
+            let status =
+                task_status(todo.get("status")).unwrap_or(OrchestrationV2PlanStepStatus::Pending);
             Some(step(format!("todo-{index}"), text.to_owned(), status))
         })
         .collect()
@@ -133,7 +151,10 @@ impl TaskList {
     }
 
     pub fn get(&self, id: &str) -> Option<&TaskEntry> {
-        self.0.iter().find(|(key, _)| key == id).map(|(_, entry)| entry)
+        self.0
+            .iter()
+            .find(|(key, _)| key == id)
+            .map(|(_, entry)| entry)
     }
 
     fn set(&mut self, id: &str, entry: TaskEntry) {
@@ -157,10 +178,18 @@ impl TaskList {
                 let listed = result.get("tasks")?.as_array()?;
                 let mut next = TaskList::default();
                 for task in listed {
-                    if let (Some(id), Some(text), Some(status)) =
-                        (trimmed(task, "id"), trimmed(task, "subject"), task_status(task.get("status")))
-                    {
-                        next.set(id, TaskEntry { text: text.to_owned(), status });
+                    if let (Some(id), Some(text), Some(status)) = (
+                        trimmed(task, "id"),
+                        trimmed(task, "subject"),
+                        task_status(task.get("status")),
+                    ) {
+                        next.set(
+                            id,
+                            TaskEntry {
+                                text: text.to_owned(),
+                                status,
+                            },
+                        );
                     }
                 }
                 (!(next.is_empty() && self.is_empty())).then_some(next)
@@ -178,12 +207,20 @@ impl TaskList {
                     .or_else(|| from_text.map(|(_, subject)| subject))
                     .or_else(|| trimmed(input, "subject").map(str::to_owned))?;
                 let mut next = self.clone();
-                next.set(&id, TaskEntry { text, status: OrchestrationV2PlanStepStatus::Pending });
+                next.set(
+                    &id,
+                    TaskEntry {
+                        text,
+                        status: OrchestrationV2PlanStepStatus::Pending,
+                    },
+                );
                 Some(next)
             }
             "TaskUpdate" => {
                 if result.get("success").and_then(Value::as_bool) == Some(false)
-                    || result.as_str().is_some_and(|text| !text.starts_with("Updated task #"))
+                    || result
+                        .as_str()
+                        .is_some_and(|text| !text.starts_with("Updated task #"))
                 {
                     return None;
                 }
@@ -222,13 +259,23 @@ fn created_task_from_text(result: &Value) -> Option<(String, String)> {
 
 /// The id Claude Code files this thread's tasks under.
 pub fn task_list_id(configured: Option<&str>, thread_id: &str) -> String {
-    configured.map(str::trim).filter(|id| !id.is_empty()).unwrap_or(thread_id).to_owned()
+    configured
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .unwrap_or(thread_id)
+        .to_owned()
 }
 
 pub fn task_list_directory(config_dir: &Path, list_id: &str) -> PathBuf {
     let safe: String = list_id
         .chars()
-        .map(|ch| if ch.is_ascii_alphanumeric() || ch == '_' || ch == '-' { ch } else { '-' })
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || ch == '_' || ch == '-' {
+                ch
+            } else {
+                '-'
+            }
+        })
         .collect();
     config_dir.join("tasks").join(safe)
 }
@@ -251,8 +298,12 @@ pub async fn read_task_list(directory: &Path) -> Option<TaskList> {
     names.sort();
     let mut tasks = TaskList::default();
     for (_, path) in names {
-        let Ok(contents) = tokio::fs::read_to_string(&path).await else { continue };
-        let Ok(task) = serde_json::from_str::<Value>(&contents) else { continue };
+        let Ok(contents) = tokio::fs::read_to_string(&path).await else {
+            continue;
+        };
+        let Ok(task) = serde_json::from_str::<Value>(&contents) else {
+            continue;
+        };
         let internal = task
             .get("metadata")
             .and_then(|metadata| metadata.get("_internal"))
@@ -260,10 +311,18 @@ pub async fn read_task_list(directory: &Path) -> Option<TaskList> {
         if internal {
             continue;
         }
-        if let (Some(id), Some(subject), Some(status)) =
-            (trimmed(&task, "id"), trimmed(&task, "subject"), task_status(task.get("status")))
-        {
-            tasks.set(id, TaskEntry { text: subject.to_owned(), status });
+        if let (Some(id), Some(subject), Some(status)) = (
+            trimmed(&task, "id"),
+            trimmed(&task, "subject"),
+            task_status(task.get("status")),
+        ) {
+            tasks.set(
+                id,
+                TaskEntry {
+                    text: subject.to_owned(),
+                    status,
+                },
+            );
         }
     }
     Some(tasks)
@@ -307,47 +366,92 @@ mod tests {
             {"content": "c", "status": "weird"}
         ]}));
         assert_eq!(
-            steps.iter().map(|s| (s.id.as_str(), s.status.clone())).collect::<Vec<_>>(),
-            vec![("todo-0", Status::Completed), ("todo-2", Status::Running), ("todo-3", Status::Pending)]
+            steps
+                .iter()
+                .map(|s| (s.id.as_str(), s.status.clone()))
+                .collect::<Vec<_>>(),
+            vec![
+                ("todo-0", Status::Completed),
+                ("todo-2", Status::Running),
+                ("todo-3", Status::Pending)
+            ]
         );
-        assert_eq!(proposed_plan(&json!({"plan": "  do it "})).as_deref(), Some("do it"));
+        assert_eq!(
+            proposed_plan(&json!({"plan": "  do it "})).as_deref(),
+            Some("do it")
+        );
         assert_eq!(proposed_plan(&json!({"plan": " "})), None);
     }
 
     #[test]
     fn task_tools_update_the_list() {
         let empty = TaskList::default();
-        assert_eq!(empty.apply_tool("TaskList", &json!({}), &json!({"tasks": []})), None);
+        assert_eq!(
+            empty.apply_tool("TaskList", &json!({}), &json!({"tasks": []})),
+            None
+        );
         let created = empty
-            .apply_tool("TaskCreate", &json!({"subject": "fallback"}), &json!("Task #3 created successfully: Write tests"))
+            .apply_tool(
+                "TaskCreate",
+                &json!({"subject": "fallback"}),
+                &json!("Task #3 created successfully: Write tests"),
+            )
             .unwrap();
         assert_eq!(created.get("3").unwrap().text, "Write tests");
         let structured = created
-            .apply_tool("TaskCreate", &json!({}), &json!({"task": {"id": "4", "subject": "Ship"}}))
+            .apply_tool(
+                "TaskCreate",
+                &json!({}),
+                &json!({"task": {"id": "4", "subject": "Ship"}}),
+            )
             .unwrap();
         assert_eq!(structured.steps().len(), 2);
         let running = structured
-            .apply_tool("TaskUpdate", &json!({"taskId": "3", "status": "in_progress"}), &json!({"success": true}))
+            .apply_tool(
+                "TaskUpdate",
+                &json!({"taskId": "3", "status": "in_progress"}),
+                &json!({"success": true}),
+            )
             .unwrap();
         assert_eq!(running.get("3").unwrap().status, Status::Running);
         assert_eq!(
-            running.apply_tool("TaskUpdate", &json!({"taskId": "3", "status": "in_progress"}), &json!({})),
+            running.apply_tool(
+                "TaskUpdate",
+                &json!({"taskId": "3", "status": "in_progress"}),
+                &json!({})
+            ),
             None
         );
         assert_eq!(
-            running.apply_tool("TaskUpdate", &json!({"taskId": "3", "status": "completed"}), &json!("Task not found")),
+            running.apply_tool(
+                "TaskUpdate",
+                &json!({"taskId": "3", "status": "completed"}),
+                &json!("Task not found")
+            ),
             None
         );
         assert_eq!(
-            running.apply_tool("TaskUpdate", &json!({"taskId": "9", "status": "completed"}), &json!({})),
+            running.apply_tool(
+                "TaskUpdate",
+                &json!({"taskId": "9", "status": "completed"}),
+                &json!({})
+            ),
             None
         );
         let deleted = running
-            .apply_tool("TaskUpdate", &json!({"taskId": "3", "status": "deleted"}), &json!({}))
+            .apply_tool(
+                "TaskUpdate",
+                &json!({"taskId": "3", "status": "deleted"}),
+                &json!({}),
+            )
             .unwrap();
         assert_eq!(deleted.steps()[0].id, "task-4");
         let listed = deleted
-            .apply_tool("TaskList", &json!({}), &json!({"tasks": [{"id": "7", "subject": "x", "status": "pending"}, {"id": "8"}]}))
+            .apply_tool(
+                "TaskList",
+                &json!({}),
+                &json!({"tasks": [{"id": "7", "subject": "x", "status": "pending"}, {"id": "8"}]}),
+            )
             .unwrap();
         assert_eq!(listed.steps().len(), 1);
     }
@@ -359,17 +463,36 @@ mod tests {
         assert!(tasks.ends_with("tasks/thread-1"));
         tokio::fs::create_dir_all(&tasks).await.unwrap();
         for (name, body) in [
-            ("10.json", json!({"id": "10", "subject": "later", "status": "pending"})),
-            ("2.json", json!({"id": "2", "subject": "first", "status": "in_progress"})),
-            ("3.json", json!({"id": "3", "subject": "hidden", "status": "pending", "metadata": {"_internal": true}})),
-            ("notes.json", json!({"id": "x", "subject": "skip", "status": "pending"})),
+            (
+                "10.json",
+                json!({"id": "10", "subject": "later", "status": "pending"}),
+            ),
+            (
+                "2.json",
+                json!({"id": "2", "subject": "first", "status": "in_progress"}),
+            ),
+            (
+                "3.json",
+                json!({"id": "3", "subject": "hidden", "status": "pending", "metadata": {"_internal": true}}),
+            ),
+            (
+                "notes.json",
+                json!({"id": "x", "subject": "skip", "status": "pending"}),
+            ),
         ] {
-            tokio::fs::write(tasks.join(name), body.to_string()).await.unwrap();
+            tokio::fs::write(tasks.join(name), body.to_string())
+                .await
+                .unwrap();
         }
-        tokio::fs::write(tasks.join("4.json"), "not json").await.unwrap();
+        tokio::fs::write(tasks.join("4.json"), "not json")
+            .await
+            .unwrap();
         let list = read_task_list(&tasks).await.unwrap();
         let steps = list.steps();
-        assert_eq!(steps.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), vec!["task-2", "task-10"]);
+        assert_eq!(
+            steps.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(),
+            vec!["task-2", "task-10"]
+        );
         assert_eq!(steps[0].status, Status::Running);
         assert!(read_task_list(&dir.join("missing")).await.is_none());
         tokio::fs::remove_dir_all(&dir).await.unwrap();

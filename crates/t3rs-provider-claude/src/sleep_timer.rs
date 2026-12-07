@@ -12,20 +12,26 @@ fn timer_start() -> &'static Regex {
             format!(r"(?:{literal}|\$\(\([\d\s+*/%-]+\)\)|\$\{{\w+(?::?[-=]\d[\w.]*)?\}}|\$\w+)");
         let operand = format!(r#"(?:{duration}|"{duration}"|'{literal}')"#);
         // GNU sleep sums several durations (`sleep 1m 30s`).
-        Regex::new(&format!(r"^[ \t\n]*sleep(?:[ \t]+{operand})+[ \t]*(?:$|;|&&|\n)")).unwrap()
+        Regex::new(&format!(
+            r"^[ \t\n]*sleep(?:[ \t]+{operand})+[ \t]*(?:$|;|&&|\n)"
+        ))
+        .unwrap()
     })
 }
 
 fn timer_report() -> &'static Regex {
     static REPORT: OnceLock<Regex> = OnceLock::new();
     // Bash separates words only with spaces and tabs, so `\s` would read `true\rnpm` as `true`.
-    REPORT.get_or_init(|| Regex::new(r"^[ \t]*(?:$|(?:date|echo|printf|true|:)(?:[ \t]|$))").unwrap())
+    REPORT
+        .get_or_init(|| Regex::new(r"^[ \t]*(?:$|(?:date|echo|printf|true|:)(?:[ \t]|$))").unwrap())
 }
 
 /// A command that sleeps for a finite time, then at most prints the time or a note.
 pub fn is_sleep_timer(command: Option<&str>) -> bool {
     let Some(command) = command else { return false };
-    let Some(start) = timer_start().find(command) else { return false };
+    let Some(start) = timer_start().find(command) else {
+        return false;
+    };
     match split_timer_steps(&command[start.end()..]) {
         Some(steps) => steps.iter().all(|step| timer_report().is_match(step)),
         None => false,

@@ -48,7 +48,11 @@ type Opened = Result<(Query, mpsc::UnboundedReceiver<QueryEvent>), ClaudeError>;
 fn start(
     options: QueryOptions,
     timeouts: QueryTimeouts,
-) -> (tokio::task::JoinHandle<Opened>, mpsc::UnboundedReceiver<FakeCli>, Arc<FakeSpawner>) {
+) -> (
+    tokio::task::JoinHandle<Opened>,
+    mpsc::UnboundedReceiver<FakeCli>,
+    Arc<FakeSpawner>,
+) {
     let (spawner, spawned) = FakeSpawner::new();
     let open = QueryOpen {
         spawner: spawner.clone(),
@@ -73,13 +77,22 @@ async fn opens_initializes_and_registers_mcp_over_stdin() {
     let (task, mut spawned, _) = start(options(true), QueryTimeouts::default());
     let mut cli = spawned.recv().await.unwrap();
     assert_eq!(cli.spec.command, "claude");
-    assert!(!cli.spec.args.join(" ").contains("secret"), "credentials stay off argv");
+    assert!(
+        !cli.spec.args.join(" ").contains("secret"),
+        "credentials stay off argv"
+    );
     let init = cli.initialize().await;
     assert_eq!(init["appendSystemPrompt"], "rules");
     let (id, request) = cli.next_control().await;
     assert_eq!(request["subtype"], "mcp_set_servers");
-    assert_eq!(request["servers"]["t3-code"]["headers"]["Authorization"], "Bearer secret");
-    cli.respond(&id, json!({"added": [], "errors": {"t3-code": "401 Bearer secret"}}));
+    assert_eq!(
+        request["servers"]["t3-code"]["headers"]["Authorization"],
+        "Bearer secret"
+    );
+    cli.respond(
+        &id,
+        json!({"added": [], "errors": {"t3-code": "401 Bearer secret"}}),
+    );
     let (query, _events) = task.await.unwrap().unwrap();
     assert_eq!(query.failed_mcp_servers(), ["t3-code"]);
     assert_eq!(query.initialization()["commands"], json!([]));
@@ -98,7 +111,10 @@ async fn control_requests_round_trip() {
         async move { query.set_permission_mode(PermissionMode::Plan).await }
     });
     let (id, request) = cli.next_control().await;
-    assert_eq!(request, json!({"subtype": "set_permission_mode", "mode": "plan"}));
+    assert_eq!(
+        request,
+        json!({"subtype": "set_permission_mode", "mode": "plan"})
+    );
     cli.respond(&id, json!({}));
     pending.await.unwrap().unwrap();
 
@@ -118,8 +134,14 @@ async fn control_requests_round_trip() {
     });
     let (id, request) = cli.next_control().await;
     assert_eq!(request["serverName"], "docs");
-    cli.respond(&id, json!({"authUrl": "https://auth", "requiresUserAction": true}));
-    assert_eq!(pending.await.unwrap().unwrap().as_deref(), Some("https://auth"));
+    cli.respond(
+        &id,
+        json!({"authUrl": "https://auth", "requiresUserAction": true}),
+    );
+    assert_eq!(
+        pending.await.unwrap().unwrap().as_deref(),
+        Some("https://auth")
+    );
 
     let pending = tokio::spawn({
         let query = query.clone();
@@ -129,7 +151,11 @@ async fn control_requests_round_trip() {
     cli.respond(&id, json!({"state": {"rules": [{"behavior": "ask", "rule": "Bash(rm:*)", "notInEffect": true}]}}));
     assert_eq!(
         pending.await.unwrap().unwrap(),
-        vec![PermissionRule { behavior: RuleBehavior::Ask, rule: "Bash(rm:*)".into(), not_in_effect: true }]
+        vec![PermissionRule {
+            behavior: RuleBehavior::Ask,
+            rule: "Bash(rm:*)".into(),
+            not_in_effect: true
+        }]
     );
     let pending = tokio::spawn({
         let query = query.clone();
@@ -141,7 +167,9 @@ async fn control_requests_round_trip() {
 
     cli.emit_raw("not json at all");
     cli.emit(json!({"type": "system", "subtype": "init", "session_id": "native-1"}));
-    assert!(matches!(events.recv().await, Some(QueryEvent::Message(frame)) if frame["subtype"] == "init"));
+    assert!(
+        matches!(events.recv().await, Some(QueryEvent::Message(frame)) if frame["subtype"] == "init")
+    );
 }
 
 #[tokio::test]
@@ -151,11 +179,19 @@ async fn answers_and_withdraws_inbound_requests() {
         "request": {"subtype": "can_use_tool", "tool_name": "Bash", "input": {"command": "ls"}}}));
     let reply = cli.next().await;
     assert_eq!(reply["response"]["request_id"], "c1");
-    assert_eq!(reply["response"]["response"]["updatedInput"], json!({"command": "ls"}));
+    assert_eq!(
+        reply["response"]["response"]["updatedInput"],
+        json!({"command": "ls"})
+    );
 
-    cli.emit(json!({"type": "control_request", "request_id": "c2", "request": {"subtype": "mystery"}}));
+    cli.emit(
+        json!({"type": "control_request", "request_id": "c2", "request": {"subtype": "mystery"}}),
+    );
     let reply = cli.next().await;
-    assert_eq!(reply["response"], json!({"subtype": "error", "request_id": "c2", "error": "unsupported mystery"}));
+    assert_eq!(
+        reply["response"],
+        json!({"subtype": "error", "request_id": "c2", "error": "unsupported mystery"})
+    );
 
     // A withdrawn request is dropped and never answered.
     cli.emit(json!({"type": "control_request", "request_id": "c3",
@@ -179,7 +215,10 @@ async fn close_stops_the_process_and_fails_pending_requests() {
     assert_eq!(pending.await.unwrap(), Err(ClaudeError::SessionStopped));
     assert_eq!(events.recv().await, Some(QueryEvent::Ended(Ok(()))));
     assert_eq!(query.set_model("x").await, Err(ClaudeError::SessionStopped));
-    assert_eq!(query.offer("u", json!("x"), None), Err(ClaudeError::SessionStopped));
+    assert_eq!(
+        query.offer("u", json!("x"), None),
+        Err(ClaudeError::SessionStopped)
+    );
 }
 
 #[tokio::test]
@@ -195,14 +234,23 @@ async fn startup_failures_are_curated() {
     let (task, mut spawned, _) = start(options(false), QueryTimeouts::default());
     let mut cli = spawned.recv().await.unwrap();
     cli.next_control().await;
-    cli.exit(ProcessExit::Code(1), "No conversation found with session ID: abc");
-    assert_eq!(task.await.unwrap().err(), Some(ClaudeError::ConversationNotFound));
+    cli.exit(
+        ProcessExit::Code(1),
+        "No conversation found with session ID: abc",
+    );
+    assert_eq!(
+        task.await.unwrap().err(),
+        Some(ClaudeError::ConversationNotFound)
+    );
 
     // Any other stderr stays out of the error.
     let (task, mut spawned, _) = start(options(false), QueryTimeouts::default());
     let mut cli = spawned.recv().await.unwrap();
     cli.next_control().await;
-    cli.exit(ProcessExit::Signal(9), "private path /home/me/key.pem: Operation not permitted");
+    cli.exit(
+        ProcessExit::Signal(9),
+        "private path /home/me/key.pem: Operation not permitted",
+    );
     let error = task.await.unwrap().err().unwrap();
     let text = error.to_string();
     assert!(text.starts_with("Claude Code process terminated by signal 9 before it started."));
@@ -225,15 +273,23 @@ async fn startup_failures_are_curated() {
 
 #[tokio::test]
 async fn boot_and_registration_have_deadlines() {
-    let timeouts = QueryTimeouts { boot: Duration::from_millis(30), mcp_registration: Duration::from_millis(30) };
+    let timeouts = QueryTimeouts {
+        boot: Duration::from_millis(30),
+        mcp_registration: Duration::from_millis(30),
+    };
     let (task, mut spawned, _) = start(options(true), timeouts);
     let mut cli = spawned.recv().await.unwrap();
     cli.next_control().await;
     assert_eq!(
         task.await.unwrap().err(),
-        Some(ClaudeError::McpRegistrationTimeout { phase: StartupPhase::Initialize })
+        Some(ClaudeError::McpRegistrationTimeout {
+            phase: StartupPhase::Initialize
+        })
     );
-    assert!(cli.was_shut_down(), "a timed-out CLI is stopped before any retry");
+    assert!(
+        cli.was_shut_down(),
+        "a timed-out CLI is stopped before any retry"
+    );
 
     let (task, mut spawned, _) = start(options(true), timeouts);
     let mut cli = spawned.recv().await.unwrap();
@@ -241,7 +297,9 @@ async fn boot_and_registration_have_deadlines() {
     cli.next_control().await;
     assert_eq!(
         task.await.unwrap().err(),
-        Some(ClaudeError::McpRegistrationTimeout { phase: StartupPhase::SetMcpServers })
+        Some(ClaudeError::McpRegistrationTimeout {
+            phase: StartupPhase::SetMcpServers
+        })
     );
     assert!(cli.was_shut_down());
 }
@@ -256,17 +314,34 @@ async fn a_crash_after_start_ends_the_stream_without_stderr() {
     cli.next_control().await;
     cli.exit(ProcessExit::Code(137), "secret stack trace");
     assert_eq!(pending.await.unwrap(), Err(ClaudeError::SessionStopped));
-    let Some(QueryEvent::Ended(Err(error))) = events.recv().await else { panic!("ended") };
+    let Some(QueryEvent::Ended(Err(error))) = events.recv().await else {
+        panic!("ended")
+    };
     assert_eq!(error.to_string(), "Claude Agent SDK query failed.");
-    assert!(matches!(error, ClaudeError::Query { detail, .. } if detail == "Claude Code process exited with code 137"));
+    assert!(
+        matches!(error, ClaudeError::Query { detail, .. } if detail == "Claude Code process exited with code 137")
+    );
 }
 
 #[tokio::test]
 async fn a_missing_conversation_result_names_the_exit() {
     let (_query, mut events, mut cli) = opened().await;
-    cli.emit(json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
-        "errors": ["No conversation found with session ID: native-1"]}));
+    cli.emit(
+        json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
+        "errors": ["No conversation found with session ID: native-1"]}),
+    );
     assert!(matches!(events.recv().await, Some(QueryEvent::Message(_))));
     cli.exit(ProcessExit::Code(1), "");
-    assert_eq!(events.recv().await, Some(QueryEvent::Ended(Err(ClaudeError::ConversationNotFound))));
+    assert_eq!(
+        events.recv().await,
+        Some(QueryEvent::Ended(Err(ClaudeError::ConversationNotFound)))
+    );
+}
+
+#[tokio::test]
+async fn dropping_every_handle_stops_the_process() {
+    let (query, mut events, cli) = opened().await;
+    drop(query);
+    assert_eq!(events.recv().await, Some(QueryEvent::Ended(Ok(()))));
+    assert!(cli.was_shut_down());
 }

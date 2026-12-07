@@ -50,8 +50,14 @@ impl FakeCli {
     /// Reads the next control request and returns `(request_id, body)`.
     pub async fn next_control(&mut self) -> (String, Value) {
         let frame = self.next().await;
-        assert_eq!(frame["type"], "control_request", "expected a control request, got {frame}");
-        (frame["request_id"].as_str().unwrap().to_owned(), frame["request"].clone())
+        assert_eq!(
+            frame["type"], "control_request",
+            "expected a control request, got {frame}"
+        );
+        (
+            frame["request_id"].as_str().unwrap().to_owned(),
+            frame["request"].clone(),
+        )
     }
 
     pub fn respond(&self, request_id: &str, response: Value) {
@@ -100,7 +106,8 @@ impl Transport for FakeTransport {
         if self.input_closed {
             return Err(TransportError::Closed);
         }
-        let frame = serde_json::from_str(line).map_err(|_| TransportError::Io("bad frame".into()))?;
+        let frame =
+            serde_json::from_str(line).map_err(|_| TransportError::Io("bad frame".into()))?;
         self.stdin.send(frame).map_err(|_| TransportError::Closed)
     }
 
@@ -141,7 +148,13 @@ pub struct FakeSpawner {
 impl FakeSpawner {
     pub fn new() -> (Arc<Self>, mpsc::UnboundedReceiver<FakeCli>) {
         let (spawned, receiver) = mpsc::unbounded_channel();
-        (Arc::new(Self { spawned, failures: Mutex::default() }), receiver)
+        (
+            Arc::new(Self {
+                spawned,
+                failures: Mutex::default(),
+            }),
+            receiver,
+        )
     }
 
     /// Makes the next spawn fail.
@@ -159,8 +172,21 @@ impl Spawner for FakeSpawner {
         let (stdin_tx, stdin) = mpsc::unbounded_channel();
         let (stdout_tx, stdout) = mpsc::unbounded_channel();
         let state = Arc::new(Mutex::new(FakeState::default()));
-        let cli = FakeCli { spec, stdin, stdout: Some(stdout_tx), state: Arc::clone(&state) };
-        self.spawned.send(cli).map_err(|_| TransportError::Spawn("test ended".into()))?;
-        Ok(Box::new(FakeTransport { stdin: stdin_tx, stdout, state, input_closed: false, discarded: false }))
+        let cli = FakeCli {
+            spec,
+            stdin,
+            stdout: Some(stdout_tx),
+            state: Arc::clone(&state),
+        };
+        self.spawned
+            .send(cli)
+            .map_err(|_| TransportError::Spawn("test ended".into()))?;
+        Ok(Box::new(FakeTransport {
+            stdin: stdin_tx,
+            stdout,
+            state,
+            input_closed: false,
+            discarded: false,
+        }))
     }
 }

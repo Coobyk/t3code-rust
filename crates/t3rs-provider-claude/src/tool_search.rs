@@ -41,13 +41,19 @@ fn grouped_integer(value: &str) -> Option<i64> {
     let groups: Vec<&str> = digits.split(separator).collect();
     let valid = groups.len() >= 2
         && (1..=3).contains(&groups[0].len())
-        && groups.iter().all(|group| group.bytes().all(|byte| byte.is_ascii_digit()))
+        && groups
+            .iter()
+            .all(|group| group.bytes().all(|byte| byte.is_ascii_digit()))
         && groups[1..].iter().all(|group| group.len() == 3);
     if !valid {
         return None;
     }
     let magnitude: i64 = groups.concat().parse().ok()?;
-    Some(if value.starts_with('-') { -magnitude } else { magnitude })
+    Some(if value.starts_with('-') {
+        -magnitude
+    } else {
+        magnitude
+    })
 }
 
 fn parse_int_prefix(value: &str) -> Option<i64> {

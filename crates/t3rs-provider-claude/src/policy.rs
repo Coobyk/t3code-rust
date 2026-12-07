@@ -69,11 +69,23 @@ pub struct RuntimePolicy {
     #[serde(rename = "interactionMode")]
     pub interaction_mode: ProviderInteractionMode,
     pub cwd: Option<String>,
-    #[serde(rename = "approvalPolicy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "approvalPolicy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub approval_policy: Option<Value>,
-    #[serde(rename = "sandboxPolicy", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sandboxPolicy",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub sandbox_policy: Option<Value>,
-    #[serde(rename = "maxRuntimeMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "maxRuntimeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub max_runtime_mode: Option<RuntimeMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workspace: Option<RuntimeWorkspace>,
@@ -184,7 +196,10 @@ pub enum QueryTools {
 
 impl QueryTools {
     pub fn claude_code_preset() -> Self {
-        Self::Preset { r#type: "preset", preset: "claude_code" }
+        Self::Preset {
+            r#type: "preset",
+            preset: "claude_code",
+        }
     }
 }
 
@@ -229,10 +244,14 @@ pub fn runtime_query_policy(
         requested
     };
     let read_only_tools = (sandbox_kind(policy) == Some(SandboxKind::ReadOnly)).then(|| {
-        CLAUDE_READ_ONLY_ALLOWED_TOOLS.iter().map(|tool| tool.to_string()).collect::<Vec<_>>()
+        CLAUDE_READ_ONLY_ALLOWED_TOOLS
+            .iter()
+            .map(|tool| tool.to_string())
+            .collect::<Vec<_>>()
     });
-    let allowed_tools =
-        read_only_tools.clone().filter(|_| read_only_allows_global_reads(policy));
+    let allowed_tools = read_only_tools
+        .clone()
+        .filter(|_| read_only_allows_global_reads(policy));
     // acceptEdits approves edits before the callback; the callback must ask for everything else.
     let install_permission_callback = downgraded
         || permission_mode == PermissionMode::Auto
@@ -265,7 +284,8 @@ pub fn runtime_query_policy(
 
 /// CLI-forwarded requests need a person's decision even under bypass.
 pub fn requires_approval(policy: &RuntimeQueryPolicy) -> bool {
-    policy.install_permission_callback || policy.permission_mode == PermissionMode::BypassPermissions
+    policy.install_permission_callback
+        || policy.permission_mode == PermissionMode::BypassPermissions
 }
 
 /// Reads the mode switches out of one Claude settings document.
@@ -344,7 +364,9 @@ pub fn effective_query_policy_key(
     sdk_settings: Option<&Value>,
     workspace: Option<&RuntimeWorkspace>,
 ) -> String {
-    let allowed = mcp_allowed_tools.map(<[String]>::to_vec).or_else(|| policy.allowed_tools.clone());
+    let allowed = mcp_allowed_tools
+        .map(<[String]>::to_vec)
+        .or_else(|| policy.allowed_tools.clone());
     serde_json::json!({
         "workspace": workspace,
         "runtimePolicy": {
@@ -373,9 +395,17 @@ mod tests {
     fn runtime_modes_map_to_permission_modes() {
         let cases = [
             (RuntimeMode::ApprovalRequired, PermissionMode::Default, true),
-            (RuntimeMode::AutoAcceptEdits, PermissionMode::AcceptEdits, true),
+            (
+                RuntimeMode::AutoAcceptEdits,
+                PermissionMode::AcceptEdits,
+                true,
+            ),
             (RuntimeMode::Auto, PermissionMode::Auto, true),
-            (RuntimeMode::FullAccess, PermissionMode::BypassPermissions, false),
+            (
+                RuntimeMode::FullAccess,
+                PermissionMode::BypassPermissions,
+                false,
+            ),
         ];
         for (mode, expected, callback) in cases {
             let query = runtime_query_policy(&policy(mode), BypassAvailability::default());
@@ -402,14 +432,26 @@ mod tests {
     fn never_approval_policy_uses_the_sandbox() {
         let mut never = policy(RuntimeMode::ApprovalRequired);
         never.approval_policy = Some(json!("never"));
-        assert_eq!(permission_mode_for_runtime_policy(&never), PermissionMode::DontAsk);
+        assert_eq!(
+            permission_mode_for_runtime_policy(&never),
+            PermissionMode::DontAsk
+        );
         never.sandbox_policy = Some(json!({"type": "dangerFullAccess"}));
-        assert_eq!(permission_mode_for_runtime_policy(&never), PermissionMode::BypassPermissions);
+        assert_eq!(
+            permission_mode_for_runtime_policy(&never),
+            PermissionMode::BypassPermissions
+        );
         never.sandbox_policy = Some(json!({"type": "workspaceWrite"}));
         never.runtime_mode = RuntimeMode::AutoAcceptEdits;
-        assert_eq!(permission_mode_for_runtime_policy(&never), PermissionMode::AcceptEdits);
+        assert_eq!(
+            permission_mode_for_runtime_policy(&never),
+            PermissionMode::AcceptEdits
+        );
         never.approval_policy = Some(json!("on-request"));
-        assert_eq!(permission_mode_for_runtime_policy(&never), PermissionMode::Default);
+        assert_eq!(
+            permission_mode_for_runtime_policy(&never),
+            PermissionMode::Default
+        );
     }
 
     #[test]
@@ -420,7 +462,11 @@ mod tests {
         assert_eq!(query.permission_mode, PermissionMode::DontAsk);
         assert_eq!(
             query.tools,
-            Some(QueryTools::List(vec!["Read".into(), "Glob".into(), "Grep".into()]))
+            Some(QueryTools::List(vec![
+                "Read".into(),
+                "Glob".into(),
+                "Grep".into()
+            ]))
         );
         assert_eq!(query.allowed_tools, None);
         read_only.sandbox_policy =
@@ -434,14 +480,21 @@ mod tests {
         let full = policy(RuntimeMode::FullAccess);
         let auto = runtime_query_policy(
             &full,
-            BypassAvailability { bypass_disabled: true, ..Default::default() },
+            BypassAvailability {
+                bypass_disabled: true,
+                ..Default::default()
+            },
         );
         assert_eq!(auto.permission_mode, PermissionMode::Auto);
         assert!(auto.install_permission_callback);
         assert!(!auto.allow_dangerously_skip_permissions);
         let ask = runtime_query_policy(
             &full,
-            BypassAvailability { bypass_disabled: true, auto_disabled: true, auto_disabled_by: None },
+            BypassAvailability {
+                bypass_disabled: true,
+                auto_disabled: true,
+                auto_disabled_by: None,
+            },
         );
         assert_eq!(ask.permission_mode, PermissionMode::Default);
         assert!(requires_approval(&ask));
@@ -465,7 +518,10 @@ mod tests {
         ]);
         assert!(availability.bypass_disabled);
         assert!(availability.auto_disabled);
-        assert_eq!(availability.auto_disabled_by, Some(ModeLimitReason::UserSettings));
+        assert_eq!(
+            availability.auto_disabled_by,
+            Some(ModeLimitReason::UserSettings)
+        );
         assert!(auto_mode_unavailable_notice(availability.auto_disabled_by)
             .contains("your Claude settings"));
     }
@@ -474,11 +530,25 @@ mod tests {
     fn policy_key_changes_with_mcp_grants_and_workspace() {
         let query = runtime_query_policy(&policy(RuntimeMode::Auto), BypassAvailability::default());
         let base = effective_query_policy_key(&query, None, None, None, None);
-        let granted =
-            effective_query_policy_key(&query, Some(&["mcp__t3-code__*".to_string()]), None, None, None);
+        let granted = effective_query_policy_key(
+            &query,
+            Some(&["mcp__t3-code__*".to_string()]),
+            None,
+            None,
+            None,
+        );
         assert_ne!(base, granted);
-        let workspace = RuntimeWorkspace { folders: vec![], extra_roots: vec!["/x".into()] };
-        assert_ne!(base, effective_query_policy_key(&query, None, None, None, Some(&workspace)));
-        assert_eq!(base, effective_query_policy_key(&query, None, None, None, None));
+        let workspace = RuntimeWorkspace {
+            folders: vec![],
+            extra_roots: vec!["/x".into()],
+        };
+        assert_ne!(
+            base,
+            effective_query_policy_key(&query, None, None, None, Some(&workspace))
+        );
+        assert_eq!(
+            base,
+            effective_query_policy_key(&query, None, None, None, None)
+        );
     }
 }

@@ -49,7 +49,11 @@ pub fn classify_native_tool(tool_name: &str) -> ToolClassification {
         "webfetch" | "websearch" => (Item::WebSearch, Kind::Command),
         _ => (Item::DynamicTool, Kind::Command),
     };
-    ToolClassification { normalized_name, item_type, request_kind }
+    ToolClassification {
+        normalized_name,
+        item_type,
+        request_kind,
+    }
 }
 
 fn record_field<'a>(input: &'a Value, key: &str) -> Option<&'a Value> {
@@ -77,8 +81,11 @@ pub fn command_input_from_tool(tool_name: &str, input: &Value) -> String {
 }
 
 pub fn file_name_from_tool(tool_name: &str, input: &Value) -> String {
-    first_string_input_field(input, &["file_path", "notebook_path", "path", "filename", "fileName"])
-        .unwrap_or_else(|| format!("{tool_name} result"))
+    first_string_input_field(
+        input,
+        &["file_path", "notebook_path", "path", "filename", "fileName"],
+    )
+    .unwrap_or_else(|| format!("{tool_name} result"))
 }
 
 /// The first `limit` UTF-16 code units, never ending inside a surrogate pair.
@@ -104,7 +111,8 @@ pub fn summarize_tool_request(tool_name: &str, input: &Value) -> String {
     if let Some(command) = first_string_input_field(input, &["command", "cmd", "script"]) {
         return format!("{tool_name}: {}", truncate_utf16(&command, 400));
     }
-    if let Some(path) = first_string_input_field(input, &["file_path", "path", "filename", "fileName"])
+    if let Some(path) =
+        first_string_input_field(input, &["file_path", "path", "filename", "fileName"])
     {
         return format!("{tool_name}: {}", truncate_utf16(&path, 400));
     }
@@ -170,7 +178,9 @@ const TYPED_RESULT_ERRORS: [&str; 7] = [
 
 /// Block types that carry the result of a tool call.
 pub fn is_tool_result_block(block_type: &str) -> bool {
-    block_type == "tool_result" || block_type == "mcp_tool_result" || block_type.ends_with("_tool_result")
+    block_type == "tool_result"
+        || block_type == "mcp_tool_result"
+        || block_type.ends_with("_tool_result")
 }
 
 pub fn is_tool_result_error(block: &Value) -> bool {
@@ -226,11 +236,26 @@ mod tests {
 
     #[test]
     fn classifies_known_and_unknown_tools() {
-        assert_eq!(classify_native_tool("Bash").item_type, ToolItemType::CommandExecution);
-        assert_eq!(classify_native_tool("Multi_Edit").item_type, ToolItemType::FileChange);
-        assert_eq!(classify_native_tool("NotebookEdit").request_kind, ProviderRequestKind::FileChange);
-        assert_eq!(classify_native_tool("Read").request_kind, ProviderRequestKind::FileRead);
-        assert_eq!(classify_native_tool("WebFetch").item_type, ToolItemType::WebSearch);
+        assert_eq!(
+            classify_native_tool("Bash").item_type,
+            ToolItemType::CommandExecution
+        );
+        assert_eq!(
+            classify_native_tool("Multi_Edit").item_type,
+            ToolItemType::FileChange
+        );
+        assert_eq!(
+            classify_native_tool("NotebookEdit").request_kind,
+            ProviderRequestKind::FileChange
+        );
+        assert_eq!(
+            classify_native_tool("Read").request_kind,
+            ProviderRequestKind::FileRead
+        );
+        assert_eq!(
+            classify_native_tool("WebFetch").item_type,
+            ToolItemType::WebSearch
+        );
         let mcp = classify_native_tool("mcp__t3-code__send_to_user");
         assert_eq!(mcp.item_type, ToolItemType::DynamicTool);
         assert_eq!(mcp.request_kind, ProviderRequestKind::Command);
@@ -239,13 +264,22 @@ mod tests {
 
     #[test]
     fn summarizes_requests() {
-        assert_eq!(summarize_tool_request("Bash", &json!({"command": " ls -la "})), "Bash: ls -la");
-        assert_eq!(summarize_tool_request("Read", &json!({"file_path": "/a/b"})), "Read: /a/b");
+        assert_eq!(
+            summarize_tool_request("Bash", &json!({"command": " ls -la "})),
+            "Bash: ls -la"
+        );
+        assert_eq!(
+            summarize_tool_request("Read", &json!({"file_path": "/a/b"})),
+            "Read: /a/b"
+        );
         let long = "x".repeat(500);
         let summary = summarize_tool_request("Other", &json!({"value": long}));
         assert!(summary.ends_with("..."));
         assert_eq!(summary.len(), "Other: ".len() + 400);
-        assert_eq!(command_input_from_tool("Agent", &json!({"a": 1})), r#"Agent: {"a":1}"#);
+        assert_eq!(
+            command_input_from_tool("Agent", &json!({"a": 1})),
+            r#"Agent: {"a":1}"#
+        );
         assert_eq!(file_name_from_tool("Write", &json!({})), "Write result");
     }
 
@@ -257,21 +291,37 @@ mod tests {
 
     #[test]
     fn joins_command_streams() {
-        assert_eq!(command_output_text(&json!({"stdout": "a", "stderr": "b"})), "a\nb");
-        assert_eq!(command_output_text(&json!({"stdout": "a\n", "stderr": "b"})), "a\nb");
-        assert_eq!(command_output_text(&json!({"stdout": "  ", "stderr": ""})), "");
-        assert_eq!(command_output_text(&json!([{"type": "text", "text": "hi"}])), "hi");
+        assert_eq!(
+            command_output_text(&json!({"stdout": "a", "stderr": "b"})),
+            "a\nb"
+        );
+        assert_eq!(
+            command_output_text(&json!({"stdout": "a\n", "stderr": "b"})),
+            "a\nb"
+        );
+        assert_eq!(
+            command_output_text(&json!({"stdout": "  ", "stderr": ""})),
+            ""
+        );
+        assert_eq!(
+            command_output_text(&json!([{"type": "text", "text": "hi"}])),
+            "hi"
+        );
     }
 
     #[test]
     fn detects_result_errors() {
-        assert!(is_tool_result_error(&json!({"type": "tool_result", "is_error": true})));
+        assert!(is_tool_result_error(
+            &json!({"type": "tool_result", "is_error": true})
+        ));
         assert!(!is_tool_result_error(&json!({"type": "tool_result"})));
         assert!(is_tool_result_error(&json!({
             "type": "web_search_tool_result",
             "content": {"type": "web_search_tool_result_error"}
         })));
-        assert!(!is_tool_result_error(&json!({"type": "web_search_tool_result", "content": []})));
+        assert!(!is_tool_result_error(
+            &json!({"type": "web_search_tool_result", "content": []})
+        ));
     }
 
     #[test]

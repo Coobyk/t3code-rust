@@ -39,9 +39,10 @@ impl ProcessExit {
     pub fn describe(&self) -> Option<(String, &'static str)> {
         match self {
             Self::Code(0) | Self::Unknown => None,
-            Self::Code(code) => {
-                Some((format!("Claude Code process exited with code {code}"), "process_exited_nonzero"))
-            }
+            Self::Code(code) => Some((
+                format!("Claude Code process exited with code {code}"),
+                "process_exited_nonzero",
+            )),
             Self::Signal(signal) => Some((
                 format!("Claude Code process terminated by signal {signal}"),
                 "process_killed_by_signal",
@@ -143,7 +144,11 @@ impl ProcessTransport {
     /// this transport created at spawn is ever signalled.
     #[cfg(unix)]
     fn signal_group(&self, signal: i32) {
-        if let Some(pid) = self.pid.and_then(|pid| i32::try_from(pid).ok()).filter(|pid| *pid > 1) {
+        if let Some(pid) = self
+            .pid
+            .and_then(|pid| i32::try_from(pid).ok())
+            .filter(|pid| *pid > 1)
+        {
             // SAFETY: kill(2) with a negative pid signals a process group and has no memory
             // effects; the group id is the pid of the child this transport spawned as a leader.
             unsafe {
@@ -195,8 +200,14 @@ fn exit_of(status: std::process::ExitStatus) -> ProcessExit {
 impl Transport for ProcessTransport {
     async fn send(&mut self, line: &str) -> Result<(), TransportError> {
         let stdin = self.stdin.as_mut().ok_or(TransportError::Closed)?;
-        stdin.write_all(line.as_bytes()).await.map_err(|error| TransportError::Io(error.kind().to_string()))?;
-        stdin.flush().await.map_err(|error| TransportError::Io(error.kind().to_string()))
+        stdin
+            .write_all(line.as_bytes())
+            .await
+            .map_err(|error| TransportError::Io(error.kind().to_string()))?;
+        stdin
+            .flush()
+            .await
+            .map_err(|error| TransportError::Io(error.kind().to_string()))
     }
 
     async fn recv(&mut self) -> Result<Option<String>, TransportError> {
@@ -218,7 +229,11 @@ impl Transport for ProcessTransport {
                 self.ready.extend(self.buffer.finish());
                 continue;
             }
-            self.ready.extend(self.buffer.push(&chunk[..read]).map_err(TransportError::Frame)?);
+            self.ready.extend(
+                self.buffer
+                    .push(&chunk[..read])
+                    .map_err(TransportError::Frame)?,
+            );
         }
     }
 
@@ -252,7 +267,10 @@ impl Transport for ProcessTransport {
     }
 
     fn stderr_tail(&self) -> String {
-        self.stderr.lock().map(|tail| tail.text.clone()).unwrap_or_default()
+        self.stderr
+            .lock()
+            .map(|tail| tail.text.clone())
+            .unwrap_or_default()
     }
 
     fn discard_stderr(&mut self) {
@@ -282,7 +300,9 @@ pub struct ProcessSpawner {
 
 impl Default for ProcessSpawner {
     fn default() -> Self {
-        Self { close_grace: CLOSE_GRACE }
+        Self {
+            close_grace: CLOSE_GRACE,
+        }
     }
 }
 
@@ -308,8 +328,9 @@ impl Spawner for ProcessSpawner {
         #[cfg(unix)]
         command.process_group(0);
         // The message names only the error kind: the OS text can repeat argv.
-        let mut child =
-            command.spawn().map_err(|error| TransportError::Spawn(error.kind().to_string()))?;
+        let mut child = command
+            .spawn()
+            .map_err(|error| TransportError::Spawn(error.kind().to_string()))?;
         let pid = child.id();
         let closed = || TransportError::Spawn("missing stdio pipe".to_owned());
         let stdin = child.stdin.take().ok_or_else(closed)?;
@@ -361,7 +382,9 @@ mod tests {
     #[tokio::test]
     async fn exchanges_lines_with_a_real_process() {
         let mut transport = ProcessSpawner::default()
-            .spawn(shell("while IFS= read -r line; do printf 'echo:%s\\n' \"$line\"; done"))
+            .spawn(shell(
+                "while IFS= read -r line; do printf 'echo:%s\\n' \"$line\"; done",
+            ))
             .await
             .unwrap();
         transport.send("one\n").await.unwrap();
@@ -394,18 +417,33 @@ mod tests {
     #[tokio::test]
     async fn shutdown_kills_the_whole_process_group() {
         // The child ignores stdin closing and starts a grandchild that would outlive it.
-        let mut transport = ProcessSpawner { close_grace: Duration::from_millis(100) }
-            .spawn(shell("trap '' TERM; sleep 300 & echo $!; exec sleep 300"))
+        let mut transport = ProcessSpawner {
+            close_grace: Duration::from_millis(100),
+        }
+        .spawn(shell("trap '' TERM; sleep 300 & echo $!; exec sleep 300"))
+        .await
+        .unwrap();
+        let grandchild: i32 = transport
+            .recv()
             .await
+            .unwrap()
+            .unwrap()
+            .trim()
+            .parse()
             .unwrap();
-        let grandchild: i32 = transport.recv().await.unwrap().unwrap().trim().parse().unwrap();
         let exit = transport.shutdown().await;
         assert_eq!(exit, ProcessExit::Signal(9));
         let mut gone = false;
         for _ in 0..100 {
-            let stat = std::fs::read_to_string(format!("/proc/{grandchild}/stat")).unwrap_or_default();
+            let stat =
+                std::fs::read_to_string(format!("/proc/{grandchild}/stat")).unwrap_or_default();
             // Gone, or a zombie awaiting its reaper.
-            if stat.is_empty() || stat.rsplit(')').next().is_some_and(|rest| rest.trim_start().starts_with('Z')) {
+            if stat.is_empty()
+                || stat
+                    .rsplit(')')
+                    .next()
+                    .is_some_and(|rest| rest.trim_start().starts_with('Z'))
+            {
                 gone = true;
                 break;
             }
@@ -417,7 +455,10 @@ mod tests {
     #[tokio::test]
     async fn spawn_failure_is_reported_without_argv() {
         let error = ProcessSpawner::default()
-            .spawn(SpawnSpec { command: "/nonexistent/claude-secret".into(), ..Default::default() })
+            .spawn(SpawnSpec {
+                command: "/nonexistent/claude-secret".into(),
+                ..Default::default()
+            })
             .await
             .err()
             .unwrap();
