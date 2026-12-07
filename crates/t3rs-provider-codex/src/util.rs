@@ -157,12 +157,18 @@ mod tests {
     #[test]
     fn compares_versions() {
         assert_eq!(compare_semver_versions("0.154.0", "0.154"), Ordering::Equal);
-        assert_eq!(compare_semver_versions("v0.153.9", "0.154.0"), Ordering::Less);
+        assert_eq!(
+            compare_semver_versions("v0.153.9", "0.154.0"),
+            Ordering::Less
+        );
         assert_eq!(
             compare_semver_versions("1.0.0-alpha.2", "1.0.0-alpha.10"),
             Ordering::Less
         );
-        assert_eq!(compare_semver_versions("1.0.0-rc.1", "1.0.0"), Ordering::Less);
+        assert_eq!(
+            compare_semver_versions("1.0.0-rc.1", "1.0.0"),
+            Ordering::Less
+        );
         assert!(parse_semver("1.x").is_none());
         assert!(parse_semver("").is_none());
     }

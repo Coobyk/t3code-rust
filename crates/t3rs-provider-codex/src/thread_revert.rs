@@ -60,7 +60,10 @@ async fn finish(
     match before_turn_id {
         None => {
             client
-                .request("thread/read", json!({ "threadId": thread_id, "includeTurns": false }))
+                .request(
+                    "thread/read",
+                    json!({ "threadId": thread_id, "includeTurns": false }),
+                )
                 .await
         }
         Some(before_turn_id) => {
@@ -191,12 +194,21 @@ mod tests {
     }
 
     impl RevertClient for FakeHistory {
-        async fn request(&self, method: &'static str, params: Value) -> Result<Value, AppServerError> {
-            self.calls.lock().unwrap().push((method.to_owned(), params.clone()));
+        async fn request(
+            &self,
+            method: &'static str,
+            params: Value,
+        ) -> Result<Value, AppServerError> {
+            self.calls
+                .lock()
+                .unwrap()
+                .push((method.to_owned(), params.clone()));
             if method != "thread/turns/list" {
                 return Ok(json!({"ok": method}));
             }
-            let start: usize = params["cursor"].as_str().map_or(0, |cursor| cursor.parse().unwrap());
+            let start: usize = params["cursor"]
+                .as_str()
+                .map_or(0, |cursor| cursor.parse().unwrap());
             let limit = (params["limit"].as_u64().unwrap() as usize).min(2);
             let end = (start + limit).min(self.turns.len());
             let next = if self.loop_cursor {
@@ -219,7 +231,10 @@ mod tests {
         revert_codex_thread(&history, "thread", 3).await.unwrap();
         assert_eq!(
             history.last_call(),
-            ("thread/revert".into(), json!({"threadId": "thread", "beforeTurnId": "t3"}))
+            (
+                "thread/revert".into(),
+                json!({"threadId": "thread", "beforeTurnId": "t3"})
+            )
         );
         let empty = FakeHistory::new(vec![]);
         revert_codex_thread(&empty, "thread", 2).await.unwrap();
@@ -229,28 +244,38 @@ mod tests {
     #[tokio::test]
     async fn reverts_after_a_kept_turn_and_is_retry_safe() {
         let history = FakeHistory::new(vec!["t5", "t4", "t3", "t2", "t1"]);
-        revert_codex_thread_after_turn(&history, "thread", "t2", 3).await.unwrap();
+        revert_codex_thread_after_turn(&history, "thread", "t2", 3)
+            .await
+            .unwrap();
         assert_eq!(history.last_call().1["beforeTurnId"], "t3");
         let done = FakeHistory::new(vec!["t2", "t1"]);
-        revert_codex_thread_after_turn(&done, "thread", "t2", 3).await.unwrap();
+        revert_codex_thread_after_turn(&done, "thread", "t2", 3)
+            .await
+            .unwrap();
         assert_eq!(done.last_call().0, "thread/read");
         let missing = FakeHistory::new(vec!["t5", "t4"]);
         let error = revert_codex_thread_after_turn(&missing, "thread", "gone", 1)
             .await
             .unwrap_err();
-        assert!(error.to_string().contains("Turn gone is not in Codex thread thread."));
+        assert!(error
+            .to_string()
+            .contains("Turn gone is not in Codex thread thread."));
     }
 
     #[tokio::test]
     async fn reverts_from_known_turns_and_detects_cursor_loops() {
         let history = FakeHistory::new(vec!["t5", "x", "t3", "t2", "t1"]);
         let known = vec!["t3".to_owned(), "t5".to_owned(), "pruned".to_owned()];
-        revert_codex_thread_from_known_turns(&history, "thread", &known).await.unwrap();
+        revert_codex_thread_from_known_turns(&history, "thread", &known)
+            .await
+            .unwrap();
         assert_eq!(history.last_call().1["beforeTurnId"], "t3");
 
         let mut looping = FakeHistory::new(vec!["a", "b", "c"]);
         looping.loop_cursor = true;
-        let error = revert_codex_thread(&looping, "thread", 9).await.unwrap_err();
+        let error = revert_codex_thread(&looping, "thread", 9)
+            .await
+            .unwrap_err();
         assert!(error.to_string().contains("repeated a cursor"));
     }
 }

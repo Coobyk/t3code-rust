@@ -96,7 +96,11 @@ fn rate_limits_to_windows(snapshot: &RateLimitSnapshot) -> Vec<ServerProviderUsa
         (
             "primary",
             &snapshot.primary,
-            if is_monthly_plan { MONTH_MINS } else { SESSION_MINS },
+            if is_monthly_plan {
+                MONTH_MINS
+            } else {
+                SESSION_MINS
+            },
         ),
         ("secondary", &snapshot.secondary, WEEK_MINS),
     ];
@@ -282,7 +286,12 @@ pub fn codex_time_zone(tz: Option<&str>) -> Option<Tz> {
         .and_then(|tz| tz.parse().ok())
 }
 
-fn resolve_local<Z: TimeZone>(zone: &Z, date: NaiveDate, hour: u32, minute: u32) -> Option<DateTime<Utc>> {
+fn resolve_local<Z: TimeZone>(
+    zone: &Z,
+    date: NaiveDate,
+    hour: u32,
+    minute: u32,
+) -> Option<DateTime<Utc>> {
     let naive = date.and_hms_opt(hour, minute, 0)?;
     match zone.from_local_datetime(&naive) {
         LocalResult::Single(value) => Some(value.to_utc()),
@@ -351,7 +360,10 @@ mod tests {
         assert_eq!(paid[0].kind, WindowKind::Session);
         assert_eq!(paid[0].used_percent, 100.0);
         assert_eq!(paid[0].window_duration_mins, Some(300));
-        assert_eq!(paid[0].resets_at.as_deref(), Some("2027-01-15T08:00:00.000Z"));
+        assert_eq!(
+            paid[0].resets_at.as_deref(),
+            Some("2027-01-15T08:00:00.000Z")
+        );
         assert_eq!(paid[1].label, "Weekly");
         assert_eq!(paid[2].id, "individual");
         assert_eq!(paid[2].used_percent, 75.0);
@@ -385,12 +397,19 @@ mod tests {
         .unwrap();
         let limits = codex_rate_limits_to_limits(&response, "2026-01-01T00:00:00.000Z");
         assert_eq!(
-            limits.windows.iter().map(|w| w.id.as_str()).collect::<Vec<_>>(),
+            limits
+                .windows
+                .iter()
+                .map(|w| w.id.as_str())
+                .collect::<Vec<_>>(),
             ["secondary", "primary"]
         );
         let credits = limits.reset_credits.unwrap();
         assert_eq!(credits.available_count, 2);
-        assert_eq!(credits.next_expires_at.as_deref(), Some("2027-01-15T08:00:00.000Z"));
+        assert_eq!(
+            credits.next_expires_at.as_deref(),
+            Some("2027-01-15T08:00:00.000Z")
+        );
     }
 
     #[test]
@@ -447,7 +466,9 @@ mod tests {
     fn parses_reset_prose_in_codex_zone() {
         let zone = codex_time_zone(Some(":America/New_York"));
         assert!(zone.is_some());
-        let failed_at = DateTime::parse_from_rfc3339("2026-07-01T16:00:00Z").unwrap().to_utc();
+        let failed_at = DateTime::parse_from_rfc3339("2026-07-01T16:00:00Z")
+            .unwrap()
+            .to_utc();
         assert_eq!(
             codex_message_reset_at("Limit hit. Try again at 3:37 PM.", failed_at, zone).as_deref(),
             Some("2026-07-01T19:38:00.000Z")

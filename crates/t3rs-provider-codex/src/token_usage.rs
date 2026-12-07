@@ -68,7 +68,9 @@ fn delta(
     current: CumulativeTokenUsage,
     last: CumulativeTokenUsage,
 ) -> CumulativeTokenUsage {
-    let Some(previous) = previous else { return last };
+    let Some(previous) = previous else {
+        return last;
+    };
     if current.input_tokens < previous.input_tokens
         || current.cached_input_tokens < previous.cached_input_tokens
         || current.output_tokens < previous.output_tokens
@@ -79,8 +81,10 @@ fn delta(
     CumulativeTokenUsage {
         input_tokens: current.input_tokens - previous.input_tokens,
         cached_input_tokens: current.cached_input_tokens - previous.cached_input_tokens,
-        cache_creation_tokens: match (current.cache_creation_tokens, previous.cache_creation_tokens)
-        {
+        cache_creation_tokens: match (
+            current.cache_creation_tokens,
+            previous.cache_creation_tokens,
+        ) {
             (Some(current), Some(previous)) if current >= previous => Some(current - previous),
             _ => None,
         },
@@ -106,7 +110,11 @@ impl TurnTokenUsageState {
             self.baseline = Some(current);
             return;
         }
-        let delta = delta(self.baseline, current, CumulativeTokenUsage::from(&usage.last));
+        let delta = delta(
+            self.baseline,
+            current,
+            CumulativeTokenUsage::from(&usage.last),
+        );
         self.baseline = Some(current);
         let accumulator = self.accumulator(turn_id);
         if delta.input_tokens > 0
@@ -120,15 +128,22 @@ impl TurnTokenUsageState {
         accumulator.cached_input_tokens += delta.cached_input_tokens;
         accumulator.output_tokens += delta.output_tokens;
         accumulator.reasoning_tokens += delta.reasoning_tokens;
-        accumulator.cache_creation_tokens =
-            match (accumulator.cache_creation_tokens, delta.cache_creation_tokens) {
-                (Some(total), Some(delta)) => Some(total + delta),
-                _ => None,
-            };
+        accumulator.cache_creation_tokens = match (
+            accumulator.cache_creation_tokens,
+            delta.cache_creation_tokens,
+        ) {
+            (Some(total), Some(delta)) => Some(total + delta),
+            _ => None,
+        };
     }
 
     /// `model` is the thread model Codex last reported, which a reroute replaces.
-    pub fn complete(&mut self, turn_id: &str, completed: bool, model: Option<&str>) -> TurnTokenUsage {
+    pub fn complete(
+        &mut self,
+        turn_id: &str,
+        completed: bool,
+        model: Option<&str>,
+    ) -> TurnTokenUsage {
         let usage = self.by_turn_id.remove(turn_id);
         if self.active_turn_id.as_deref() == Some(turn_id) {
             self.active_turn_id = None;
@@ -158,7 +173,9 @@ impl TurnTokenUsageState {
                 if completed {
                     TurnTokenUsage::Complete(TurnTokenUsageComplete {
                         usage_scope: MainAgentLiteral,
-                        cached_input_tokens: Some(usage.input_tokens.min(usage.cached_input_tokens)),
+                        cached_input_tokens: Some(
+                            usage.input_tokens.min(usage.cached_input_tokens),
+                        ),
                         cache_creation_tokens: usage
                             .cache_creation_tokens
                             .map(|cache| usage.input_tokens.min(cache)),
@@ -215,10 +232,19 @@ mod tests {
     fn accumulates_deltas_against_the_thread_baseline() {
         let mut state = TurnTokenUsageState::new();
         // A late update from an earlier turn only moves the baseline.
-        state.accumulate("old", &usage(breakdown(100, 10, 20, 5), breakdown(100, 10, 20, 5)));
+        state.accumulate(
+            "old",
+            &usage(breakdown(100, 10, 20, 5), breakdown(100, 10, 20, 5)),
+        );
         state.active_turn_id = Some("t1".into());
-        state.accumulate("t1", &usage(breakdown(150, 30, 35, 9), breakdown(50, 20, 15, 4)));
-        state.accumulate("t1", &usage(breakdown(180, 30, 40, 9), breakdown(30, 0, 5, 0)));
+        state.accumulate(
+            "t1",
+            &usage(breakdown(150, 30, 35, 9), breakdown(50, 20, 15, 4)),
+        );
+        state.accumulate(
+            "t1",
+            &usage(breakdown(180, 30, 40, 9), breakdown(30, 0, 5, 0)),
+        );
         match state.complete("t1", true, None) {
             TurnTokenUsage::Complete(done) => {
                 assert_eq!(done.input_tokens, 80);
@@ -234,7 +260,10 @@ mod tests {
     fn complete_reports_clamped_totals() {
         let mut state = TurnTokenUsageState::new();
         state.active_turn_id = Some("t1".into());
-        state.accumulate("t1", &usage(breakdown(50, 80, 15, 40), breakdown(50, 80, 15, 40)));
+        state.accumulate(
+            "t1",
+            &usage(breakdown(50, 80, 15, 40), breakdown(50, 80, 15, 40)),
+        );
         match state.complete("t1", true, Some("gpt-x")) {
             TurnTokenUsage::Complete(done) => {
                 assert_eq!(done.input_tokens, 50);
@@ -251,7 +280,10 @@ mod tests {
     #[test]
     fn counter_reset_falls_back_to_last_and_interrupt_is_partial() {
         let mut state = TurnTokenUsageState::new();
-        state.accumulate("old", &usage(breakdown(1000, 0, 500, 0), breakdown(1, 0, 1, 0)));
+        state.accumulate(
+            "old",
+            &usage(breakdown(1000, 0, 500, 0), breakdown(1, 0, 1, 0)),
+        );
         state.active_turn_id = Some("t2".into());
         state.accumulator("t2").has_subagents = true;
         // Totals went backwards (e.g. compaction): use `last`.
@@ -274,7 +306,10 @@ mod tests {
         let mut state = TurnTokenUsageState::new();
         match state.complete("none", true, None) {
             TurnTokenUsage::Partial(done) => {
-                assert_eq!(done.usage_status, TurnTokenUsagePartialUsageStatus::Unavailable);
+                assert_eq!(
+                    done.usage_status,
+                    TurnTokenUsagePartialUsageStatus::Unavailable
+                );
                 assert_eq!(done.input_tokens, None);
                 assert!(!done.has_subagents);
             }

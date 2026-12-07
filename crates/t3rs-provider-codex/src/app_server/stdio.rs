@@ -91,11 +91,7 @@ fn is_error_line(line: &str) -> bool {
 fn is_exit_summary(line: &str) -> bool {
     let lower = line.to_ascii_lowercase();
     let trimmed = lower.strip_suffix('.').unwrap_or(&lower);
-    let digits = trimmed
-        .bytes()
-        .rev()
-        .take_while(u8::is_ascii_digit)
-        .count();
+    let digits = trimmed.bytes().rev().take_while(u8::is_ascii_digit).count();
     if digits == 0 {
         return false;
     }
@@ -262,7 +258,9 @@ pub fn spawn_app_server(options: &SpawnOptions) -> Result<SpawnedAppServer, AppS
     if let Some(env) = &options.env {
         command.envs(env);
     }
-    let mut child = command.spawn().map_err(|cause| spawn_error(cause.to_string()))?;
+    let mut child = command
+        .spawn()
+        .map_err(|cause| spawn_error(cause.to_string()))?;
     let pid = child.id();
     let (Some(stdin), Some(stdout), Some(stderr)) =
         (child.stdin.take(), child.stdout.take(), child.stderr.take())

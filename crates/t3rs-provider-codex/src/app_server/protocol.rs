@@ -136,11 +136,16 @@ impl Drop for Protocol {
         for task in &self.tasks {
             task.abort();
         }
-        self.shared.finish_termination(AppServerError::InputStreamEnded);
+        self.shared
+            .finish_termination(AppServerError::InputStreamEnded);
     }
 }
 
-fn response_message(id: &RequestId, result: Option<Value>, error: Option<ProtocolErrorShape>) -> Value {
+fn response_message(
+    id: &RequestId,
+    result: Option<Value>,
+    error: Option<ProtocolErrorShape>,
+) -> Value {
     let mut message = Map::new();
     message.insert("id".into(), serde_json::to_value(id).unwrap_or(Value::Null));
     if let Some(result) = result {
@@ -240,7 +245,9 @@ impl Shared {
         if let Some(failure) = self.failure() {
             return Err(failure);
         }
-        self.log(LogDirection::Outgoing, LogStage::Decoded, || message.clone());
+        self.log(LogDirection::Outgoing, LogStage::Decoded, || {
+            message.clone()
+        });
         let mut encoded = serde_json::to_string(&message).map_err(|cause| {
             ProtocolParseError::from_serde(
                 ParseOperation::EncodeWireMessage,
@@ -281,26 +288,25 @@ impl Shared {
         let Some(pending) = self.pending.lock().unwrap().remove(&request_id) else {
             return;
         };
-        let outcome = match message.get("error") {
-            Some(error) if !error.is_null() => {
-                match serde_json::from_value::<ProtocolErrorShape>(error.clone()) {
-                    Ok(error) => Err(AppServerError::Request(RequestError::from_protocol_error(
-                        error,
-                        &pending.method,
-                        &request_id,
-                    ))),
-                    Err(cause) => Err(AppServerError::ProtocolParse(
-                        ProtocolParseError::from_serde(
-                            ParseOperation::DecodeResponsePayload,
-                            &cause,
-                            Some(&pending.method),
-                            Some(&request_id),
-                        ),
-                    )),
+        let outcome =
+            match message.get("error") {
+                Some(error) if !error.is_null() => {
+                    match serde_json::from_value::<ProtocolErrorShape>(error.clone()) {
+                        Ok(error) => Err(AppServerError::Request(
+                            RequestError::from_protocol_error(error, &pending.method, &request_id),
+                        )),
+                        Err(cause) => Err(AppServerError::ProtocolParse(
+                            ProtocolParseError::from_serde(
+                                ParseOperation::DecodeResponsePayload,
+                                &cause,
+                                Some(&pending.method),
+                                Some(&request_id),
+                            ),
+                        )),
+                    }
                 }
-            }
-            _ => Ok(message.get("result").cloned().unwrap_or(Value::Null)),
-        };
+                _ => Ok(message.get("result").cloned().unwrap_or(Value::Null)),
+            };
         let _ = pending.sender.send(outcome);
     }
 
@@ -337,10 +343,9 @@ impl Shared {
             };
             let sent = match outcome {
                 Ok(result) => shared.respond(&id, result),
-                Err(error) => shared.respond_error(
-                    &id,
-                    &RequestError::from_app_server_error(error, &method),
-                ),
+                Err(error) => {
+                    shared.respond_error(&id, &RequestError::from_app_server_error(error, &method))
+                }
             };
             shared.request_handlers.lock().unwrap().remove(&id);
             if let Err(error) = sent {
@@ -416,14 +421,22 @@ impl Shared {
             Value::String(line.to_owned())
         });
         let decoded: Value = serde_json::from_str(line).map_err(|cause| {
-            let error =
-                ProtocolParseError::from_serde(ParseOperation::DecodeWireMessage, &cause, None, None);
-            self.log(LogDirection::Incoming, LogStage::DecodeFailed, || {
-                serde_json::json!({ "operation": error.operation.as_str() })
-            });
+            let error = ProtocolParseError::from_serde(
+                ParseOperation::DecodeWireMessage,
+                &cause,
+                None,
+                None,
+            );
+            self.log(
+                LogDirection::Incoming,
+                LogStage::DecodeFailed,
+                || serde_json::json!({ "operation": error.operation.as_str() }),
+            );
             error
         })?;
-        self.log(LogDirection::Incoming, LogStage::Decoded, || decoded.clone());
+        self.log(LogDirection::Incoming, LogStage::Decoded, || {
+            decoded.clone()
+        });
         self.route_message(decoded, notifications)
     }
 
@@ -567,7 +580,11 @@ impl Protocol {
 
     /// Sends a request and waits for its response. Cancel-safe: dropping the
     /// future forgets the pending request.
-    pub async fn request(&self, method: &str, params: Option<Value>) -> Result<Value, AppServerError> {
+    pub async fn request(
+        &self,
+        method: &str,
+        params: Option<Value>,
+    ) -> Result<Value, AppServerError> {
         struct Forget<'a>(&'a Shared, String);
         impl Drop for Forget<'_> {
             fn drop(&mut self) {
@@ -619,7 +636,11 @@ impl Protocol {
         self.shared.respond(id, result)
     }
 
-    pub fn respond_error(&self, id: &RequestId, error: &RequestError) -> Result<(), AppServerError> {
+    pub fn respond_error(
+        &self,
+        id: &RequestId,
+        error: &RequestError,
+    ) -> Result<(), AppServerError> {
         self.shared.respond_error(id, error)
     }
 
@@ -630,11 +651,17 @@ impl Protocol {
 
     /// Resolves when the protocol has terminated.
     pub async fn terminated(&self) -> AppServerError {
-        let mut terminated = self.shared.terminated.subscribe();
-        let _ = terminated.wait_for(|done| *done).await;
-        self.shared
-            .failure()
-            .unwrap_or(AppServerError::InputStreamEnded)
+        self.termination().await
+    }
+
+    /// [`Self::terminated`] as a future that does not borrow the protocol.
+    pub fn termination(&self) -> impl Future<Output = AppServerError> + Send + 'static {
+        let shared = Arc::clone(&self.shared);
+        async move {
+            let mut terminated = shared.terminated.subscribe();
+            let _ = terminated.wait_for(|done| *done).await;
+            shared.failure().unwrap_or(AppServerError::InputStreamEnded)
+        }
     }
 
     /// Stops the protocol, failing pending requests with `error`.

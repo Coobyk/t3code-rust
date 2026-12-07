@@ -148,7 +148,8 @@ mod tests {
 
     #[test]
     fn classifies_codes_in_every_carrier() {
-        let bare = classify_codex_managed_error(&json!("chatpass_v2_scope_not_authorized")).unwrap();
+        let bare =
+            classify_codex_managed_error(&json!("chatpass_v2_scope_not_authorized")).unwrap();
         assert_eq!(bare.code, "chatpass_v2_scope_not_authorized");
         assert!(!bare.usage_limit);
 

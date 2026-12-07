@@ -98,7 +98,10 @@ fn persistence_decision(value: &str) -> Option<ProviderApprovalDecision> {
 }
 
 /// The form's fields, or `None` when the request has no usable form.
-fn form_fields(mode: &str, requested_schema: Option<&Value>) -> Option<(Vec<(String, FormField)>, Vec<String>)> {
+fn form_fields(
+    mode: &str,
+    requested_schema: Option<&Value>,
+) -> Option<(Vec<(String, FormField)>, Vec<String>)> {
     if mode == "url" {
         return None;
     }
@@ -145,8 +148,10 @@ fn is_persistence_field(key: &str, field: &FormField) -> bool {
 static ALLOW_APP: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^Allow ChatGPT to use (.+?)\?$").expect("valid regex"));
 static ACCEPT_ONCE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^(?:once|accept|approve|allow)(?:[_\s-]*(?:once(?:[_\s-]*only)?|this[_\s-]*time))?$")
-        .expect("valid regex")
+    Regex::new(
+        r"(?i)^(?:once|accept|approve|allow)(?:[_\s-]*(?:once(?:[_\s-]*only)?|this[_\s-]*time))?$",
+    )
+    .expect("valid regex")
 });
 
 #[derive(Debug, Clone, PartialEq)]
@@ -234,13 +239,22 @@ pub fn describe_mcp_elicitation(
         option(ProviderApprovalDecision::Cancel, "Cancel"),
         option(ProviderApprovalDecision::Decline, "Decline"),
     ];
-    if let Some(label) = session_label.filter(|_| accepts(ProviderApprovalDecision::AcceptForSession))
+    if let Some(label) =
+        session_label.filter(|_| accepts(ProviderApprovalDecision::AcceptForSession))
     {
-        let label = if label.is_empty() { "Always allow this session" } else { &label };
+        let label = if label.is_empty() {
+            "Always allow this session"
+        } else {
+            &label
+        };
         options.push(option(ProviderApprovalDecision::AcceptForSession, label));
     }
     if let Some(label) = always_label.filter(|_| accepts(ProviderApprovalDecision::AcceptAlways)) {
-        let label = if label.is_empty() { "Always allow" } else { &label };
+        let label = if label.is_empty() {
+            "Always allow"
+        } else {
+            &label
+        };
         options.push(option(ProviderApprovalDecision::AcceptAlways, label));
     }
     options.push(option(ProviderApprovalDecision::Accept, "Approve"));
@@ -346,7 +360,13 @@ mod tests {
         assert_eq!(described.app_name, "Linear");
         assert_eq!(
             decisions(&described),
-            ["cancel", "decline", "acceptForSession", "acceptAlways", "accept"]
+            [
+                "cancel",
+                "decline",
+                "acceptForSession",
+                "acceptAlways",
+                "accept"
+            ]
         );
         assert_eq!(described.options[2].label, "Always allow this session");
 
@@ -374,14 +394,24 @@ mod tests {
         let described = describe_mcp_elicitation(&payload);
         assert_eq!(
             decisions(&described),
-            ["cancel", "decline", "acceptForSession", "acceptAlways", "accept"]
+            [
+                "cancel",
+                "decline",
+                "acceptForSession",
+                "acceptAlways",
+                "accept"
+            ]
         );
         assert_eq!(described.options[2].label, "This chat");
-        let once = to_mcp_elicitation_response("form", Some(&schema), ProviderApprovalDecision::Accept);
+        let once =
+            to_mcp_elicitation_response("form", Some(&schema), ProviderApprovalDecision::Accept);
         assert_eq!(once.content, Some(json!({"approval": "allow_once"})));
         assert_eq!(once.meta, None);
-        let always =
-            to_mcp_elicitation_response("form", Some(&schema), ProviderApprovalDecision::AcceptAlways);
+        let always = to_mcp_elicitation_response(
+            "form",
+            Some(&schema),
+            ProviderApprovalDecision::AcceptAlways,
+        );
         assert_eq!(always.content, Some(json!({"approval": "allow_always"})));
         assert_eq!(always.meta, Some(json!({"persist": "always"})));
     }
@@ -395,15 +425,24 @@ mod tests {
             },
             "required": ["remember", "note"]
         });
-        let accept = to_mcp_elicitation_response("form", Some(&schema), ProviderApprovalDecision::Accept);
-        assert_eq!(accept.content, Some(json!({"remember": false, "note": "ok"})));
+        let accept =
+            to_mcp_elicitation_response("form", Some(&schema), ProviderApprovalDecision::Accept);
+        assert_eq!(
+            accept.content,
+            Some(json!({"remember": false, "note": "ok"}))
+        );
         let described = describe_mcp_elicitation(&request(Value::Null, schema, "form"));
         assert_eq!(described.options[2].label, "Always allow this tool");
 
-        let unanswerable = json!({"properties": {"name": {"type": "string"}}, "required": ["name"]});
+        let unanswerable =
+            json!({"properties": {"name": {"type": "string"}}, "required": ["name"]});
         assert_eq!(
-            to_mcp_elicitation_response("form", Some(&unanswerable), ProviderApprovalDecision::Accept)
-                .action,
+            to_mcp_elicitation_response(
+                "form",
+                Some(&unanswerable),
+                ProviderApprovalDecision::Accept
+            )
+            .action,
             "cancel"
         );
     }
@@ -418,7 +457,8 @@ mod tests {
             to_mcp_elicitation_response("url", None, ProviderApprovalDecision::Decline).action,
             "decline"
         );
-        let no_form = to_mcp_elicitation_response("form", None, ProviderApprovalDecision::AcceptForSession);
+        let no_form =
+            to_mcp_elicitation_response("form", None, ProviderApprovalDecision::AcceptForSession);
         assert_eq!(no_form.action, "accept");
         assert_eq!(no_form.content, None);
         assert_eq!(no_form.meta, Some(json!({"persist": "session"})));

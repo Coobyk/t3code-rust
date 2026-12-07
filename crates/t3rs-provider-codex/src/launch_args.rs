@@ -7,10 +7,7 @@ use crate::util::{compare_semver_versions, parse_semver, tokenize_cli_args};
 pub const T3CODE_CODEX_LAUNCH_ARGS_ENV: &str = "T3CODE_CODEX_LAUNCH_ARGS";
 
 /// The environment override wins over the configured launch arguments.
-pub fn resolve_codex_launch_args(
-    launch_args: Option<&str>,
-    env_override: Option<&str>,
-) -> String {
+pub fn resolve_codex_launch_args(launch_args: Option<&str>, env_override: Option<&str>) -> String {
     fn non_blank(value: Option<&str>) -> Option<&str> {
         value.filter(|value| !value.trim().is_empty())
     }
@@ -175,8 +172,14 @@ mod tests {
 
     #[test]
     fn override_wins_when_non_blank() {
-        assert_eq!(resolve_codex_launch_args(Some("-c a=1"), Some("  ")), "-c a=1");
-        assert_eq!(resolve_codex_launch_args(Some("-c a=1"), Some("--oss")), "--oss");
+        assert_eq!(
+            resolve_codex_launch_args(Some("-c a=1"), Some("  ")),
+            "-c a=1"
+        );
+        assert_eq!(
+            resolve_codex_launch_args(Some("-c a=1"), Some("--oss")),
+            "--oss"
+        );
         assert_eq!(resolve_codex_launch_args(Some(" "), None), "");
     }
 
@@ -184,7 +187,13 @@ mod tests {
     fn app_server_args_respect_strict_config() {
         assert_eq!(
             codex_app_server_args(Some("-c model=x"), None),
-            ["app-server", "-c", "thread_unload_delay_secs=0", "-c", "model=x"]
+            [
+                "app-server",
+                "-c",
+                "thread_unload_delay_secs=0",
+                "-c",
+                "model=x"
+            ]
         );
         assert_eq!(
             codex_app_server_args(Some("--strict-config"), None),
@@ -196,7 +205,12 @@ mod tests {
         );
         assert_eq!(
             codex_app_server_args(Some("--strict-config"), Some("0.154.0")),
-            ["app-server", "-c", "thread_unload_delay_secs=0", "--strict-config"]
+            [
+                "app-server",
+                "-c",
+                "thread_unload_delay_secs=0",
+                "--strict-config"
+            ]
         );
         assert_eq!(
             codex_app_server_args(Some("--strict-config"), Some("nightly")),
@@ -210,11 +224,26 @@ mod tests {
         let args = "--strict-config -cmodel=x -p work --enable hooks --enable=apps --enable other --sandbox danger --profile";
         assert_eq!(
             codex_exec_launch_args(Some(args)),
-            ["--strict-config", "-c=model=x", "-p", "work", "--enable", "other"]
+            [
+                "--strict-config",
+                "-c=model=x",
+                "-p",
+                "work",
+                "--enable",
+                "other"
+            ]
         );
         assert_eq!(
             codex_mcp_list_launch_args(Some(args)),
-            ["-c=model=x", "-p", "work", "--enable", "hooks", "--enable", "other"]
+            [
+                "-c=model=x",
+                "-p",
+                "work",
+                "--enable",
+                "hooks",
+                "--enable",
+                "other"
+            ]
         );
         assert_eq!(
             codex_exec_launch_args(Some("--local-provider=ollama --oss -c -x")),

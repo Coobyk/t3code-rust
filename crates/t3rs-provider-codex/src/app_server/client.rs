@@ -175,7 +175,11 @@ impl CodexAppServerClient {
         R: DeserializeOwned,
     {
         let params = serde_json::to_value(params).map_err(|cause| {
-            RequestError::invalid_payload(method, RequestOperation::EncodePayload, &cause.to_string())
+            RequestError::invalid_payload(
+                method,
+                RequestOperation::EncodePayload,
+                &cause.to_string(),
+            )
         })?;
         let result = self.protocol.request(method, Some(params)).await?;
         serde_json::from_value(result).map_err(|cause| {

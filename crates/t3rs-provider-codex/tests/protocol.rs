@@ -53,7 +53,10 @@ async fn routes_responses_to_their_requests() {
         async move { protocol.request("a", Some(json!({"x": 1}))).await }
     });
     let request_a = peer.read().await;
-    assert_eq!(request_a, json!({"id": 1, "method": "a", "params": {"x": 1}}));
+    assert_eq!(
+        request_a,
+        json!({"id": 1, "method": "a", "params": {"x": 1}})
+    );
     let second = tokio::spawn({
         let protocol = Arc::clone(&protocol);
         async move { protocol.request("b", None).await }
@@ -63,7 +66,9 @@ async fn routes_responses_to_their_requests() {
 
     // Answer out of order, with a blank line and CRLF framing mixed in.
     peer.writer
-        .write_all(b"\n{\"id\":2,\"error\":{\"code\":-32600,\"message\":\"nope\",\"data\":[1]}}\r\n")
+        .write_all(
+            b"\n{\"id\":2,\"error\":{\"code\":-32600,\"message\":\"nope\",\"data\":[1]}}\r\n",
+        )
         .await
         .unwrap();
     peer.write(json!({"id": 1, "result": {"ok": true}})).await;
@@ -184,7 +189,8 @@ async fn client_dispatches_requests_and_ordered_notifications() {
     });
 
     for n in 0..3 {
-        peer.write(json!({"method": "tick", "params": {"n": n}})).await;
+        peer.write(json!({"method": "tick", "params": {"n": n}}))
+            .await;
     }
     done.notified().await;
     assert_eq!(*seen.lock().unwrap(), vec![0, 1, 2]);
