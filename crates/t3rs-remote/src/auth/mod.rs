@@ -2,6 +2,7 @@
 
 pub mod dev_auth;
 pub mod dpop;
+pub mod environment;
 pub mod error;
 pub mod pairing;
 pub mod policy;
