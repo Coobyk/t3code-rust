@@ -10,4 +10,3 @@ t3rs-contracts = { path = "../t3rs-contracts" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-tracing.workspace = true
