@@ -12,3 +12,14 @@ serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 tokio.workspace = true
+uuid.workspace = true
+base64 = "0.22"
+hmac = "0.12"
+sha2 = "0.10"
+percent-encoding = "2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
