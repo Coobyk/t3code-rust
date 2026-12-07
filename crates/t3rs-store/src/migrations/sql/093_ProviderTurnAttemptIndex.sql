@@ -1,0 +1,2 @@
+CREATE INDEX orchestration_v2_projection_provider_turns_attempt_idx
+ON orchestration_v2_projection_provider_turns(run_attempt_id)

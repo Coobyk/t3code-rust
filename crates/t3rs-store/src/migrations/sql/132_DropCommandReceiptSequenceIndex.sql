@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS idx_orch_command_receipts_sequence
