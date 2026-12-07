@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 t3rs-contracts = { path = "../t3rs-contracts" }
+t3rs-core = { path = "../t3rs-core" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

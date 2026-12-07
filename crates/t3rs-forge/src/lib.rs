@@ -9,11 +9,16 @@
 //! - [`provider`], [`issue_tracker`], [`host`], [`rate_limit`] and [`discovery`] are the ports a
 //!   server wires side effects through.
 
+pub mod checks;
 pub mod definition;
 pub mod definitions;
+pub mod diff_revisions;
 pub mod git_remote;
+pub mod merge_message;
+pub mod rate_limit;
 pub mod registry;
 pub mod text;
+pub mod thread_pull_requests;
 
 pub mod prelude {
     pub use crate::definition::*;
