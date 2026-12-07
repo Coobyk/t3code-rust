@@ -2,8 +2,11 @@
 
 pub mod adapter;
 pub mod cause;
+pub mod env;
 pub mod failure;
 pub mod ids;
+pub mod process_group;
+pub mod protocol_logging;
 pub mod time;
 pub mod usage_limits;
 
