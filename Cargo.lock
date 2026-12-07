@@ -4746,13 +4746,19 @@ dependencies = [
 name = "t3rs-provider-extra"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "chrono",
+ "libc",
  "serde",
  "serde_json",
+ "sha2",
  "t3rs-contracts",
  "t3rs-provider-core",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "uuid",
 ]
 
 [[package]]
