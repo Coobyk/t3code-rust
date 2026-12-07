@@ -1,5 +1,5 @@
 //! Codex provider adapter.
+//!
+//! Ownership boundaries are documented in the repository `REWRITE.md`.
 
-pub mod prelude {
-    pub use t3rs_contracts::*;
-}
+pub mod app_server;
