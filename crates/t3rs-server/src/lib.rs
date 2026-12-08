@@ -7,6 +7,7 @@ pub mod host;
 pub mod http;
 pub mod lifecycle;
 pub mod projects;
+pub mod review;
 pub mod rpc;
 pub mod runtime_state;
 pub mod server_config;
