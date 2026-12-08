@@ -19,6 +19,7 @@ tower.workspace = true
 tower-http.workspace = true
 futures.workspace = true
 chrono.workspace = true
+uuid.workspace = true
 t3rs-core = { path = "../t3rs-core" }
 t3rs-store = { path = "../t3rs-store" }
 t3rs-provider-core = { path = "../t3rs-provider-core" }
