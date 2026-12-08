@@ -8,12 +8,14 @@
 use std::cmp::min;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::process::Command;
 
 use ignore::{DirEntry, WalkBuilder};
 use serde_json::{json, Value};
 use t3rs_contracts::{
-    ProjectListEntriesInput, ProjectReadFileInput, ProjectSearchContentsInput,
-    ProjectSearchEntriesInput, ProjectSearchEntriesInputKind, ProjectWriteFileInput,
+    ProjectListEntriesInput, ProjectListIgnoredFilesInput, ProjectReadFileInput,
+    ProjectSearchContentsInput, ProjectSearchEntriesInput, ProjectSearchEntriesInputKind,
+    ProjectWriteFileInput,
 };
 
 use crate::rpc::server::{decode_payload, RpcCall, RpcError, RpcReply, RpcRouter};
@@ -281,6 +283,55 @@ fn list_entries(input: ProjectListEntriesInput) -> Result<RpcReply, RpcError> {
     RpcReply::value(json!({"entries": entries, "truncated": false}))
 }
 
+fn list_ignored_files(input: ProjectListIgnoredFilesInput) -> Result<RpcReply, RpcError> {
+    let tag = "ProjectListEntriesError";
+    let root = root(&input.cwd, tag)?;
+    let query = input.query.unwrap_or_default().to_lowercase();
+    // `--directory` reports ignored-only folders as a trailing-slash entry; those are build
+    // folders, not configuration files a user can copy. `-z` preserves arbitrary file names.
+    let output = Command::new("git")
+        .arg("-c")
+        .arg("core.fsmonitor=false")
+        .arg("ls-files")
+        .args([
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+            "--no-empty-directory",
+            "-z",
+        ])
+        .current_dir(&root)
+        .output();
+    let Ok(output) = output else {
+        return RpcReply::value(json!({"files": [], "truncated": false}));
+    };
+    if !output.status.success() {
+        return RpcReply::value(json!({"files": [], "truncated": false}));
+    }
+    let mut paths = output
+        .stdout
+        .split(|byte| *byte == 0)
+        .filter_map(|entry| std::str::from_utf8(entry).ok())
+        .filter(|entry| !entry.is_empty() && !entry.ends_with('/'))
+        .filter(|entry| entry.to_lowercase().contains(&query))
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    paths.sort();
+    let truncated = paths.len() > 200;
+    paths.truncate(200);
+    let files = paths
+        .into_iter()
+        .filter_map(|relative| {
+            let metadata = fs::symlink_metadata(root.join(&relative)).ok()?;
+            metadata
+                .is_file()
+                .then(|| json!({"path": relative, "byteLength": metadata.len()}))
+        })
+        .collect::<Vec<_>>();
+    RpcReply::value(json!({"files": files, "truncated": truncated}))
+}
+
 fn walk_entries(cwd: &str) -> Result<Vec<(String, &'static str, bool)>, RpcError> {
     let root = root(cwd, "ProjectSearchEntriesError")?;
     let mut output = Vec::new();
@@ -453,6 +504,11 @@ pub fn register(router: &mut RpcRouter<()>) {
         "projects.listEntries",
         ProjectListEntriesInput,
         list_entries
+    );
+    method!(
+        "projects.listIgnoredFiles",
+        ProjectListIgnoredFilesInput,
+        list_ignored_files
     );
     method!(
         "projects.searchEntries",
