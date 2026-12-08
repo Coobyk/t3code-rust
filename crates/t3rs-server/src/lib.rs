@@ -13,6 +13,7 @@ pub mod server_config;
 pub mod startup;
 pub mod terminals;
 pub mod vcs;
+pub mod workspace;
 pub mod ws_route;
 
 pub mod prelude {

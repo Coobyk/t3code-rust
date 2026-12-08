@@ -87,6 +87,7 @@ pub fn dev_rpc_router() -> Arc<RpcRouter<()>> {
         &mut router,
         crate::server_config::ServerConfigManager::new(),
     );
+    crate::workspace::register(&mut router);
     Arc::new(router)
 }
 
