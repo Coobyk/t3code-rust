@@ -9,6 +9,7 @@ pub mod lifecycle;
 pub mod projects;
 pub mod rpc;
 pub mod runtime_state;
+pub mod server_config;
 pub mod startup;
 pub mod terminals;
 pub mod vcs;
