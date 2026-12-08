@@ -89,6 +89,10 @@ pub fn dev_rpc_router() -> Arc<RpcRouter<()>> {
     );
     crate::workspace::register(&mut router);
     crate::review::register(&mut router);
+    crate::orchestration::register(
+        &mut router,
+        crate::orchestration::OrchestrationStore::default(),
+    );
     Arc::new(router)
 }
 
