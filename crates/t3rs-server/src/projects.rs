@@ -6,7 +6,8 @@
 //! still being ported.
 
 use std::cmp::min;
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
@@ -109,20 +110,51 @@ fn resolve_write(root: &Path, relative: &str, cwd: &str) -> Result<(PathBuf, Str
     if clean.as_os_str().is_empty() {
         return Err(workspace_error(tag, cwd, "Cannot write the workspace root"));
     }
+    // Never write into Git metadata: hooks and config can execute later.
+    if clean
+        .components()
+        .any(|part| matches!(part, Component::Normal(name) if name == ".git"))
+    {
+        return Err(fail(
+            tag,
+            format!("Path '{relative}' resolves outside the workspace root"),
+            json!({"cwd": cwd, "relativePath": relative, "failure": "resolved_path_outside_root"}),
+        ));
+    }
     let target = root.join(&clean);
-    // Find the nearest existing ancestor. Missing descendants may be created, but every
-    // existing ancestor must canonicalize inside the workspace so symlinks cannot escape it.
-    let mut ancestor = target.parent().unwrap_or(root).to_path_buf();
-    let canonical_parent = loop {
+    // Resolve the nearest existing ancestor, then append the still-missing suffix. This mirrors
+    // upstream: missing descendants may be created, but a dangling symlink is an error rather
+    // than a path that can be replaced safely.
+    let mut ancestor = target.clone();
+    let mut missing = Vec::new();
+    let mut real_target = loop {
         match ancestor.canonicalize() {
-            Ok(canonical) => break canonical,
+            Ok(mut real) => {
+                for part in missing.iter().rev() {
+                    real.push(part);
+                }
+                break real;
+            }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                if !ancestor.pop() {
+                if fs::symlink_metadata(&ancestor).is_ok() {
                     return Err(workspace_error(
                         tag,
                         cwd,
-                        format!("Parent directory cannot be resolved: {error}"),
+                        format!("Path '{relative}' contains a dangling symlink"),
                     ));
+                }
+                match ancestor.file_name().map(|name| name.to_os_string()) {
+                    Some(name) => {
+                        missing.push(name);
+                        ancestor.pop();
+                    }
+                    None => {
+                        return Err(workspace_error(
+                            tag,
+                            cwd,
+                            format!("Parent directory cannot be resolved: {error}"),
+                        ))
+                    }
                 }
             }
             Err(error) => {
@@ -134,14 +166,28 @@ fn resolve_write(root: &Path, relative: &str, cwd: &str) -> Result<(PathBuf, Str
             }
         }
     };
-    if !canonical_parent.starts_with(root) {
+    // If the final path exists as a symlink, writes go to its resolved target only when that
+    // target stays inside the workspace. The actual write uses O_NOFOLLOW on the resolved path.
+    if fs::symlink_metadata(&target)
+        .map(|metadata| metadata.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        real_target = target.canonicalize().map_err(|error| {
+            workspace_error(
+                tag,
+                cwd,
+                format!("Path '{relative}' contains a dangling symlink: {error}"),
+            )
+        })?;
+    }
+    if !real_target.starts_with(root) {
         return Err(fail(
             tag,
             format!("Path '{relative}' resolves outside the workspace root"),
             json!({"cwd": cwd, "relativePath": relative, "failure": "resolved_path_outside_root"}),
         ));
     }
-    Ok((target, clean.to_string_lossy().replace('\\', "/")))
+    Ok((real_target, clean.to_string_lossy().replace('\\', "/")))
 }
 
 fn entry_kind(entry: &DirEntry) -> Option<&'static str> {
@@ -158,25 +204,49 @@ fn entry_kind(entry: &DirEntry) -> Option<&'static str> {
 fn read_file(input: ProjectReadFileInput) -> Result<RpcReply, RpcError> {
     let tag = "ProjectReadFileError";
     let root = root(&input.cwd, tag)?;
-    let (path, relative) = resolve_existing(&root, &input.relative_path, tag, &input.cwd)?;
-    if !path.is_file() {
-        if input.allow_missing == Some(true) {
-            return RpcReply::value(json!({
-                "relativePath": relative,
-                "contents": "",
-                "byteLength": 0,
-                "truncated": false,
-                "exists": false,
-            }))
-            .map_err(|error| error);
+    let clean = clean_relative(&input.relative_path, tag, &input.cwd)?;
+    let relative = clean.to_string_lossy().replace('\\', "/");
+    let logical = root.join(&clean);
+    let absent = || {
+        RpcReply::value(json!({
+            "relativePath": relative,
+            "contents": "",
+            "byteLength": 0,
+            "truncated": false,
+            "exists": false,
+        }))
+    };
+    let real = match logical.canonicalize() {
+        Ok(real) => real,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            if input.allow_missing == Some(true) {
+                // A dangling link exists but cannot resolve; it is not an absent file.
+                if fs::symlink_metadata(&logical).is_err() {
+                    return absent();
+                }
+            }
+            return Err(workspace_error(
+                tag,
+                &input.cwd,
+                format!("Path '{}' cannot be resolved: {error}", input.relative_path),
+            ));
         }
+        Err(error) => {
+            return Err(workspace_error(
+                tag,
+                &input.cwd,
+                format!("Path '{}' cannot be resolved: {error}", input.relative_path),
+            ))
+        }
+    };
+    if !real.is_file() {
         return Err(fail(
             tag,
             format!("Path '{}' is not a file", input.relative_path),
             json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "path_not_file"}),
         ));
     }
-    let bytes = fs::read(&path).map_err(|error| {
+    let bytes = fs::read(&real).map_err(|error| {
         workspace_error(
             tag,
             &input.cwd,
@@ -195,19 +265,34 @@ fn read_file(input: ProjectReadFileInput) -> Result<RpcReply, RpcError> {
             json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "binary_file"}),
         ));
     }
-    let contents = std::str::from_utf8(bytes).map_err(|_| {
-        fail(
-            tag,
-            format!("Workspace file '{}' is not valid UTF-8", input.relative_path),
-            json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "binary_file"}),
-        )
-    })?;
-    RpcReply::value(json!({
+    // Match upstream streaming decode: a truncated multi-byte character at the byte cap is
+    // dropped, while invalid UTF-8 inside the retained bytes remains a binary-file error.
+    let valid_len = match std::str::from_utf8(bytes) {
+        Ok(_) => bytes.len(),
+        Err(error) if truncated && error.error_len().is_none() => error.valid_up_to(),
+        Err(_) => {
+            return Err(fail(
+                tag,
+                format!(
+                    "Workspace file '{}' is not valid UTF-8",
+                    input.relative_path
+                ),
+                json!({"cwd": input.cwd, "relativePath": input.relative_path, "failure": "binary_file"}),
+            ))
+        }
+    };
+    let contents = std::str::from_utf8(&bytes[..valid_len]).unwrap_or_default();
+    let outside_root = !real.starts_with(&root);
+    let mut result = json!({
         "relativePath": relative,
         "contents": contents,
-        "byteLength": if truncated { fs::metadata(&path).map(|m| m.len()).unwrap_or(bytes.len() as u64) } else { bytes.len() as u64 },
+        "byteLength": if truncated { fs::metadata(&real).map(|m| m.len()).unwrap_or(bytes.len() as u64) } else { valid_len as u64 },
         "truncated": truncated,
-    }))
+    });
+    if outside_root {
+        result["readOnly"] = json!(true);
+    }
+    RpcReply::value(result)
 }
 
 fn write_file(input: ProjectWriteFileInput) -> Result<RpcReply, RpcError> {
@@ -223,11 +308,34 @@ fn write_file(input: ProjectWriteFileInput) -> Result<RpcReply, RpcError> {
             )
         })?;
     }
-    fs::write(&path, input.contents.as_bytes()).map_err(|error| {
+    let mut bytes = input.contents.into_bytes();
+    // readFile decodes a UTF-8 BOM away; preserve it when an editor save replaces the file.
+    if !bytes.starts_with(&[0xef, 0xbb, 0xbf]) && path.is_file() {
+        if let Ok(existing) = fs::read(&path) {
+            if existing.starts_with(&[0xef, 0xbb, 0xbf]) {
+                bytes.splice(0..0, [0xef, 0xbb, 0xbf]);
+            }
+        }
+    }
+    let mut options = OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = options.open(&path).map_err(|error| {
         workspace_error(
             tag,
             &input.cwd,
-            format!("Failed to write '{}': {error}", input.relative_path),
+            format!("Failed to open '{}' for writing: {error}", relative),
+        )
+    })?;
+    file.write_all(&bytes).map_err(|error| {
+        workspace_error(
+            tag,
+            &input.cwd,
+            format!("Failed to write '{}': {error}", relative),
         )
     })?;
     RpcReply::value(json!({"relativePath": relative}))
