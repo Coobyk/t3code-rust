@@ -11,6 +11,7 @@ pub mod rpc;
 pub mod runtime_state;
 pub mod startup;
 pub mod terminals;
+pub mod vcs;
 pub mod ws_route;
 
 pub mod prelude {
