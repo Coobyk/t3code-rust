@@ -2,6 +2,7 @@
 
 pub mod bootstrap;
 pub mod dev;
+pub mod filesystem;
 pub mod host;
 pub mod http;
 pub mod lifecycle;

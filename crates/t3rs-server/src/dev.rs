@@ -80,6 +80,7 @@ pub fn dev_rpc_router() -> Arc<RpcRouter<()>> {
         )
         .expect("server.probe is a declared RPC");
     crate::projects::register(&mut router);
+    crate::filesystem::register(&mut router);
     Arc::new(router)
 }
 
